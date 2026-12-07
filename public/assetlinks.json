@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.web.presensi_pmr_33932.twa",
+    "sha256_cert_fingerprints": ["2B:2F:CA:3A:E3:FA:45:CF:82:6F:3D:90:0E:7F:F5:D6:F6:96:A2:95:23:2D:F6:E7:7C:8F:CA:9A:B0:08:FD:57"]
+  }
+}]
