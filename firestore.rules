@@ -1,0 +1,486 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pemilik proyek (tidak bisa dihapus dari aplikasi). Huruf kecil semua.
+    // CATATAN REPO: di salinan GitHub ini email pemilik diganti pemilik@contoh.com.
+    // Sebelum rules ini ditempel ke Firebase Console, ganti kembali dengan email asli pemilik proyek.
+    function owner() {
+      return request.auth != null
+        && request.auth.token.email in ['pemilik@contoh.com'];
+    }
+    function adaPengurus() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/pengurus/$(request.auth.uid));
+    }
+    function pengurus() { return owner() || adaPengurus(); }
+    // BPH (Badan Pengurus Harian): ketua, wakil, bendahara, sekretaris ('utama' = data lama).
+    // Pengurus lain tidak punya akses penuh, kecuali ketua memberi akses (field akses = true).
+    function istimewa(d) {
+      return d.get('role', '') in ['utama','ketua','wakil','bendahara','sekretaris']
+        || d.get('akses', false) == true;
+    }
+    function ketua() {
+      return owner() || (adaPengurus()
+        && get(/databases/$(database)/documents/pengurus/$(request.auth.uid)).data.get('role', '') == 'ketua');
+    }
+    function utama() {
+      return owner() || (adaPengurus()
+        && istimewa(get(/databases/$(database)/documents/pengurus/$(request.auth.uid)).data));
+    }
+    function login() { return request.auth != null; }
+    function sesiBuka(t) {
+      return exists(/databases/$(database)/documents/sesi/$(t))
+        && get(/databases/$(database)/documents/sesi/$(t)).data.buka == true;
+    }
+
+    // Daftar pengurus: dikelola dari dalam aplikasi oleh pengurus utama.
+    match /pengurus/{id} {
+      allow read: if pengurus();
+      // Pengurus yang baru mendaftar boleh memeriksa apakah dokumennya sudah dibuat.
+      allow get: if request.auth != null && request.auth.uid == id;
+      // BPH mengelola pengurus biasa. Peran BPH dan akses penuh hanya bisa diberikan, diubah, atau dicabut oleh ketua (atau pengembang).
+      allow create: if utama() && (ketua() || !istimewa(request.resource.data));
+      allow update: if utama() && (ketua() || (!istimewa(resource.data) && !istimewa(request.resource.data)));
+      allow delete: if utama() && (ketua() || !istimewa(resource.data));
+      // Pengurus non-BPH boleh menghapus akunnya sendiri. BPH dan pengembang tidak bisa.
+      allow delete: if request.auth != null && request.auth.uid == id && !owner() && !istimewa(resource.data);
+      // Pengurus boleh mengganti namanya sendiri.
+      allow update: if request.auth != null && request.auth.uid == id
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama','wa'])
+        && (!('wa' in request.resource.data) || (request.resource.data.wa is string && request.resource.data.wa.size() >= 9 && request.resource.data.wa.size() <= 16));
+    }
+
+    match /anggota/{id} {
+      allow read: if true;
+      allow write: if pengurus();
+      // Anggota boleh mengganti namanya sendiri. Nomor WhatsApp ada di koleksi kontak.
+      allow update: if login() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama','akunDihapus'])
+        && (!('akunDihapus' in request.resource.data) || request.resource.data.akunDihapus == true);
+    }
+
+    // Nomor WhatsApp anggota: hanya pengurus dan pemilik nomor yang boleh membaca atau mengubah.
+    function pemilikAnggota(id) {
+      return login()
+        && exists(/databases/$(database)/documents/anggota/$(id))
+        && get(/databases/$(database)/documents/anggota/$(id)).data.uid == request.auth.uid;
+    }
+    match /kontak/{id} {
+      allow read: if pengurus() || pemilikAnggota(id);
+      allow create, update: if pengurus() || (pemilikAnggota(id)
+        && request.resource.data.keys().hasOnly(['wa'])
+        && request.resource.data.wa is string
+        && request.resource.data.wa.size() >= 9 && request.resource.data.wa.size() <= 16);
+      allow delete: if pengurus() || pemilikAnggota(id);
+    }
+    // Nomor WhatsApp kepengurusan dan ketua: terbaca setelah login, diubah pengurus utama.
+    match /kontakpeng/{id} {
+      allow read: if login();
+      allow write: if utama();
+    }
+    // Pencatat batas laju Worker notifikasi. Hanya akun layanan Worker yang memakainya.
+    match /pushlimit/{id} {
+      allow read, write: if false;
+    }
+
+    // Foto profil dan bio. Foto kecil (maks sekitar 50 KB).
+    match /profil/{id} {
+      allow read: if login();
+      allow write: if pengurus() || (login()
+        && (id == request.auth.uid
+            || (exists(/databases/$(database)/documents/anggota/$(id))
+                && get(/databases/$(database)/documents/anggota/$(id)).data.uid == request.auth.uid))
+        && (request.method == 'delete' || !('foto' in request.resource.data) || request.resource.data.foto.size() < 70000));
+    }
+    // Status pemeliharaan: terbaca semua orang, hanya pengurus utama yang boleh mengubah.
+    match /pengaturan/{id} {
+      allow read: if true;
+      allow write: if utama();
+    }
+    match /sesi/{id} {
+      allow read: if login();
+      allow write: if pengurus();
+    }
+    // Permintaan reset PIN / kata sandi: siapa saja boleh mengirim (tidak bisa membaca),
+    // hanya pemilik yang boleh membaca, menyetujui, atau menghapus.
+    match /permintaan/{id} {
+      allow read, update, delete: if owner();
+      allow create: if request.resource.data.waktu == request.time
+        && (
+          (request.resource.data.keys().hasOnly(['jenis','kode','waktu'])
+            && request.resource.data.jenis == 'pin'
+            && request.resource.data.kode is string
+            && request.resource.data.kode.size() <= 10
+            && id == 'pin_' + request.resource.data.kode
+            && exists(/databases/$(database)/documents/anggota/$(request.resource.data.kode)))
+          ||
+          (request.resource.data.keys().hasOnly(['jenis','email','waktu'])
+            && request.resource.data.jenis == 'sandi'
+            && request.resource.data.email is string
+            && request.resource.data.email.size() <= 100
+            && id.matches('sandi_.*'))
+        );
+    }
+
+    // Perpustakaan PMR. Dibuka untuk semua (pengaturan/perpustakaan.buka == true)
+    // atau untuk anggota yang diberi akses khusus (dokumen aksesperpus/{uid}).
+    function perpusBuka() {
+      return exists(/databases/$(database)/documents/pengaturan/perpustakaan)
+        && get(/databases/$(database)/documents/pengaturan/perpustakaan).data.buka == true;
+    }
+    function aksesPerpus() {
+      return login()
+        && exists(/databases/$(database)/documents/aksesperpus/$(request.auth.uid));
+    }
+    function bolehPerpus() { return pengurus() || (login() && (perpusBuka() || aksesPerpus())); }
+
+    match /aksesperpus/{id} {
+      allow read: if pengurus() || (login() && id == request.auth.uid);
+      allow write: if utama();
+    }
+    match /materi/{id} {
+      allow read: if bolehPerpus();
+      allow create, update: if pengurus()
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 100
+        && (!('isi' in request.resource.data) || request.resource.data.isi.size() <= 15000);
+      allow delete: if pengurus();
+    }
+    match /materifile/{id} {
+      allow read: if bolehPerpus();
+      allow create, update: if pengurus() && request.resource.data.data is string
+        && request.resource.data.data.size() < 850000;
+      allow delete: if pengurus();
+    }
+
+    // Pendaftaran anggota baru. Siapa saja boleh mengirim (tanpa login) selama pendaftaran
+    // dibuka; hanya pengurus yang boleh membaca, mengubah status, atau menghapus.
+    function pendaftaranBuka() {
+      return !exists(/databases/$(database)/documents/pengaturan/pendaftaran)
+        || get(/databases/$(database)/documents/pengaturan/pendaftaran).data.buka == true;
+    }
+    // Aktivasi akun untuk anggota lama (tanpa login) dan pengurus (setelah membuat akun sendiri).
+    function aktivasiBuka() {
+      return !exists(/databases/$(database)/documents/pengaturan/aktivasi)
+        || get(/databases/$(database)/documents/pengaturan/aktivasi).data.buka == true;
+    }
+    match /aktivasi/{id} {
+      allow read, update, delete: if pengurus();
+      // Pemohon boleh melihat pengajuannya sendiri (id dokumen = uid).
+      allow get: if login() && request.auth.uid == id;
+      allow create: if aktivasiBuka()
+        && request.resource.data.waktu == request.time
+        && request.resource.data.status == 'baru'
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() >= 3 && request.resource.data.nama.size() <= 60
+        && (
+          (request.resource.data.jenis == 'anggota'
+            && request.resource.data.keys().hasOnly(['jenis','nama','telepon','bulan','status','waktu'])
+            && request.resource.data.keys().hasAll(['jenis','nama','telepon','bulan','status','waktu'])
+            && request.resource.data.telepon is string
+            && request.resource.data.telepon.size() >= 9 && request.resource.data.telepon.size() <= 16
+            && request.resource.data.bulan is string && request.resource.data.bulan.size() == 7)
+          ||
+          (request.resource.data.jenis == 'pengurus' && login() && id == request.auth.uid
+            && request.resource.data.keys().hasOnly(['jenis','nama','email','jabatan','telepon','status','waktu'])
+            && request.resource.data.keys().hasAll(['jenis','nama','email','jabatan','telepon','status','waktu'])
+            && request.resource.data.telepon is string
+            && request.resource.data.telepon.size() >= 9 && request.resource.data.telepon.size() <= 16
+            && request.resource.data.email is string
+            && request.resource.data.email.lower() == request.auth.token.email.lower()
+            && request.resource.data.jabatan is string
+            && request.resource.data.jabatan.size() >= 2 && request.resource.data.jabatan.size() <= 40)
+        );
+    }
+    match /pendaftar/{id} {
+      allow read, update, delete: if pengurus();
+      allow create: if pendaftaranBuka()
+        && request.resource.data.keys().hasOnly(['nama','jk','tempatLahir','tglLahir','umur','golDarah',
+             'telepon','email','alamat','daerah','smp','sekolah','kelas','ortu','teleponOrtu',
+             'kesehatan','pengalaman','motivasi','status','waktu'])
+        && request.resource.data.keys().hasAll(['nama','telepon','daerah','smp','motivasi','status','waktu'])
+        && request.resource.data.status == 'baru'
+        && request.resource.data.waktu == request.time
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() >= 3 && request.resource.data.nama.size() <= 60
+        && request.resource.data.telepon is string
+        && request.resource.data.telepon.size() >= 9 && request.resource.data.telepon.size() <= 16
+        && request.resource.data.daerah is string
+        && request.resource.data.daerah.size() >= 2 && request.resource.data.daerah.size() <= 60
+        && request.resource.data.smp is string
+        && request.resource.data.smp.size() >= 2 && request.resource.data.smp.size() <= 80
+        && request.resource.data.motivasi is string
+        && request.resource.data.motivasi.size() >= 10 && request.resource.data.motivasi.size() <= 500
+        && (!('jk' in request.resource.data) || request.resource.data.jk in ['Laki-laki','Perempuan'])
+        && (!('tempatLahir' in request.resource.data) || (request.resource.data.tempatLahir is string && request.resource.data.tempatLahir.size() <= 60))
+        && (!('tglLahir' in request.resource.data) || (request.resource.data.tglLahir is string && request.resource.data.tglLahir.size() == 10))
+        && (!('umur' in request.resource.data) || (request.resource.data.umur is int && request.resource.data.umur >= 5 && request.resource.data.umur <= 60))
+        && (!('golDarah' in request.resource.data) || request.resource.data.golDarah in ['','A','B','AB','O'])
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 100))
+        && (!('alamat' in request.resource.data) || (request.resource.data.alamat is string && request.resource.data.alamat.size() <= 200))
+        && (!('sekolah' in request.resource.data) || (request.resource.data.sekolah is string && request.resource.data.sekolah.size() <= 80))
+        && (!('kelas' in request.resource.data) || (request.resource.data.kelas is string && request.resource.data.kelas.size() <= 20))
+        && (!('ortu' in request.resource.data) || (request.resource.data.ortu is string && request.resource.data.ortu.size() <= 60))
+        && (!('teleponOrtu' in request.resource.data) || (request.resource.data.teleponOrtu is string && request.resource.data.teleponOrtu.size() <= 16))
+        && (!('kesehatan' in request.resource.data) || (request.resource.data.kesehatan is string && request.resource.data.kesehatan.size() <= 200))
+        && (!('pengalaman' in request.resource.data) || (request.resource.data.pengalaman is string && request.resource.data.pengalaman.size() <= 200));
+    }
+
+    // Kunci rahasia kartu QR anggota (untuk QR yang berganti tiap 15 detik).
+    // Hanya pengurus dan pemilik kartu yang boleh membaca. Anggota hanya boleh membuat sekali.
+    match /rahasia/{id} {
+      allow read: if pengurus() || (login()
+        && exists(/databases/$(database)/documents/anggota/$(id))
+        && get(/databases/$(database)/documents/anggota/$(id)).data.uid == request.auth.uid);
+      allow create: if pengurus() || (login()
+        && exists(/databases/$(database)/documents/anggota/$(id))
+        && get(/databases/$(database)/documents/anggota/$(id)).data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['s'])
+        && request.resource.data.s is string && request.resource.data.s.size() == 32);
+      allow update: if pengurus();
+      allow delete: if pengurus() || (login()
+        && exists(/databases/$(database)/documents/anggota/$(id))
+        && get(/databases/$(database)/documents/anggota/$(id)).data.uid == request.auth.uid);
+    }
+
+    // Token notifikasi perangkat (untuk notifikasi SOS saat aplikasi tertutup).
+    // Setiap pengguna hanya mengelola token miliknya; pengiriman dilakukan server dengan akun layanan.
+    match /pushtoken/{id} {
+      allow read: if login() && resource.data.uid == request.auth.uid;
+      allow create, update: if login()
+        && request.resource.data.keys().hasOnly(['uid','token','role','ua','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 20 && request.resource.data.token.size() <= 400
+        && id.matches(request.auth.uid + '_.*');
+      allow delete: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+    }
+
+    // Sinyal SOS. Semua yang login bisa mengirim dan membaca; hanya pengirim atau pengurus yang bisa mengakhiri.
+    match /sos/{id} {
+      allow read: if login();
+      allow create: if login()
+        && request.resource.data.keys().hasOnly(['uid','kode','nama','catatan','aktif','waktu','lat','lng'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.aktif == true
+        && request.resource.data.waktu == request.time
+        && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
+        && request.resource.data.catatan is string && request.resource.data.catatan.size() <= 200
+        && (pengurus() || (request.resource.data.kode is string
+              && exists(/databases/$(database)/documents/anggota/$(request.resource.data.kode))
+              && get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.uid == request.auth.uid));
+      allow update: if (pengurus() || (login() && resource.data.uid == request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aktif','selesai']);
+      allow delete: if pengurus();
+      match /respon/{rid} {
+        allow read: if login();
+        allow create: if login() && rid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['nama','kode','waktu'])
+          && request.resource.data.waktu == request.time;
+        allow delete: if pengurus() || (login() && rid == request.auth.uid);
+      }
+    }
+
+    // Pengumuman dan agenda: semua yang login boleh membaca; pengurus yang menulis.
+    match /pengumuman/{id} {
+      allow read: if login();
+      allow create: if pengurus()
+        && request.resource.data.keys().hasOnly(['judul','isi','kategori','pin','tgl','waktu','oleh','uid'])
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 120
+        && request.resource.data.isi is string
+        && request.resource.data.isi.size() > 0 && request.resource.data.isi.size() <= 3000
+        && request.resource.data.kategori in ['Umum','Pemilihan','Kegiatan','Penting']
+        && request.resource.data.waktu == request.time;
+      allow update: if pengurus()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pin']);
+      allow delete: if pengurus();
+    }
+    match /agenda/{id} {
+      allow read: if login();
+      allow create: if pengurus()
+        && request.resource.data.keys().hasOnly(['judul','tgl','jam','tempat','deskripsi','waktu','oleh'])
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 120
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.jam.size() <= 20
+        && request.resource.data.tempat.size() <= 100
+        && request.resource.data.deskripsi.size() <= 1000
+        && request.resource.data.waktu == request.time;
+      allow delete: if pengurus();
+    }
+    // Struktur kepengurusan: dibaca semua yang login, diubah pengurus utama.
+    match /struktur/{id} {
+      allow read: if login();
+      allow write: if utama();
+    }
+
+    // Pemilihan ketua dan wakil ketua.
+    // - pemilihan: dibaca semua yang login; dibuat pengurus; status/hasil diubah pengurus utama.
+    // - calon: dibaca semua yang login; diubah pengurus hanya saat pemilihan masih berstatus draft.
+    // - suara: satu orang satu suara (id = idPemilihan_kodeAnggota atau idPemilihan_uidPengurus),
+    //   tidak bisa diubah. Hanya pengurus utama yang boleh membaca semua suara.
+    function statusPem(p) {
+      return get(/databases/$(database)/documents/pemilihan/$(p)).data.status;
+    }
+    function calonOk() {
+      return request.resource.data.keys().hasOnly(['pid','nomor','ketua','wakil','visi','misi','foto','waktu'])
+        && request.resource.data.keys().hasAll(['pid','nomor','ketua','wakil','waktu'])
+        && request.resource.data.pid is string
+        && statusPem(request.resource.data.pid) == 'draft'
+        && request.resource.data.nomor is int
+        && request.resource.data.nomor >= 1 && request.resource.data.nomor <= 5
+        && request.resource.data.ketua is string
+        && request.resource.data.ketua.size() >= 2 && request.resource.data.ketua.size() <= 60
+        && request.resource.data.wakil is string
+        && request.resource.data.wakil.size() >= 2 && request.resource.data.wakil.size() <= 60
+        && (!('visi' in request.resource.data) || (request.resource.data.visi is string && request.resource.data.visi.size() <= 600))
+        && (!('misi' in request.resource.data) || (request.resource.data.misi is string && request.resource.data.misi.size() <= 1500))
+        && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() <= 150000))
+        && request.resource.data.waktu == request.time;
+    }
+    match /pemilihan/{id} {
+      allow read: if login();
+      allow create: if pengurus()
+        && request.resource.data.keys().hasOnly(['judul','status','waktu','oleh'])
+        && request.resource.data.status == 'draft'
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() >= 3 && request.resource.data.judul.size() <= 120
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.waktu == request.time;
+      allow update: if utama()
+        && request.resource.data.status in ['draft','buka','tutup'];
+      allow delete: if utama();
+    }
+    match /calon/{id} {
+      allow read: if login();
+      allow create: if pengurus() && calonOk();
+      allow update: if pengurus() && calonOk() && request.resource.data.pid == resource.data.pid;
+      allow delete: if utama() || (pengurus() && statusPem(resource.data.pid) == 'draft');
+    }
+    match /suara/{id} {
+      allow get: if login() && (resource == null || utama()
+        || resource.data.uid == request.auth.uid
+        || get(/databases/$(database)/documents/anggota/$(resource.data.pemilih)).data.uid == request.auth.uid);
+      allow list: if utama();
+      allow create: if login()
+        && request.resource.data.keys().hasOnly(['pid','calon','pemilih','uid','waktu'])
+        && request.resource.data.pid is string
+        && request.resource.data.calon is string
+        && request.resource.data.pemilih is string && request.resource.data.pemilih.size() <= 40
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.waktu == request.time
+        && id == request.resource.data.pid + '_' + request.resource.data.pemilih
+        && statusPem(request.resource.data.pid) == 'buka'
+        && get(/databases/$(database)/documents/calon/$(request.resource.data.calon)).data.pid == request.resource.data.pid
+        && ((request.resource.data.pemilih == request.auth.uid && pengurus())
+            || get(/databases/$(database)/documents/anggota/$(request.resource.data.pemilih)).data.uid == request.auth.uid);
+      allow update: if false;
+      allow delete: if utama();
+    }
+
+    match /transaksi/{id} {
+      allow read, write: if pengurus();
+    }
+    // Pengajuan izin/sakit dari anggota. Anggota hanya bisa membuat dan membaca miliknya;
+    // pengurus yang menyetujui atau menolak.
+    match /izin/{id} {
+      allow read: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+      allow create: if login()
+        && request.resource.data.keys().hasOnly(['tgl','kode','nama','uid','jenis','alasan','status','waktu'])
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.kode is string
+        && id == request.resource.data.tgl + '_' + request.resource.data.kode
+        && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.uid == request.auth.uid
+        && request.resource.data.jenis in ['izin','sakit']
+        && request.resource.data.alasan is string
+        && request.resource.data.alasan.size() > 0 && request.resource.data.alasan.size() <= 100
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.waktu == request.time;
+      allow update, delete: if pengurus();
+    }
+
+    match /absensi/{id} {
+      allow read: if login();
+      // Anggota hanya boleh mencatat dirinya sendiri sebagai hadir, dengan kas kelipatan 2000
+      // dan batas wajar. Field lain dibatasi supaya tidak bisa dipalsukan.
+      allow create: if pengurus() || (
+        login()
+        && request.resource.data.keys().hasOnly(['tgl','kode','nama','jam','kas','by','status'])
+        && request.resource.data.keys().hasAll(['tgl','kode','kas'])
+        && id == request.resource.data.tgl + '_' + request.resource.data.kode
+        && get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.uid == request.auth.uid
+        && sesiBuka(request.resource.data.tgl)
+        && request.resource.data.kas is int
+        && request.resource.data.kas >= 2000
+        && request.resource.data.kas <= 200000
+        && request.resource.data.kas % 2000 == 0
+        && (!('status' in request.resource.data) || request.resource.data.status == 'hadir')
+        && (!('by' in request.resource.data) || request.resource.data.by == 'anggota')
+        && (!('nama' in request.resource.data)
+            || request.resource.data.nama == get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.nama)
+      );
+      allow update, delete: if pengurus();
+    }
+    // Tanda tangan digital: pengurus mengajukan dokumen, pengurus utama menandatangani.
+    match /ttd/{id} {
+      allow read: if pengurus();
+      allow create: if pengurus()
+        && request.resource.data.keys().hasOnly(['judul','ket','fileNama','hash','status','oleh','uid','waktu'])
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 100
+        && request.resource.data.hash is string && request.resource.data.hash.size() == 64
+        && request.resource.data.waktu == request.time;
+      allow update: if utama()
+        && resource.data.status == 'menunggu'
+        && request.resource.data.status in ['ditandatangani','ditolak']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','ttdOleh','ttdWaktu','kode','hashTtd']);
+      allow delete: if utama() || (pengurus() && resource.data.uid == request.auth.uid && resource.data.status == 'menunggu');
+    }
+    match /ttdfile/{id} {
+      allow read: if pengurus();
+      // File hasil tanda tangan (id berakhiran _ttd) hanya boleh dibuat pengurus utama.
+      allow create: if pengurus() && request.resource.data.data is string
+        && request.resource.data.data.size() < 950000
+        && (!id.matches('.*_ttd') || utama());
+      allow delete: if pengurus();
+    }
+    // Gambar tanda tangan dan paraf pribadi: hanya pemiliknya (pengurus) yang bisa membaca dan mengubah.
+    match /tandatangan/{id} {
+      allow read, write: if login() && id == request.auth.uid && pengurus()
+        && (request.method == 'delete' || (
+          request.resource.data.keys().hasOnly(['ttd','paraf'])
+          && (!('ttd' in request.resource.data) || (request.resource.data.ttd is string
+                && request.resource.data.ttd.size() < 150000
+                && request.resource.data.ttd.matches('data:image/png;base64,.*')))
+          && (!('paraf' in request.resource.data) || (request.resource.data.paraf is string
+                && request.resource.data.paraf.size() < 150000
+                && request.resource.data.paraf.matches('data:image/png;base64,.*')))));
+    }
+    // Catatan verifikasi: siapa saja boleh memeriksa satu kode, hanya pengurus utama yang membuat.
+    match /ttdverif/{id} {
+      allow get: if true;
+      allow list: if utama();
+      allow create: if utama()
+        && request.resource.data.keys().hasOnly(['judul','hash','oleh','jabatan','waktu'])
+        && request.resource.data.waktu == request.time;
+    }
+
+    // Jejak perubahan (catatan kas, absensi manual, reset data).
+    // Pengurus mencatat, hanya pengurus utama yang membaca. Catatan tidak bisa diubah atau dihapus.
+    match /jejak/{id} {
+      allow read: if utama();
+      allow create: if pengurus()
+        && request.resource.data.keys().hasOnly(['waktu','oleh','aksi','ket'])
+        && request.resource.data.waktu == request.time
+        && request.resource.data.oleh == request.auth.token.email.lower()
+        && request.resource.data.aksi is string && request.resource.data.aksi.size() <= 30
+        && request.resource.data.ket is string && request.resource.data.ket.size() <= 200;
+      allow update, delete: if false;
+    }
+  }
+}
