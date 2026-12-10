@@ -39,7 +39,7 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 | Tampilan dan logika | Satu berkas `public/index.html` (HTML, CSS, dan JavaScript tanpa proses build) |
 | Data dan login | Firebase Authentication dan Cloud Firestore |
 | Hosting | Cloudflare (aset statis dari folder `public`, diatur lewat `wrangler.jsonc`) |
-| Notifikasi di luar aplikasi | Firebase Cloud Messaging lewat Cloudflare Worker `pmr-sos` (kodenya ada di luar repo ini) |
+| Notifikasi di luar aplikasi | Firebase Cloud Messaging lewat Cloudflare Worker `pmr-sos` (kodenya di folder `worker/`) |
 | Aplikasi Android | Bubblewrap (Trusted Web Activity) |
 
 ---
@@ -49,6 +49,9 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 ```text
 .
 ├── wrangler.jsonc          # pengaturan Cloudflare: folder aset = ./public
+├── firestore.rules         # aturan keamanan Firestore (salinan untuk kendali versi)
+├── worker/
+│   └── pmr-sos.js          # kode Cloudflare Worker pengirim notifikasi SOS
 ├── .gitignore
 └── public/                 # semua yang tayang di situs
     ├── index.html          # seluruh aplikasi
@@ -85,9 +88,10 @@ Situs terhubung ke Cloudflare, jadi **setiap commit ke cabang utama otomatis di-
 Beberapa hal tidak tersimpan di repo ini dan harus diatur di tempat lain.
 
 - **Firebase Console**
-  - Aturan Firestore (`firestore.rules`) dipublikasikan di Firestore Database, tab Rules
+  - Aturan Firestore ada di file `firestore.rules` di repo ini dan dipublikasikan lewat Firestore Database, tab Rules. Di salinan repo, email pemilik ditulis sebagai `pemilik@contoh.com` — ganti kembali dengan email asli pemilik proyek sebelum menempel rules ke Firebase Console.
   - Authentication, Settings, Authorized domains harus memuat alamat situs ini
 - **Cloudflare Worker `pmr-sos`**
+  - Kodenya tersimpan di `worker/pmr-sos.js`. Di salinan repo, email pemilik pada `OWNER_EMAILS` ditulis sebagai placeholder — isi email asli pada kode yang di-deploy.
   - Variabel: `ALLOWED_ORIGIN` dan `SITE_URL` (alamat situs, tanpa garis miring di akhir), `FIREBASE_API_KEY`, dan `SERVICE_ACCOUNT` (Secret)
   - `ALLOWED_ORIGIN` harus sama persis dengan alamat tempat aplikasi di-host
 - **Aplikasi Android**

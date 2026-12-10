@@ -12,6 +12,10 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
   file JSON.
 - Skrip `scripts/bump-version.sh` untuk menaikkan nomor versi di
   `public/index.html` dan `public/version.json` dalam satu perintah.
+- File `firestore.rules` (aturan keamanan Firestore) kini tersimpan di repo
+  untuk kendali versi. Email pemilik di dalamnya diganti placeholder.
+- Kode Cloudflare Worker `pmr-sos` kini tersimpan di `worker/pmr-sos.js`.
+  Email pemilik di dalamnya diganti placeholder.
 
 ## [2.43.3] - 2026-12-07
 
