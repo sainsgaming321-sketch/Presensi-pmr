@@ -1,0 +1,28 @@
+# Changelog
+
+Semua perubahan penting pada Presensi PMR dicatat di file ini.
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
+penomoran versi mengikuti versi aplikasi di `public/version.json`.
+
+## [Belum dirilis]
+
+### Ditambahkan
+- File `CHANGELOG.md`, `LICENSE`, template laporan bug, dan pemeriksaan
+  otomatis (GitHub Actions) untuk sinkronisasi nomor versi dan keabsahan
+  file JSON.
+- Skrip `scripts/bump-version.sh` untuk menaikkan nomor versi di
+  `public/index.html` dan `public/version.json` dalam satu perintah.
+
+## [2.43.3] - 2026-12-07
+
+Versi yang berjalan saat repo ini dibuat publik.
+
+### Fitur yang berjalan
+- Presensi anggota dengan QR, kas, riwayat, izin/sakit, pengumuman,
+  agenda, struktur, pemilihan, perpustakaan, verifikasi dokumen, SOS,
+  dan notifikasi.
+- Kepengurusan: buka/tutup absensi, scan QR, rekap dan ekspor Excel,
+  kelola anggota/pengurus, kas, statistik, tanda tangan digital,
+  mode pemeliharaan, dan log aktivitas sistem.
+- Pembaruan otomatis: aplikasi memeriksa `public/version.json` dan
+  memuat ulang bila ada versi baru.
