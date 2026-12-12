@@ -7,6 +7,7 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Pengurus atau pengembang yang namanya tidak cocok kini bisa memilih sendiri namanya di daftar anggota (disimpan di perangkat).
 - Kartu kehadiran (QR) untuk akun pengurus yang juga anggota. Dihubungkan lewat nama yang sama di daftar Anggota, atau lewat field `kodeAnggota` di dokumen pengurus. Kehadiran pengurus masuk ke rekap yang sama dengan anggota.
 - File `CHANGELOG.md`, `LICENSE`, template laporan bug, dan pemeriksaan
   otomatis (GitHub Actions) untuk sinkronisasi nomor versi dan keabsahan
