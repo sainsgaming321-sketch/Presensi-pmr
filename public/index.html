@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="PMR">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
 <style>
-:root{--bg:#f3f4f7;--surface:#fff;--ink:#14213d;--muted:#5d6678;--line:#e3e6ee;--brand:#c8102e;--brand2:#a10c25;--accent:#c8102e;--accent2:#a10c25;--accent-ink:#fff;--soft:#fde8eb;--ok:#0b7a5e;--ok-soft:#e0f4ec;--warn:#8a5a00;--warn-soft:#fff1d1;--blue:#1f5fbf;--blue-soft:#e3edfd;--danger:#c8102e;--danger-soft:#fde8eb;--pur:#6a3fb5;--pur-soft:#efe7fb;--disp:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--sh2:0 8px 20px rgba(200,16,46,.26);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f3f4f7;--surface:#fff;--ink:#14213d;--muted:#5d6678;--line:#e3e6ee;--brand:#c8102e;--brand2:#a10c25;--accent:#c8102e;--accent2:#a10c25;--accent-ink:#fff;--soft:#fde8eb;--ok:#08694f;--ok-soft:#e0f4ec;--warn:#8a5a00;--warn-soft:#fff1d1;--blue:#1f5fbf;--blue-soft:#e3edfd;--danger:#c8102e;--danger-soft:#fde8eb;--pur:#6a3fb5;--pur-soft:#efe7fb;--disp:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--sh2:0 8px 20px rgba(200,16,46,.26);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--bg:#0e1424;--surface:#161e33;--ink:#eef1f8;--muted:#b4bdd0;--line:#27314b;--accent:#ff5a6e;--accent2:#e03a50;--accent-ink:#2b0008;--soft:#3a1c26;--ok:#5fdcb4;--ok-soft:#10352b;--warn:#f3bd5c;--warn-soft:#3a2d10;--blue:#7fb0ff;--blue-soft:#172b52;--danger:#ff6b7d;--danger-soft:#3d1a22;--pur:#c3a4ff;--pur-soft:#2a1f4a;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.28);--sh2:0 8px 20px rgba(0,0,0,.35)}}:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1424;--surface:#161e33;--ink:#eef1f8;--muted:#b4bdd0;--line:#27314b;--accent:#ff5a6e;--accent2:#e03a50;--accent-ink:#2b0008;--soft:#3a1c26;--ok:#5fdcb4;--ok-soft:#10352b;--warn:#f3bd5c;--warn-soft:#3a2d10;--blue:#7fb0ff;--blue-soft:#172b52;--danger:#ff6b7d;--danger-soft:#3d1a22;--pur:#c3a4ff;--pur-soft:#2a1f4a;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.28);--sh2:0 8px 20px rgba(0,0,0,.35)}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Figtree",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -655,6 +655,9 @@ select option{background:var(--surface);color:var(--ink)}
 .tr .org-n{flex:none;width:112px;min-width:0;max-width:none;padding:8px 6px;gap:3px}
 .tr .org-av{width:32px;height:32px;font-size:.7rem}.tr .org-nm{font-size:.8rem}.tr .org-j{font-size:.68rem}.tr .org-s{font-size:.66rem}
 @media (prefers-reduced-motion:reduce){.tr *{transition:none}}
+
+/* v2.46.1: tombol WhatsApp berbentuk <button> tetap hijau di tema terang; --ok terang digelapkan agar kontras 4,5:1 */
+button.wabtn,button.wabtn:hover{background:#12793f!important;border-color:transparent;color:#fff!important}
 </style>
 </head>
 <body>
@@ -793,7 +796,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.46.0",PEMBUAT="Rannsky";
+const VERSI="2.46.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
