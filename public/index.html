@@ -710,7 +710,7 @@ document.addEventListener("DOMContentLoaded",function(){if(navigator.onLine===fa
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,updatePassword,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,initializeFirestore,collection,doc,setDoc as _setDoc,updateDoc as _updateDoc,deleteDoc as _deleteDoc,addDoc as _addDoc,getDocs,onSnapshot,query,where,writeBatch as _writeBatch,serverTimestamp,getDoc,deleteField,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,initializeFirestore,collection,doc,setDoc as _setDoc,updateDoc as _updateDoc,deleteDoc as _deleteDoc,addDoc as _addDoc,getDocs,onSnapshot,query,where,writeBatch as _writeBatch,runTransaction,serverTimestamp,getDoc,deleteField,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const PCFG=window.PUSH_CFG||{},VAPID_KEY=PCFG.vapidKey||"",PUSH_URL=String(PCFG.pushUrl||"").replace(/\/+$/,"");
 const cfg={apiKey:"AIzaSyDD4owBMO54oBmyz2Fn4_tFU0H3WBg2iY0",authDomain:"presensi-pmr-33932.firebaseapp.com",projectId:"presensi-pmr-33932",storageBucket:"presensi-pmr-33932.firebasestorage.app",messagingSenderId:"228053455143",appId:"1:228053455143:web:f844ded23595eaeb901902"};
@@ -796,7 +796,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.46.1",PEMBUAT="Rannsky";
+const VERSI="2.46.2",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -847,8 +847,8 @@ function ledger(){const by={};D.absensi.filter(isH).forEach(l=>{(by[l.tgl]=by[l.
 const qrSvg=t=>{try{const q=qrcode(0,"M");q.addData("ABSEN:"+t);q.make();return q.createSvgTag(5,0)}catch(e){return ""}};
 const noDari=k=>String(k||"").replace(/\D/g,"");
 const kodeDariNo=n=>n.length>=6?n:"AGT-"+n.padStart(2,"0");
-function kodeBaru(bln){const t=bln&&/^\d{4}-\d{2}/.test(bln)?bln:today(),pre=t.slice(5,7)+t.slice(2,4),
- nos=[...D.anggota,...D.absensi].map(x=>String(x.kode||"")).filter(k=>/^\d{6,}$/.test(k)&&k.startsWith(pre)).map(k=>+k.slice(4));
+function kodeBaru(bln,ext){const t=bln&&/^\d{4}-\d{2}/.test(bln)?bln:today(),pre=t.slice(5,7)+t.slice(2,4),
+ nos=[...D.anggota,...D.absensi,...(ext||[]).map(k=>({kode:k}))].map(x=>String(x.kode||"")).filter(k=>/^\d{6,}$/.test(k)&&k.startsWith(pre)).map(k=>+k.slice(4));
  return pre+String(Math.max(0,...nos)+1).padStart(2,"0")}
 const pin6=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);
 async function buatAkun(n,pin){for(let v=1;v<10;v++){const email=`agt${n}${v>1?"v"+v:""}${DOM}`;
@@ -863,7 +863,7 @@ onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>
  if(!m&&!OWNER.includes((u.email||"").toLowerCase())){let ada=true;try{ada=(await getDoc(doc(db,"pengurus",u.uid))).exists()}catch(e){}
   if(!ada){st.role="menunggu";st.me=null;st.uid=u.uid;st.email=(u.email||"").toLowerCase();st.pend="";st.preq=undefined;render();pendMuat();return}}
  st.role=m?"anggota":"pengurus";st.me=m?kodeDariNo(m[1]):null;st.uid=u.uid;st.email=(u.email||"").toLowerCase();st.tab="home";st.mtab="home";st.err="";st.izm="";st.about=false;st.scr=null;
- const sub=(q,k)=>unsub.push(onSnapshot(q,s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(k==="anggota"){ANGWA={};D.anggota.forEach(a=>{if(a.wa!==undefined)ANGWA[a.kode]=a.wa});mergeWa();migrasi()}if(k==="peng")migrasiKT();if(k==="sesi"&&st.role==="pengurus")tutupLama();refresh()},e=>{st.msg="Gagal memuat data ("+e.code+"). Periksa aturan Firestore.";refresh()}));
+ const sub=(q,k)=>unsub.push(onSnapshot(q,s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()}));(D._ok=D._ok||{})[k]=true;if(k==="anggota"){ANGWA={};D.anggota.forEach(a=>{if(a.wa!==undefined)ANGWA[a.kode]=a.wa});mergeWa();migrasi()}if(k==="peng")migrasiKT();if(k==="peng"||k==="anggota")sinkPeng();if(k==="sesi"&&st.role==="pengurus")tutupLama();refresh()},e=>{st.msg="Gagal memuat data ("+e.code+"). Periksa aturan Firestore.";refresh()}));
  KW={};KWok=false;ANGWA={};KTada=false;
   unsub.push(onSnapshot(doc(db,"kontakpeng","utama"),x=>{const o=x.exists()?x.data():{};KT={pengurus:o.pengurus||"",ketua:o.ketua||""};KTada=x.exists();refresh();migrasiKT()},()=>{}));
   if(st.role==="pengurus")unsub.push(onSnapshot(collection(db,"kontak"),s=>{KW={};s.docs.forEach(x=>{KW[x.id]=x.data().wa});KWok=true;mergeWa();migrasi();refresh()},()=>{KWok=true;refresh()}));
@@ -1070,8 +1070,37 @@ const hexs=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join
 const ctrNow=()=>Math.floor(Date.now()/1000/PER);
 async function tokenDari(secret,ctr){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return hexs(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(String(ctr)))).slice(0,10)}
 const qrRaw=t=>{try{const q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag(5,0)}catch(e){return ""}};
-const kodePeng=()=>{if(st.role!=="pengurus")return "";const p=D.peng.find(x=>x.id===st.uid),ak=D.anggota.filter(a=>!a.akunDihapus);const k=p&&p.kodeAnggota;if(k&&ak.some(a=>a.kode===k))return k;const n=String(p&&p.nama||"").trim().toLowerCase();const m=n?ak.filter(a=>String(a.nama||"").trim().toLowerCase()===n):[];if(m.length===1)return m[0].kode;try{const l=localStorage.getItem("pmr_kode_saya");if(l&&ak.some(a=>a.kode===l))return l}catch(_){}return ""};
+const kodePeng=()=>{if(st.role!=="pengurus")return "";const p=D.peng.find(x=>x.id===st.uid),ak=D.anggota.filter(a=>!a.akunDihapus);const k=p&&p.kodeAnggota;if(k&&ak.some(a=>a.kode===k))return k;const tt=ak.find(a=>a.uidPeng===st.uid);if(tt)return tt.kode;const n=String(p&&p.nama||"").trim().toLowerCase();const m=n?ak.filter(a=>String(a.nama||"").trim().toLowerCase()===n):[];if(m.length===1)return m[0].kode;try{const l=localStorage.getItem("pmr_kode_saya");if(l&&ak.some(a=>a.kode===l))return l}catch(_){}return ""};
 const qrKode=()=>st.role==="anggota"?st.me:kodePeng();
+/* Kartu absen pengurus dibuat otomatis: tiap pengurus terhubung ke satu data anggota lewat field uidPeng. */
+let sinkJalan=false;const sinkCoba=new Set();
+const normN=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase();
+async function sinkPeng(){
+ if(sinkJalan||st.role!=="pengurus"||!D._ok||!D._ok.peng||!D._ok.anggota||!offHidup())return;
+ const aktif=D.anggota.filter(a=>!a.akunDihapus),ada=new Set(aktif.map(a=>a.uidPeng).filter(Boolean));
+ const sasaran=(isUtama()?D.peng:D.peng.filter(p=>p.id===st.uid)).filter(p=>normN(p.nama)&&!sinkCoba.has(p.id)&&!ada.has(p.id)&&!(p.kodeAnggota&&aktif.some(a=>a.kode===p.kodeAnggota)));
+ if(!sasaran.length)return;
+ sinkJalan=true;
+ try{
+  const s=await getDocs(collection(db,"anggota")),semua=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>!a.akunDihapus),dipakai=[];
+  let lokal="";try{lokal=localStorage.getItem("pmr_kode_saya")||""}catch(_){}
+  for(const p of sasaran){
+   sinkCoba.add(p.id);
+   if(semua.some(a=>a.uidPeng===p.id))continue;
+   if(p.kodeAnggota&&semua.some(a=>a.kode===p.kodeAnggota))continue;
+   const nm=normN(p.nama);let cocok=semua.filter(a=>normN(a.nama)===nm&&!a.uidPeng);
+   if(!cocok.length&&p.id===st.uid&&lokal){cocok=semua.filter(a=>a.kode===lokal&&!a.uidPeng)}
+   if(cocok.length>1)continue;
+   if(cocok.length===1){await _updateDoc(doc(db,"anggota",cocok[0].id),{uidPeng:p.id});cocok[0].uidPeng=p.id;continue}
+   const nama=String(p.nama).replace(/[<>"&']/g,"").replace(/\s+/g," ").trim().slice(0,40);if(!nama)continue;
+   for(let i=0;i<6;i++){
+    const kode=kodeBaru(null,[...dipakai,...semua.map(a=>a.kode)]);dipakai.push(kode);
+    const ok=await runTransaction(db,async tx=>{const r=doc(db,"anggota",kode),x=await tx.get(r);if(x.exists())return false;tx.set(r,{kode,nama,tanpaAkun:true,j:today(),uidPeng:p.id});return true});
+    if(ok){semua.push({id:kode,kode,nama,tanpaAkun:true,uidPeng:p.id});break}
+   }
+  }
+ }catch(e){}
+ sinkJalan=false}
 async function ambilRahasia(){const kq=qrKode();if(!kq)return null;if(st.mySecK!==kq){st.mySec=null;st.mySecK=kq}if(st.mySec)return st.mySec;try{const r=doc(db,"rahasia",kq),x=await getDoc(r);if(x.exists())st.mySec=x.data().s;else{const sc=hexs(crypto.getRandomValues(new Uint8Array(16)));await setDoc(r,{s:sc});st.mySec=sc}}catch(e){}return st.mySec}
 async function liveQR(){const box=document.getElementById("qrlive"),kq=qrKode();if(!box||!kq)return;
  const sc=await ambilRahasia();if(!sc){box.innerHTML='<p class="muted" style="width:200px;height:200px;display:grid;place-items:center;text-align:center;color:#444">QR belum siap. Periksa koneksi internet.</p>';return}
