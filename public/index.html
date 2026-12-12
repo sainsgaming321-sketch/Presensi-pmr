@@ -796,7 +796,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.46.2",PEMBUAT="Rannsky";
+const VERSI="2.46.3",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1131,12 +1131,14 @@ async function pushKirim(id){if(!PUSH_OK())return;let part=0;
     if(x.ok)r=await x.json();else if(x.status<500&&x.status!==429)return}catch(e){}
    if(!r)await new Promise(z=>setTimeout(z,1500))}
   if(!r)return;part=r.next==null?null:r.next}}
-async function pushInfo(k,id){if(!PUSH_OK()||!id)return;let part=0;
+async function pushInfo(k,id){if(!PUSH_OK()||!id)return "belum diatur";let part=0,gagal="";
  for(let i=0;i<12&&part!==null;i++){let r=null;
   for(let t=0;t<2&&!r;t++){try{const tk=await auth.currentUser.getIdToken(),x=await fetch(PUSH_URL+"/info",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({k,id,part}),keepalive:true});
-    if(x.ok)r=await x.json();else if(x.status<500&&x.status!==429)return}catch(e){}
+    if(x.ok)r=await x.json();else{let j={};try{j=await x.json()}catch(_){}gagal=x.status+(j&&j.error?" "+j.error:"");if(x.status<500&&x.status!==429)return gagal}}catch(e){gagal="jaringan atau CORS"}
    if(!r)await new Promise(z=>setTimeout(z,1500))}
-  if(!r)return;part=r.next==null?null:r.next}}
+  if(!r)return gagal||"gagal";part=r.next==null?null:r.next}
+ return ""}
+const pushGagal=(nama,e)=>{if(e){st.msg=nama+", tetapi notifikasi gagal dikirim ("+e+").";render(false)}};
 function notifView(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),pwa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone,izin=pushDukung()?Notification.permission:"x";let ket,btn="";
  if(!PUSH_OK())ket="Fitur ini belum disiapkan oleh pengembang aplikasi.";
  else if(ios&&!pwa)ket="Di iPhone dan iPad, tambahkan aplikasi ke Layar Utama dulu (Bagikan, lalu Tambah ke Layar Utama), kemudian buka dari ikon itu. iOS 16.4 ke atas.";
@@ -1828,13 +1830,13 @@ menu:()=>menuBuka(),
  pform:()=>{st.pform=true;render(false)},pbatal:()=>{st.pform=false;render(false)},
  pkat:d=>{st.pk=d.v;render(false)},
  async pkirim(){const j=$("pj").value.trim().slice(0,120),i=$("pis").value.trim().slice(0,3000),e=$("perr");if(!j||!i){e.hidden=false;e.textContent="Isi judul dan isi pengumuman.";return}
-  try{const rf=await addDoc(collection(db,"pengumuman"),{judul:j,isi:i,kategori:$("pkt").value,pin:!!$("pps").checked,tgl:today(),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60),uid:st.uid});st.pform=false;st.msg="Pengumuman diterbitkan.";pushInfo("pengumuman",rf.id)}catch(er){st.msg="Gagal menerbitkan: "+em(er)}render(false)},
+  try{const rf=await addDoc(collection(db,"pengumuman"),{judul:j,isi:i,kategori:$("pkt").value,pin:!!$("pps").checked,tgl:today(),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60),uid:st.uid});st.pform=false;st.msg="Pengumuman diterbitkan.";pushInfo("pengumuman",rf.id).then(e=>pushGagal("Pengumuman diterbitkan",e))}catch(er){st.msg="Gagal menerbitkan: "+em(er)}render(false)},
  ppin:d=>updateDoc(doc(db,"pengumuman",d.v),{pin:!(D.png.find(x=>x.id===d.v)||{}).pin}).catch(fail),
  pdelx:d=>{st.cf="n:"+d.v;render(false)},
  async pdel(d){st.cf=null;try{await deleteDoc(doc(db,"pengumuman",d.v));st.msg="Pengumuman dihapus."}catch(e){st.msg="Gagal menghapus: "+em(e)}render(false)},
  aform:()=>{st.aform=true;render(false)},abatal:()=>{st.aform=false;render(false)},
  async akirim(){const j=$("aj").value.trim().slice(0,120),t=$("at").value,e=$("aerr");if(!j||!/^\d{4}-\d{2}-\d{2}$/.test(t)){e.hidden=false;e.textContent="Isi nama kegiatan dan tanggal.";return}
-  try{const rf=await addDoc(collection(db,"agenda"),{judul:j,tgl:t,jam:$("ajm").value.trim().slice(0,20),tempat:$("atp").value.trim().slice(0,100),deskripsi:$("ad").value.trim().slice(0,1000),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60)});st.aform=false;st.msg="Agenda disimpan.";pushInfo("agenda",rf.id)}catch(er){st.msg="Gagal menyimpan: "+em(er)}render(false)},
+  try{const rf=await addDoc(collection(db,"agenda"),{judul:j,tgl:t,jam:$("ajm").value.trim().slice(0,20),tempat:$("atp").value.trim().slice(0,100),deskripsi:$("ad").value.trim().slice(0,1000),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60)});st.aform=false;st.msg="Agenda disimpan.";pushInfo("agenda",rf.id).then(e=>pushGagal("Agenda disimpan",e))}catch(er){st.msg="Gagal menyimpan: "+em(er)}render(false)},
  adelx:d=>{st.cf="g:"+d.v;render(false)},
  ttdscroll(){const e=$("vkcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},
  ttdform(){st.tform=true;render(false)},
@@ -1996,8 +1998,8 @@ menu:()=>menuBuka(),
  async izinok(d){const x=D.izin.find(i=>i.id===d.v);if(!x)return;const a=D.anggota.find(m=>m.kode===x.kode),ada=D.absensi.find(l=>l.id===x.id);
   try{if(!a||(ada&&isH(ada))){await updateDoc(doc(db,"izin",x.id),{status:"ditolak"});st.msg=!a?"Anggota sudah tidak terdaftar. Pengajuan ditolak.":"Sudah tercatat hadir pada tanggal itu. Pengajuan tidak diterapkan."}
    else{const b=writeBatch(db);b.set(doc(db,"absensi",x.id),{tgl:x.tgl,kode:x.kode,nama:a.nama,jam:nowT(),kas:0,by:"pengurus",status:x.jenis,ket:x.alasan||""});b.update(doc(db,"izin",x.id),{status:"disetujui"});await b.commit();st.msg="Pengajuan "+a.nama+" disetujui."}}
-  catch(e){return fail(e)}pushInfo("izin",x.id);render(false)},
- async izintolak(d){try{await updateDoc(doc(db,"izin",d.v),{status:"ditolak"})}catch(e){return fail(e)}pushInfo("izin",d.v)},
+  catch(e){return fail(e)}pushInfo("izin",x.id).then(e=>pushGagal("Izin diputuskan",e));render(false)},
+ async izintolak(d){try{await updateDoc(doc(db,"izin",d.v),{status:"ditolak"})}catch(e){return fail(e)}pushInfo("izin",d.v).then(e=>pushGagal("Izin diputuskan",e))},
  async addsesi(){const t=($("stgl")||{}).value;if(!t||t>today()){st.msg="Pilih tanggal hari ini atau sebelumnya.";return render(false)}
   if(D.sesi.some(s=>s.tgl===t)){st.msg="Pertemuan tanggal itu sudah ada.";return render(false)}
   try{await setDoc(doc(db,"sesi",t),{tgl:t,buka:false});st.rd=t;st.msg="Pertemuan "+fmtD(t)+" ditambahkan. Atur kehadirannya di Detail per pertemuan."}catch(e){return fail(e)}render(false)},
