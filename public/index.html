@@ -793,7 +793,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.44.1",PEMBUAT="Rannsky";
+const VERSI="2.45.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -853,7 +853,7 @@ async function buatAkun(n,pin){for(let v=1;v<10;v++){const email=`agt${n}${v>1?"
  throw new Error("Akun terlalu banyak dibuat ulang")}
 
 /* Auth & realtime */
-async function loadLogin(){try{const s=await getDocs(collection(db,"anggota"));loginList=s.docs.map(d=>d.data()).filter(x=>!x.akunDihapus).sort((a,b)=>a.kode.localeCompare(b.kode));loginErr=""}catch(e){loginList=[];loginErr=e.code||e.message||"error"}}
+async function loadLogin(){try{const s=await getDocs(collection(db,"anggota"));loginList=s.docs.map(d=>d.data()).filter(x=>!x.akunDihapus&&!x.tanpaAkun).sort((a,b)=>a.kode.localeCompare(b.kode));loginErr=""}catch(e){loginList=[];loginErr=e.code||e.message||"error"}}
 onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[]};
  if(!u){st.daftar=false;st.akt=false;st.aok=false;st.lib=false;st.msg="";st.prof=false;st.hapus=false;st.role=null;st.me=null;if(st.hapusOk){st.hapusOk=false;st.err="Akun Anda sudah dihapus."}render();loadLogin().then(()=>{const a=document.activeElement;if(!st.role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render(false)});return}
  const m=u.email.match(/^agt(\d+)(?:v\d+)?@anggota-pmr\.com$/);
@@ -1530,8 +1530,8 @@ function homeHero(){const P=st.role==="pengurus";let pct=0,big="",sub="",chip=""
 function idcPeng(){const k=kodePeng(),a=k&&D.anggota.find(x=>x.kode===k);
  if(!a){let t=false;try{t=localStorage.getItem("pmr_idc_tutup")==="1"}catch(_){}
   const L=D.anggota.filter(x=>!x.akunDihapus).sort((x,y)=>String(x.nama).localeCompare(String(y.nama)));
-  if(t||!L.length)return "";
-  return `<div class="card"><h2>Kehadiran pengurus</h2><p class="muted" style="margin-bottom:10px">Akun ini belum terhubung ke data anggota, jadi belum punya kartu QR dan belum masuk rekap. Pilih nama Anda di daftar anggota, atau sembunyikan bila Anda bukan anggota.</p><label for="idcpilih">Nama saya di daftar anggota</label><select id="idcpilih"><option value="">Pilih nama</option>${L.map(x=>`<option value="${esc(x.kode)}">${esc(x.nama)} (${esc(x.kode)})</option>`).join("")}</select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary" data-a="idcsimpan">Hubungkan</button><button data-a="idctutup">Sembunyikan</button></div></div>`}
+  if(t||!(L.length||D.peng.length||isUtama()))return "";
+  return `<div class="card"><h2>Kehadiran pengurus</h2><p class="muted" style="margin-bottom:10px">Pengurus juga wajib absen. Akun ini belum punya kartu QR, jadi belum masuk rekap. Buat kartu kehadiran di bawah. <b>Tanpa PIN</b>, Anda tetap masuk dengan email dan kata sandi pengurus.</p><label for="idcnama">Nama saya</label><input id="idcnama" value="${esc(myName())}" maxlength="40" autocomplete="off"><button class="primary" data-a="idcbuat"${st.busy?" disabled":""}>Buat kartu kehadiran</button>${L.length?`<label for="idcpilih" style="margin-top:14px;display:block">Atau pilih nama yang sudah ada di daftar anggota</label><select id="idcpilih"><option value="">Pilih nama</option>${L.map(x=>`<option value="${esc(x.kode)}">${esc(x.nama)} (${esc(x.kode)})</option>`).join("")}</select><button data-a="idcsimpan" style="margin-top:8px">Hubungkan</button>`:""}<div style="margin-top:10px"><button data-a="idctutup">Sembunyikan</button></div></div>`}
  const ok=st.qrC===ctrNow()&&st.qrK===k;
  return `<div class="idc"><div class="it">${IC.cross}<span>Kartu kehadiran saya</span></div><div class="ib"><div class="qr" id="qrlive" data-c="${ok?st.qrC:""}">${ok?st.qrS:""}</div><div><span class="nm">${esc(a.nama)}</span><span class="cd">${esc(k)}</span><p class="muted" style="margin-top:10px;max-width:200px">Pengurus juga wajib absen. Tunjukkan ke pengurus lain untuk dipindai. QR berganti otomatis.</p></div></div><div class="qcd"><span id="qbar" style="width:100%"></span></div><p class="muted" id="qtxt" style="margin-top:6px;font-size:.8rem"></p>${(()=>{try{return localStorage.getItem("pmr_kode_saya")===k?`<button data-a="idcganti" style="margin-top:8px">Bukan saya? Ganti</button>`:""}catch(_){return ""}})()}</div>`}
 function homeTab(){return sessCard()+idcPeng()+homeHero()+izinPengCard()+homeTiles()}
@@ -1845,6 +1845,12 @@ menu:()=>menuBuka(),
  async toggle(){const t=today();try{if(isOpen()){D.absensi.some(l=>l.tgl===t)?await setDoc(doc(db,"sesi",t),{tgl:t,buka:false}):await deleteDoc(doc(db,"sesi",t))}else await setDoc(doc(db,"sesi",t),{tgl:t,buka:true})}catch(e){fail(e)}},
  async hadir(d){const a=D.anggota.find(x=>x.kode===d.v);try{await catat(a,Math.max(owed(a.kode),KAS),"pengurus")}catch(e){fail(e)}},
  cam:()=>startScan(),
+ async idcbuat(){const n=(($("idcnama")||{}).value||"").replace(/[<>"&']/g,"").replace(/\s+/g," ").trim().slice(0,40);if(!n){st.msg="Isi nama Anda terlebih dahulu.";return render(false)}
+  const ada=D.anggota.find(a=>!a.akunDihapus&&String(a.nama||"").toLowerCase()===n.toLowerCase());
+  if(ada){try{localStorage.setItem("pmr_kode_saya",ada.kode)}catch(_){}st.mySec=null;st.qrC=0;st.msg="Terhubung ke data anggota "+ada.nama+".";return render(false)}
+  const kode=kodeBaru();st.busy=true;render(false);
+  try{await setDoc(doc(db,"anggota",kode),{kode,nama:n,tanpaAkun:true,j:today()});try{localStorage.setItem("pmr_kode_saya",kode)}catch(_){}st.mySec=null;st.qrC=0;st.msg=n+": kartu kehadiran dibuat ("+kode+"), tanpa PIN."}catch(e){st.msg="Gagal membuat kartu: "+em(e)}
+  st.busy=false;render(false)},
  idcsimpan:()=>{const v=($("idcpilih")||{}).value;if(!v)return;try{localStorage.setItem("pmr_kode_saya",v)}catch(_){}st.mySec=null;st.qrC=0;render(false)},
  idcganti:()=>{try{localStorage.removeItem("pmr_kode_saya")}catch(_){}st.mySec=null;st.qrC=0;render(false)},
  idctutup:()=>{try{localStorage.setItem("pmr_idc_tutup","1")}catch(_){}render(false)},
