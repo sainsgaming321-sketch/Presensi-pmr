@@ -7,6 +7,7 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Pengurus bisa membuat kartu kehadiran (QR) tanpa PIN. Datanya masuk daftar anggota dengan penanda `tanpaAkun`, tidak muncul di daftar masuk anggota, dan ikut rekap kehadiran.
 - Pengurus atau pengembang yang namanya tidak cocok kini bisa memilih sendiri namanya di daftar anggota (disimpan di perangkat).
 - Kartu kehadiran (QR) untuk akun pengurus yang juga anggota. Dihubungkan lewat nama yang sama di daftar Anggota, atau lewat field `kodeAnggota` di dokumen pengurus. Kehadiran pengurus masuk ke rekap yang sama dengan anggota.
 - File `CHANGELOG.md`, `LICENSE`, template laporan bug, dan pemeriksaan
