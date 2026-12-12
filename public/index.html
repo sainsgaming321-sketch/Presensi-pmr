@@ -793,7 +793,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.43.4",PEMBUAT="Rannsky";
+const VERSI="2.44.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1067,11 +1067,13 @@ const hexs=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join
 const ctrNow=()=>Math.floor(Date.now()/1000/PER);
 async function tokenDari(secret,ctr){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return hexs(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(String(ctr)))).slice(0,10)}
 const qrRaw=t=>{try{const q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag(5,0)}catch(e){return ""}};
-async function ambilRahasia(){if(st.mySec)return st.mySec;try{const r=doc(db,"rahasia",st.me),x=await getDoc(r);if(x.exists())st.mySec=x.data().s;else{const sc=hexs(crypto.getRandomValues(new Uint8Array(16)));await setDoc(r,{s:sc});st.mySec=sc}}catch(e){}return st.mySec}
-async function liveQR(){const box=document.getElementById("qrlive");if(!box||st.role!=="anggota"||!st.me)return;
+const kodePeng=()=>{if(st.role!=="pengurus")return "";const p=D.peng.find(x=>x.id===st.uid),ak=D.anggota.filter(a=>!a.akunDihapus);const k=p&&p.kodeAnggota;if(k&&ak.some(a=>a.kode===k))return k;const n=String(p&&p.nama||"").trim().toLowerCase();if(!n)return "";const m=ak.filter(a=>String(a.nama||"").trim().toLowerCase()===n);return m.length===1?m[0].kode:""};
+const qrKode=()=>st.role==="anggota"?st.me:kodePeng();
+async function ambilRahasia(){const kq=qrKode();if(!kq)return null;if(st.mySecK!==kq){st.mySec=null;st.mySecK=kq}if(st.mySec)return st.mySec;try{const r=doc(db,"rahasia",kq),x=await getDoc(r);if(x.exists())st.mySec=x.data().s;else{const sc=hexs(crypto.getRandomValues(new Uint8Array(16)));await setDoc(r,{s:sc});st.mySec=sc}}catch(e){}return st.mySec}
+async function liveQR(){const box=document.getElementById("qrlive"),kq=qrKode();if(!box||!kq)return;
  const sc=await ambilRahasia();if(!sc){box.innerHTML='<p class="muted" style="width:200px;height:200px;display:grid;place-items:center;text-align:center;color:#444">QR belum siap. Periksa koneksi internet.</p>';return}
  const c=ctrNow(),sisa=PER-(Math.floor(Date.now()/1000)%PER);
- if(box.dataset.c!==String(c)){const t=await tokenDari(sc,c);st.qrC=c;st.qrS=qrRaw("ABSEN2:"+st.me+":"+c+":"+t);box.dataset.c=String(c);box.innerHTML=st.qrS}
+ if(box.dataset.c!==String(c)){const t=await tokenDari(sc,c);st.qrC=c;st.qrK=kq;st.qrS=qrRaw("ABSEN2:"+kq+":"+c+":"+t);box.dataset.c=String(c);box.innerHTML=st.qrS}
  const b=document.getElementById("qbar");if(b)b.style.width=(sisa/PER*100)+"%";const x=document.getElementById("qtxt");if(x)x.textContent="Berganti dalam "+sisa+" detik"}
 setInterval(liveQR,1000);
 
@@ -1525,7 +1527,13 @@ function homeHero(){const P=st.role==="pengurus";let pct=0,big="",sub="",chip=""
  t=today(),up=D.agd.filter(a=>a.tgl>=t).sort((a,b)=>a.tgl.localeCompare(b.tgl)||(a.jam||"").localeCompare(b.jam||"")).slice(0,8),
  ag=up.length?`<div class="sec rg-h"><span>Kegiatan mendatang</span><button class="rg-l" data-a="go" data-v="agd">Lihat semua</button></div><div class="rg-ag" role="list">${up.map(a=>{const d=new Date(a.tgl+"T00:00");return `<button class="rg-c" role="listitem" data-a="go" data-v="agd"><span class="rg-d"><b>${d.getDate()}</b>${d.toLocaleDateString("id-ID",{month:"short"})}</span><span class="rg-n">${esc(a.judul)}</span><span class="rg-m">${a.tgl===t?"Hari ini":esc([a.jam,a.tempat].filter(Boolean).join(" · "))||"&nbsp;"}</span></button>`}).join("")}</div>`:"";
  return pwaCard()+`<div class="card rg"><div class="rg-b">${ring}<div class="rg-x"><h2>${P?"Kehadiran hari ini":"Kehadiran Anda"}</h2><p class="muted">${sub}</p>${chip}</div></div></div>${ag}`}
-function homeTab(){return sessCard()+homeHero()+izinPengCard()+homeTiles()}
+function idcPeng(){const k=kodePeng(),a=k&&D.anggota.find(x=>x.kode===k);
+ if(!a){let t=false;try{t=localStorage.getItem("pmr_idc_tutup")==="1"}catch(_){}
+  if(t||!D.anggota.length||!D.peng.length)return "";
+  return `<div class="card"><h2>Kehadiran pengurus</h2><p class="muted" style="margin-bottom:10px">Akun ini belum terhubung ke data anggota, jadi belum punya kartu QR dan belum masuk rekap. Pastikan nama di akun pengurus sama persis dengan nama di daftar Anggota. Abaikan bila Anda bukan anggota.</p><button data-a="idctutup">Sembunyikan</button></div>`}
+ const ok=st.qrC===ctrNow()&&st.qrK===k;
+ return `<div class="idc"><div class="it">${IC.cross}<span>Kartu kehadiran saya</span></div><div class="ib"><div class="qr" id="qrlive" data-c="${ok?st.qrC:""}">${ok?st.qrS:""}</div><div><span class="nm">${esc(a.nama)}</span><span class="cd">${esc(k)}</span><p class="muted" style="margin-top:10px;max-width:200px">Pengurus juga wajib absen. Tunjukkan ke pengurus lain untuk dipindai. QR berganti otomatis.</p></div></div><div class="qcd"><span id="qbar" style="width:100%"></span></div><p class="muted" id="qtxt" style="margin-top:6px;font-size:.8rem"></p></div>`}
+function homeTab(){return sessCard()+idcPeng()+homeHero()+izinPengCard()+homeTiles()}
 function navGo(k){if(k==="menu")return menuBuka();
  st.scr=null;st.about=false;st.prof=false;st.pform=false;st.aform=false;st.lib=false;
  if(st.role==="pengurus"){st.tab=k;st.cf=null;st.tabHide=false}else if(k==="lib")st.lib=true;else st.mtab=k;
@@ -1836,6 +1844,7 @@ menu:()=>menuBuka(),
  async toggle(){const t=today();try{if(isOpen()){D.absensi.some(l=>l.tgl===t)?await setDoc(doc(db,"sesi",t),{tgl:t,buka:false}):await deleteDoc(doc(db,"sesi",t))}else await setDoc(doc(db,"sesi",t),{tgl:t,buka:true})}catch(e){fail(e)}},
  async hadir(d){const a=D.anggota.find(x=>x.kode===d.v);try{await catat(a,Math.max(owed(a.kode),KAS),"pengurus")}catch(e){fail(e)}},
  cam:()=>startScan(),
+ idctutup:()=>{try{localStorage.setItem("pmr_idc_tutup","1")}catch(_){}render(false)},
  camoff:()=>{stopScan();const v=$("cam"),b=$("camb"),x=$("camx");if(v){v.srcObject=null;v.hidden=true}if(b)b.hidden=false;if(x)x.hidden=true},
  kode:()=>{const i=$("kode");handle(i.value,true);i.value=""},
  tt:d=>{st.tt=d.v;app.querySelectorAll("[data-a=tt]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===st.tt))},
