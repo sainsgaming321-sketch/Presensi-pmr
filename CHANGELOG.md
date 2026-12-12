@@ -6,6 +6,9 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+### Diperbaiki
+- Tombol "Kirim rekap pertemuan terakhir" di Statistik tampil putih polos (teks tak terlihat) di tema terang. Warna hijau WhatsApp kini berlaku juga untuk elemen `<button>`. Warna hijau status (`--ok`) di tema terang digelapkan agar kontras 4,5:1.
+
 ### Ditambahkan
 - Tombol Absen sekarang untuk pengurus (kartu "Absensi saya" di beranda) dengan pilihan kas: bayar penuh, bayar Rp2.000 saja, atau tidak bayar (jadi tunggakan). Menggantikan kartu QR pengurus. Daftar anggota menampilkan "Pengurus, tanpa PIN" alih-alih tombol Reset PIN.
 - Pengurus bisa membuat kartu kehadiran (QR) tanpa PIN. Datanya masuk daftar anggota dengan penanda `tanpaAkun`, tidak muncul di daftar masuk anggota, dan ikut rekap kehadiran.
