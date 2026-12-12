@@ -10,6 +10,7 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 - Tombol "Kirim rekap pertemuan terakhir" di Statistik tampil putih polos (teks tak terlihat) di tema terang. Warna hijau WhatsApp kini berlaku juga untuk elemen `<button>`. Warna hijau status (`--ok`) di tema terang digelapkan agar kontras 4,5:1.
 
 ### Ditambahkan
+- Bila notifikasi pengumuman, agenda, atau keputusan izin gagal dikirim, aplikasi kini menampilkan kodenya (misalnya "403 bukan_pengurus" atau "jaringan atau CORS") alih-alih diam saja, agar penyebabnya mudah dilacak.
 - Kartu absen pengurus kini dibuat otomatis. Setiap akun pengurus yang punya nama dihubungkan ke satu data anggota lewat field `uidPeng`. Bila namanya sudah ada di daftar anggota, data itu yang dihubungkan; bila belum, dibuat kartu baru tanpa PIN (`tanpaAkun`). BPH atau pengembang yang membuka aplikasi memprosesnya untuk semua pengurus, sedangkan pengurus biasa hanya untuk dirinya sendiri. Kartu "Absensi pengurus: Daftarkan saya" hanya muncul bila otomatisasi tidak bisa memastikan (nama kosong atau ganda).
 - Tombol Absen sekarang untuk pengurus (kartu "Absensi saya" di beranda) dengan pilihan kas: bayar penuh, bayar Rp2.000 saja, atau tidak bayar (jadi tunggakan). Menggantikan kartu QR pengurus. Daftar anggota menampilkan "Pengurus, tanpa PIN" alih-alih tombol Reset PIN.
 - Pengurus bisa membuat kartu kehadiran (QR) tanpa PIN. Datanya masuk daftar anggota dengan penanda `tanpaAkun`, tidak muncul di daftar masuk anggota, dan ikut rekap kehadiran.
