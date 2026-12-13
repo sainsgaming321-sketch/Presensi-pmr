@@ -7,6 +7,7 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 ## [Belum dirilis]
 
 ### Diperbaiki
+- Kedipan saat aplikasi pengurus dibuka: sapaan sempat tampil "Kepengurusan" dengan avatar "?" dan kartu "Absensi pengurus: Daftarkan saya" muncul sebentar sebelum data termuat. Sekarang menunggu data pengurus dan anggota termuat, dan kartu itu hanya muncul bila kartu otomatis tidak bisa dibuat.
 - Tombol "Kirim rekap pertemuan terakhir" di Statistik tampil putih polos (teks tak terlihat) di tema terang. Warna hijau WhatsApp kini berlaku juga untuk elemen `<button>`. Warna hijau status (`--ok`) di tema terang digelapkan agar kontras 4,5:1.
 
 ### Ditambahkan
