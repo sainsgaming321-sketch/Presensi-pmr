@@ -2,7 +2,7 @@
 
 Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota bisa absen sendiri, kepengurusan memantau kehadiran, merekap, dan mengelola kas. Bisa dipasang ke layar utama seperti aplikasi (PWA) dan dibungkus menjadi aplikasi Android.
 
-> Versi saat dokumen ini ditulis: **2.43.3**. Nomor versi yang berlaku ada di `public/version.json`.
+> Versi saat dokumen ini ditulis: **2.46.4**. Nomor versi yang berlaku ada di `public/version.json`.
 
 ---
 
@@ -14,7 +14,7 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 - Riwayat kehadiran, kas yang dibayar, dan tunggakan
 - Pengajuan izin atau sakit
 - Pengumuman, agenda kegiatan, struktur kepengurusan, pemilihan, dan perpustakaan
-- Tombol SOS dan notifikasi, termasuk saat aplikasi tertutup
+- Tombol SOS dan notifikasi, termasuk saat aplikasi tertutup (SOS, pengumuman, agenda baru, dan keputusan izin)
 
 **Kepengurusan**
 - Membuka dan menutup absensi, mencatat hadir lewat scan QR, kode manual, atau tombol
@@ -23,6 +23,7 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 - Persetujuan izin atau sakit, pendaftar baru, dan akun pengurus
 - Pengumuman, agenda, struktur kepengurusan (bagan pohon), pemilihan, dan perpustakaan
 - Statistik kehadiran dan tanda tangan digital
+- Absensi pengurus sendiri: kartu "Absensi saya" di beranda dengan pilihan kas. Kartu kehadiran pengurus dibuat otomatis (tanpa PIN) dan dihubungkan ke akunnya lewat field `uidPeng`, jadi pengurus tidak perlu mendaftar ulang
 - Mode pemeliharaan
 
 **Umum**
@@ -50,6 +51,11 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 .
 ├── wrangler.jsonc          # pengaturan Cloudflare: folder aset = ./public
 ├── firestore.rules         # aturan keamanan Firestore (salinan untuk kendali versi)
+├── CHANGELOG.md            # catatan perubahan tiap versi
+├── LICENSE
+├── scripts/
+│   ├── bump-version.sh     # naikkan nomor versi di index.html dan version.json sekaligus
+│   └── check.py            # periksa nomor versi sama dan JSON valid
 ├── worker/
 │   └── pmr-sos.js          # kode Cloudflare Worker pengirim notifikasi SOS
 ├── .gitignore
@@ -78,8 +84,13 @@ Situs terhubung ke Cloudflare, jadi **setiap commit ke cabang utama otomatis di-
 2. Kalau mengubah `index.html`, naikkan nomor versi di **dua tempat sekaligus**:
    - `const VERSI="..."` di `public/index.html`
    - `{"v": "..."}` di `public/version.json`
-3. Commit, lalu tunggu deploy Cloudflare selesai.
-4. Buka aplikasi. Pengguna yang masih memakai versi lama akan melihat banner pembaruan.
+
+   Dengan Git, cukup jalankan `scripts/bump-version.sh 2.46.5`, lalu `python3 scripts/check.py` untuk memeriksanya.
+3. Catat perubahannya di `CHANGELOG.md`.
+4. Commit, lalu tunggu deploy Cloudflare selesai.
+5. Buka aplikasi. Pengguna yang masih memakai versi lama akan melihat banner pembaruan.
+
+Kalau mengubah `worker/pmr-sos.js`, kode itu tidak ikut ter-deploy otomatis. Tempel dan deploy manual di dasbor Cloudflare Worker `pmr-sos`.
 
 ---
 
@@ -90,12 +101,19 @@ Beberapa hal tidak tersimpan di repo ini dan harus diatur di tempat lain.
 - **Firebase Console**
   - Aturan Firestore ada di file `firestore.rules` di repo ini dan dipublikasikan lewat Firestore Database, tab Rules. Di salinan repo, email pemilik ditulis sebagai `pemilik@contoh.com` — ganti kembali dengan email asli pemilik proyek sebelum menempel rules ke Firebase Console.
   - Authentication, Settings, Authorized domains harus memuat alamat situs ini
+- **Google Cloud Console**
+  - Kunci web aplikasi: pembatasan Websites berisi `firebaseapp.com`, `web.app`, dan alamat situs ini (`/*`)
 - **Cloudflare Worker `pmr-sos`**
   - Kodenya tersimpan di `worker/pmr-sos.js`. Di salinan repo, email pemilik pada `OWNER_EMAILS` ditulis sebagai placeholder — isi email asli pada kode yang di-deploy.
   - Variabel: `ALLOWED_ORIGIN` dan `SITE_URL` (alamat situs, tanpa garis miring di akhir), `FIREBASE_API_KEY`, dan `SERVICE_ACCOUNT` (Secret)
-  - `ALLOWED_ORIGIN` harus sama persis dengan alamat tempat aplikasi di-host
+  - `ALLOWED_ORIGIN` harus sama persis dengan alamat tempat aplikasi di-host, lengkap dengan `https://`. Beberapa alamat dipisah koma tanpa spasi
+  - `FIREBASE_API_KEY` di Worker sebaiknya **kunci terpisah** dari kunci web aplikasi: dibuat di Google Cloud Console (APIs & Services, Credentials), pembatasan API hanya **Identity Toolkit API**, pembatasan aplikasi **None**. Kunci web aplikasi dibatasi referrer (Websites), sehingga permintaan dari Worker, yang tidak membawa alamat situs, akan ditolak dengan kode `401 token`
+  - Worker menerima `POST /sos`, `/daftar`, dan `/info` (pengumuman, agenda, keputusan izin). Log `INFO hasil` menunjukkan jumlah perangkat yang dituju, terkirim, dan gagal
 - **Aplikasi Android**
-  - `host` di `twa-manifest.json` harus sama dengan alamat situs
+  - `host`, `iconUrl`, `maskableIconUrl`, `webManifestUrl`, dan `fullScopeUrl` di `twa-manifest.json` harus memakai alamat situs. Setiap membangun ulang, naikkan `appVersionCode`
+  - Simpan keystore dan passwordnya di minimal dua tempat di luar repo. Kalau hilang, sidik jari berubah dan `assetlinks.json` harus diganti
+  - Aplikasi memakai Trusted Web Activity, jadi berbagi penyimpanan dengan Chrome. Login di Chrome HP yang sama ikut berlaku di aplikasi, dan Android menampilkan pemberitahuan "Berjalan di Chrome"
+  - Setelah memasang APK baru atau pindah alamat, tiap akun harus masuk lagi dan mengaktifkan ulang notifikasi
   - Sidik jari SHA-256 di `public/assetlinks.json` harus sama dengan keystore yang dipakai membangun APK
 
 ---
