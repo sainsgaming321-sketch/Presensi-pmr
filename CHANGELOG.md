@@ -6,6 +6,18 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.46.5]
+
+### Diubah (tampilan)
+- Bayangan berwarna merah (efek menyala) pada tombol utama, tab aktif, logo kartu, tombol SOS, dan bilah atas diganti bayangan netral yang tipis. Titik menyala pada menu bawah dihapus.
+- Latar halaman tidak lagi memakai bercak warna ungu, biru, dan oranye. Tersisa satu semburat merah merek yang sangat tipis.
+- Label seksi (Data anggota, Agenda, kalender) memakai huruf biasa, bukan huruf kapital berjarak lebar.
+- Kartu, tombol, dan ikon menu tidak lagi bergeser atau membesar saat di-hover.
+- Bilah tab tidak lagi memakai efek kaca buram; titik "live" berdenyut tiga kali lalu diam.
+- Kolom konfirmasi "Ketik HAPUS" di Reset data kini punya label untuk pembaca layar.
+- Halaman Hapus data: pemisah titik tengah diganti titik biasa.
+- Tidak ada perubahan pada fungsi, letak tombol, warna merek (#c8102e), atau font. Layar login tidak disentuh.
+
 ### Diperbaiki
 - Kedipan saat aplikasi pengurus dibuka: sapaan sempat tampil "Kepengurusan" dengan avatar "?" dan kartu "Absensi pengurus: Daftarkan saya" muncul sebentar sebelum data termuat. Sekarang menunggu data pengurus dan anggota termuat, dan kartu itu hanya muncul bila kartu otomatis tidak bisa dibuat.
 - Tombol "Kirim rekap pertemuan terakhir" di Statistik tampil putih polos (teks tak terlihat) di tema terang. Warna hijau WhatsApp kini berlaku juga untuk elemen `<button>`. Warna hijau status (`--ok`) di tema terang digelapkan agar kontras 4,5:1.
