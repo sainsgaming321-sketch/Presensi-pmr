@@ -38,7 +38,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .tabwrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:26px;pointer-events:none;background:linear-gradient(to left,var(--bg),transparent)}
 .tabwrap.stk{position:sticky;top:0}
 .tabwrap.gone{transform:translateY(-110%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .28s ease,opacity .22s ease,visibility 0s .28s}
-.tabs{display:flex;flex-wrap:nowrap;gap:8px;padding:10px 16px 12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tabs{display:flex;flex-wrap:nowrap;gap:8px;padding:10px 16px 12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:0 0 auto;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:84px;padding:12px 12px 10px;border-radius:16px;color:var(--muted);white-space:nowrap;background:var(--surface);border:1px solid var(--line);font-size:.8rem;box-shadow:var(--sh)}
 .tabs button svg{width:24px;height:24px;flex:none}
@@ -78,7 +78,7 @@ video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#
 .amt{font:800 2.3rem/1.1 var(--disp);margin:2px 0 14px;font-variant-numeric:tabular-nums}
 .live{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ok)}
 .live i,.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted)}.dot{margin-right:8px}
-.live i,.dot.on{background:var(--ok);animation:pulse 1.8s infinite}
+.live i,.dot.on{background:var(--ok);animation:pulse 1.8s 3}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(11,122,94,.45)}70%{box-shadow:0 0 0 8px rgba(11,122,94,0)}100%{box-shadow:0 0 0 0 rgba(11,122,94,0)}}
 .sess.on{background:var(--ok-soft);border-color:transparent}
 .tl{list-style:none;margin:10px 0 0;padding:0}.tl li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.tl li:last-child{border:0}
@@ -93,11 +93,11 @@ video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#
 .lg .brand,.lg>.muted{color:#fff}.lg>.muted{opacity:.88}.lg>.vl{color:var(--muted);opacity:1}
 .lg .card{width:100%;max-width:380px;text-align:left;box-shadow:0 18px 40px rgba(20,33,61,.2)}
 .logo{width:76px;height:76px;border-radius:24px;background:#fff;display:grid;place-items:center;margin-bottom:14px;box-shadow:0 12px 28px rgba(0,0,0,.22)}.logo svg path{fill:var(--brand)}
-.card .logo{background:var(--brand);box-shadow:0 10px 24px rgba(200,16,46,.3)}.card .logo svg path{fill:#fff}
+.card .logo{background:var(--brand);box-shadow:0 2px 8px rgba(20,33,61,.16)}.card .logo svg path{fill:#fff}
 .brand{font:800 1.8rem var(--disp);letter-spacing:.05em;margin:0 0 6px}
 @keyframes in{from{opacity:0}to{opacity:1}}
 .qcd{height:4px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}.qcd span{display:block;height:100%;background:var(--accent);transition:width 1s linear}
-#sosfab{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;width:58px;height:58px;border-radius:50%;border:0;background:#a10c25;color:#fff;font-weight:800;letter-spacing:.04em;box-shadow:0 8px 20px rgba(143,11,34,.45)}
+#sosfab{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;width:58px;height:58px;border-radius:50%;border:0;background:#a10c25;color:#fff;font-weight:800;letter-spacing:.04em;box-shadow:0 3px 10px rgba(20,33,61,.28)}
 #sosbar{position:fixed;left:0;right:0;top:0;z-index:95;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#a10c25;color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;cursor:pointer}
 #sosform{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;overflow:auto}
 #sosov{position:fixed;inset:0;z-index:120;background:#a10c25;color:#fff;display:grid;place-items:center;overflow:auto;animation:sosf 1s ease-in-out infinite}
@@ -113,7 +113,7 @@ video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#
 #menuov.out .mp{transform:translateX(100%);transition:transform .2s}#menuov.out .mbd{opacity:0;transition:opacity .2s}
 @keyframes mslide{from{transform:translateX(100%)}}@keyframes mfade{from{opacity:0}}
 .mh{display:flex;align-items:center;gap:12px;padding:6px 4px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}.mh .av{margin:0}
-.mgl{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 8px 4px}
+.mgl{font-size:.82rem;font-weight:600;color:var(--muted);margin:16px 8px 4px}
 .mi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:12px 8px;border-radius:12px;font-size:1rem}.mi:hover{background:var(--bg)}
 .mic{width:22px;height:22px;color:var(--accent);flex:none}.mic svg{width:100%;height:100%}.mt{flex:1}
 .mb{background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 9px;font-size:.78rem;font-weight:700}
@@ -121,7 +121,7 @@ video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#
 .chip{margin:0 6px 6px 0}.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .pn{padding:16px 0;border-bottom:1px solid var(--line)}.pn:last-child{border-bottom:0}
 .ag{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.ag:last-child{border-bottom:0}
-.ad{width:56px;flex:none;text-align:center;background:var(--soft);color:var(--accent);border-radius:12px;padding:6px 0;align-self:flex-start}.ad b{display:block;font-size:1.35rem;line-height:1.1}.ad span{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.ad{width:56px;flex:none;text-align:center;background:var(--soft);color:var(--accent);border-radius:12px;padding:6px 0;align-self:flex-start}.ad b{display:block;font-size:1.35rem;line-height:1.1}.ad span{font-size:.78rem}
 .sr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.sr:last-child{border-bottom:0}.sr .av{margin:0}
 #splash{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:linear-gradient(160deg,#c8102e,#a10c25);color:#fff;transition:opacity .5s ease,visibility .5s}
 #splash.out{opacity:0;visibility:hidden}
@@ -141,7 +141,7 @@ video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 img.av{object-fit:cover;padding:0}.big-av{width:64px;height:64px;font-size:1.1rem;margin:0}.hav{width:52px;height:52px;margin:0;border:2px solid var(--accent);background:var(--soft)!important;color:var(--accent)!important}.avbtn{padding:0;border:0;background:none;border-radius:50%;line-height:0;cursor:pointer}.avbtn:hover{filter:brightness(1.08)}.hl{display:flex;gap:12px;align-items:center}
 .libi{width:28px;height:28px;color:var(--accent);flex:none}.libi svg{width:100%;height:100%}.btnl{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:12px;color:var(--accent);text-decoration:none;font-weight:500;background:var(--surface)}
-.dh{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:20px 0 8px}
+.dh{font-size:.82rem;font-weight:600;color:var(--muted);margin:20px 0 8px}
 [hidden]{display:none!important}
 .pnk{cursor:pointer}
 .cal{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:14px;background:var(--surface);box-shadow:var(--sh)}
@@ -150,7 +150,7 @@ img.av{object-fit:cover;padding:0}.big-av{width:64px;height:64px;font-size:1.1re
 .cal .fp{display:block;width:100%;max-height:320px;object-fit:cover;background:var(--bg)}
 .cal .fp.kosong{height:110px;display:grid;place-items:center;color:var(--muted);font-size:.9rem}
 .cal .cb{padding:16px}.cal .nm{font:700 1.15rem/1.3 var(--disp)}
-.cal h3{font:700 .78rem var(--disp);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 2px}
+.cal h3{font:600 .82rem var(--disp);color:var(--muted);margin:14px 0 2px}
 .cal .tx{white-space:pre-wrap;word-break:break-word}
 .bar{height:12px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0 2px}.bar span{display:block;height:100%;background:var(--accent)}
 .bar.win span{background:var(--ok)}
@@ -235,7 +235,7 @@ body.hasnav #sosfab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 body.navlift main{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 body.navlift #sosfab{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
 /* header ringkas yang muncul saat digulir */
-#cbar{position:fixed;top:0;left:0;right:0;z-index:55;max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:var(--brand);color:#fff;border-radius:0 0 18px 18px;box-shadow:0 8px 20px rgba(211,47,47,.28);transform:translate3d(0,-110%,0);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.22,.8,.3,1),opacity .2s}
+#cbar{position:fixed;top:0;left:0;right:0;z-index:55;max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:var(--brand);color:#fff;border-radius:0 0 18px 18px;box-shadow:0 3px 10px rgba(20,33,61,.2);transform:translate3d(0,-110%,0);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.22,.8,.3,1),opacity .2s}
 html.collapsed #cbar{transform:none;opacity:1;pointer-events:auto}
 #cbar .cl{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}#cbar .cl svg{width:16px;height:16px}
 #cbar b{flex:1;min-width:0;font:700 1rem var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -280,7 +280,7 @@ body.hasnav #sosfab{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #bnav .bn .bl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .2s}
 #bnav .bn.on{color:var(--nvl-on)}
 #bnav .bn.on .bi{background:none;transform:scale(1.1)}
-#bnav .bn.on .dt{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+#bnav .bn.on .dt{background:var(--teal)}
 #bnav .bn .bg{top:11px;left:calc(50% + 7px)}
 #bnav.lift{left:12px;right:12px;bottom:calc(56px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;box-shadow:none}
 body.navlift main{padding-bottom:calc(166px + env(safe-area-inset-bottom,0px))}
@@ -349,10 +349,10 @@ button:not(:disabled):active,.gbtn:not(:disabled):active{transform:scale(.96);tr
 .primary::after,.gbtn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.34) 50%,transparent 70%);transform:translateX(-120%)}
 .card{transition:transform .22s var(--ease),box-shadow .22s,border-color .22s}
 @media (hover:hover){
- button:not(:disabled):hover,.gbtn:not(:disabled):hover{transform:translateY(-1px)}
- .primary:not(:disabled):hover,.gbtn:not(:disabled):hover{box-shadow:0 10px 22px rgba(200,16,46,.34)}
+ button:not(:disabled):hover,.gbtn:not(:disabled):hover{transform:none}
+ .primary:not(:disabled):hover,.gbtn:not(:disabled):hover{box-shadow:0 3px 10px rgba(20,33,61,.2)}
  .primary:not(:disabled):hover::after,.gbtn:not(:disabled):hover::after{transform:translateX(120%);transition:transform .6s var(--ease)}
- .card:not(:has(input,select,textarea,canvas,video)):hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:var(--sh2)}
+ .card:not(:has(input,select,textarea,canvas,video)):hover{border-color:var(--accent);box-shadow:var(--sh2)}
 }
 .skel{position:relative;overflow:hidden;background:var(--line);border-radius:10px;min-height:14px}
 .skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:shim 1.3s ease-in-out infinite}
@@ -367,11 +367,11 @@ button:not(:disabled):active,.gbtn:not(:disabled):active{transform:scale(.96);tr
 /* Liquid glass. Navigasi bawah (#bnav) tidak diubah */
 :root{--gl:rgba(255,255,255,.58);--gl2:rgba(255,255,255,.38);--glb:rgba(255,255,255,.75);--gli:rgba(255,255,255,.85);--glo:rgba(255,255,255,.14);--gsh:0 8px 28px rgba(20,33,61,.10),0 2px 6px rgba(20,33,61,.05);--gbl:blur(18px) saturate(1.6)}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--gl:rgba(255,255,255,.07);--gl2:rgba(255,255,255,.03);--glb:rgba(255,255,255,.15);--gli:rgba(255,255,255,.22);--glo:rgba(255,255,255,.04);--gsh:0 10px 30px rgba(0,0,0,.38),0 2px 6px rgba(0,0,0,.2)}}:root[data-theme="dark"]{--gl:rgba(255,255,255,.07);--gl2:rgba(255,255,255,.03);--glb:rgba(255,255,255,.15);--gli:rgba(255,255,255,.22);--glo:rgba(255,255,255,.04);--gsh:0 10px 30px rgba(0,0,0,.38),0 2px 6px rgba(0,0,0,.2)}
-body:not(.authbg)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 60vmax at 0% 0%,rgba(200,16,46,.20),transparent 60%),radial-gradient(55vmax 55vmax at 100% 30%,rgba(255,90,110,.14),transparent 62%),radial-gradient(50vmax 50vmax at 20% 100%,rgba(161,12,37,.16),transparent 60%)}
+body:not(.authbg)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 60vmax at 0% 0%,rgba(200,16,46,.08),transparent 60%)}
 .card,.fc{background:linear-gradient(135deg,var(--gl2),transparent 55%),var(--gl);border:1px solid var(--glb);border-radius:22px;box-shadow:inset 0 1px 0 var(--gli),inset 0 -1px 0 var(--glo),var(--gsh);-webkit-backdrop-filter:var(--gbl);backdrop-filter:var(--gbl)}
 .hero{border-radius:26px;background:radial-gradient(120% 150% at 0% 0%,rgba(200,16,46,.24),transparent 62%),linear-gradient(135deg,var(--g-card2),var(--g-card));border:1px solid var(--g-line);box-shadow:var(--g-sh);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
 button:not(.bn):not(.primary):not(.tile):not(.ghost):not(.avbtn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.mx),.tabs button:not([aria-selected="true"]){border:1px solid var(--glb)}
-.primary,.tabs button[aria-selected="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.14),0 8px 20px rgba(200,16,46,.30)}
+.primary,.tabs button[aria-selected="true"]{box-shadow:0 2px 6px rgba(20,33,61,.18)}
 select,input,textarea{background:var(--gl);border:1px solid var(--glb);border-radius:14px;box-shadow:inset 0 2px 5px rgba(20,33,61,.07);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .mp{background:linear-gradient(160deg,var(--gl2),transparent 50%),var(--gl);border-left:1px solid var(--glb);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8)}
 .mbd{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -446,7 +446,7 @@ main>.card:hover,.fc:hover{box-shadow:none!important}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--g-card:rgba(255,255,255,.07);--g-card2:rgba(255,255,255,.10);--g-line:rgba(255,255,255,.15);--g-sh:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12);--g-base:#0E1424;--nvl:#b4bdd0;--nvl-on:#ffa6b2}}
 :root[data-theme="dark"]{--g-card:rgba(255,255,255,.07);--g-card2:rgba(255,255,255,.10);--g-line:rgba(255,255,255,.15);--g-sh:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12);--g-base:#0E1424;--nvl:#b4bdd0;--nvl-on:#ffa6b2}
 :where(body:not(.authbg)){background:var(--g-base)}
-body:not(.authbg)::before{content:"";position:fixed;inset:-8%;z-index:-1;pointer-events:none;background:radial-gradient(52vmax 52vmax at 8% 4%,rgba(211,47,47,.20),transparent 62%),radial-gradient(48vmax 48vmax at 96% 26%,rgba(255,160,140,.26),transparent 62%),radial-gradient(56vmax 56vmax at 22% 96%,rgba(150,135,235,.22),transparent 62%),radial-gradient(40vmax 40vmax at 88% 88%,rgba(90,200,220,.16),transparent 62%)}
+body:not(.authbg)::before{content:"";position:fixed;inset:-8%;z-index:-1;pointer-events:none;background:radial-gradient(52vmax 52vmax at 8% 4%,rgba(200,16,46,.08),transparent 62%)}
 @keyframes gdrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(2%,-2.5%,0) scale(1.08)}}
 :where(body:not(.authbg)) .card{background:var(--g-card2);border:1px solid var(--g-line);box-shadow:var(--g-sh)}
 :where(body:not(.authbg)) .today{background:var(--g-card2);box-shadow:var(--g-sh)}
@@ -456,7 +456,7 @@ body:not(.authbg)::before{content:"";position:fixed;inset:-8%;z-index:-1;pointer
 .tile:active{transform:scale(.95);transition-duration:.08s}
 .tile .tic{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .tile:active .tic{transform:scale(.9) rotate(-8deg)}
-@media (hover:hover){.tile:hover .tic{transform:translateY(-3px) scale(1.06)}}
+
 
 .tile:nth-child(2n) .tic svg{animation-delay:-1.3s}.tile:nth-child(3n) .tic svg{animation-delay:-2.6s}
 
@@ -553,7 +553,7 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 
 /* Paket 2: .glass-card */
 .glass-card{background:var(--lg-bg);color:var(--ink);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid var(--lg-border);border-radius:var(--lg-radius);box-shadow:var(--lg-shadow),var(--lg-inner-glow);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,border-color .25s ease}
-.glass-card:hover,.glass-card:focus-within{transform:translateY(-4px);box-shadow:var(--lg-shadow-hover),var(--lg-inner-glow);border-color:var(--lg-border-hover)}
+.glass-card:hover,.glass-card:focus-within{box-shadow:var(--lg-shadow-hover),var(--lg-inner-glow);border-color:var(--lg-border-hover)}
 .glass-card .muted{color:var(--muted)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.glass-card{background:var(--surface);border-color:var(--line)}}
 @media (prefers-reduced-motion:reduce){.glass-card{transition:none}.glass-card:hover,.glass-card:focus-within{transform:none}}
@@ -565,7 +565,7 @@ button:where(:not(.ghost,.avbtn,.primary,.wabtn,.big,.sos-btn,.glink,.chip,.tile
   border:1px solid var(--lg-border);border-radius:12px;color:var(--ink);
   padding:10px 18px;font-weight:600;box-shadow:var(--lg-shadow);
   transition:background .2s,border-color .2s,transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
-button:where(:not(.ghost,.avbtn,.primary,.wabtn,.big,.sos-btn,.glink,.chip,.tile,.tabarrow,.rg-l,.rg-c,.mx,.mi,.mhp,.bn,.gbtn,[aria-pressed="true"]):not(.tabwrap *,nav.mp *)):hover{background:var(--lg-bg-hover);border-color:var(--lg-border-hover);transform:scale(1.02)}
+button:where(:not(.ghost,.avbtn,.primary,.wabtn,.big,.sos-btn,.glink,.chip,.tile,.tabarrow,.rg-l,.rg-c,.mx,.mi,.mhp,.bn,.gbtn,[aria-pressed="true"]):not(.tabwrap *,nav.mp *)):hover{background:var(--lg-bg-hover);border-color:var(--lg-border-hover)}
 button:where(:not(.ghost,.avbtn,.primary,.wabtn,.big,.sos-btn,.glink,.chip,.tile,.tabarrow,.rg-l,.rg-c,.mx,.mi,.mhp,.bn,.gbtn,[aria-pressed="true"]):not(.tabwrap *,nav.mp *)):active{transform:scale(.97)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){button:where(:not(.ghost,.avbtn,.primary,.wabtn,.big,.sos-btn,.glink,.chip,.tile,.tabarrow,.rg-l,.rg-c,.mx,.mi,.mhp,.bn,.gbtn,[aria-pressed="true"]):not(.tabwrap *,nav.mp *)){background:var(--surface);border-color:var(--line)}}
 @media (prefers-reduced-motion:reduce){button:where(:not(.ghost,.avbtn,.primary,.wabtn,.big,.sos-btn,.glink,.chip,.tile,.tabarrow,.rg-l,.rg-c,.mx,.mi,.mhp,.bn,.gbtn,[aria-pressed="true"]):not(.tabwrap *,nav.mp *)){transition:none}button:where(:not(.ghost,.avbtn,.primary,.wabtn,.big,.sos-btn,.glink,.chip,.tile,.tabarrow,.rg-l,.rg-c,.mx,.mi,.mhp,.bn,.gbtn,[aria-pressed="true"]):not(.tabwrap *,nav.mp *)):is(:hover,:active){transform:none}}
@@ -622,7 +622,7 @@ body.authbg{--lg-bg:rgba(15,20,30,.55);--lg-bg-hover:rgba(15,20,30,.68);--lg-bor
 
 /* Paket 13: tombol tema .btn-glass */
 .btn-glass{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:var(--lg-bg);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid var(--lg-border);color:var(--ink);font-size:1.2rem;line-height:1;box-shadow:var(--lg-shadow);transition:background .2s,transform .2s cubic-bezier(.34,1.56,.64,1)}
-.btn-glass:hover{background:var(--lg-bg-hover);border-color:var(--lg-border-hover);transform:scale(1.06)}
+.btn-glass:hover{background:var(--lg-bg-hover);border-color:var(--lg-border-hover)}
 .btn-glass:active{transform:scale(.94)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.btn-glass{background:var(--surface);border-color:var(--line)}}
 @media (prefers-reduced-motion:reduce){.btn-glass{transition:none}.btn-glass:hover,.btn-glass:active{transform:none}}
@@ -796,7 +796,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.46.4",PEMBUAT="Rannsky";
+const VERSI="2.46.5",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1507,7 +1507,7 @@ const jejakCard=()=>isUtama()?`<div class="card"><h2>Jejak perubahan</h2><p clas
 const cadangan=k=>{const t=today(),B={tgl:t,jenis:k};if(k==="hari"){B.absensi=D.absensi.filter(l=>l.tgl===t)}else{if(k==="absen"||k==="semua"){B.absensi=D.absensi;B.sesi=D.sesi;B.izin=D.izin}if(k==="kas"||k==="semua")B.transaksi=D.tx;if(k==="anggota"||k==="semua")B.anggota=D.anggota.map(({wa,...r})=>r)}
  const u=URL.createObjectURL(new Blob([JSON.stringify(B,null,1)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="cadangan-pmr-"+k+"-"+t+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 const RESETS=[["hari","Absensi hari ini","Menghapus absensi dan kas yang tercatat hari ini, lalu menutup absensi. Cocok untuk mengulang atau memperbaiki kesalahan hari ini."],["absen","Semua absensi","Menghapus seluruh riwayat absensi, pertemuan, pengajuan izin, dan tunggakan anggota."],["kas","Transaksi kas","Menghapus semua pemasukan dan pengeluaran yang dicatat manual. Kas dari absensi tidak ikut terhapus."],["anggota","Daftar anggota","Menghapus semua anggota dari daftar. Riwayat absensi tetap ada."],["semua","Semua data","Menghapus semuanya: absensi, pertemuan, pengajuan izin, tunggakan, transaksi kas, dan daftar anggota."]];
-function resetTab(){return maintCard()+kontakCard()+jejakCard()+`<div class="card"><h2>Reset data</h2><p class="muted">Data tersimpan di database bersama. Yang sudah dihapus tidak bisa dikembalikan.</p></div>`+RESETS.map(([k,t,d])=>`<div class="card"><h2>${t}</h2><p class="muted" style="margin-bottom:12px">${d}</p>${st.cf==="r:"+k?`<p class="muted" style="margin-bottom:8px">Cadangan data (berkas JSON) diunduh otomatis sebelum menghapus. Ketik <b>HAPUS</b> untuk melanjutkan.</p><input id="rcf" autocomplete="off" autocapitalize="characters" placeholder="Ketik HAPUS"><button class="primary" data-a="rsy" data-v="${k}">Unduh cadangan lalu hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="rsx" data-v="${k}">Reset</button>`}</div>`).join("")}
+function resetTab(){return maintCard()+kontakCard()+jejakCard()+`<div class="card"><h2>Reset data</h2><p class="muted">Data tersimpan di database bersama. Yang sudah dihapus tidak bisa dikembalikan.</p></div>`+RESETS.map(([k,t,d])=>`<div class="card"><h2>${t}</h2><p class="muted" style="margin-bottom:12px">${d}</p>${st.cf==="r:"+k?`<p class="muted" style="margin-bottom:8px">Cadangan data (berkas JSON) diunduh otomatis sebelum menghapus. Ketik <b>HAPUS</b> untuk melanjutkan.</p><input id="rcf" aria-label="Ketik HAPUS untuk konfirmasi" autocomplete="off" autocapitalize="characters" placeholder="Ketik HAPUS"><button class="primary" data-a="rsy" data-v="${k}">Unduh cadangan lalu hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="rsx" data-v="${k}">Reset</button>`}</div>`).join("")}
 function pengurus(){const T=[["presensi","Presensi"+(D.izin.some(x=>x.status==="menunggu")?" ("+D.izin.filter(x=>x.status==="menunggu").length+")":"")],["scan","Scan QR"],["rekap","Rekap"],["kas","Kas"],["anggota","Anggota"],["pdf","Pendaftar"+((n=>n?" ("+n+")":"")(D.pdf.filter(p=>p.status==="baru").length+D.akt.filter(p=>p.status==="baru").length))],["pengurus","Pengurus"+(isOwner()&&D.req.length?" ("+D.req.length+")":"")],["lib","Perpustakaan"],["reset","Sistem"]],m=st.msg;st.msg="";
  return head()+`<div class="tabwrap${HIDE_TABS.includes(st.tab)?" stk":""}${HIDE_TABS.includes(st.tab)&&st.tabHide?" gone":""}" id="tabwrap"><div class="tabs" id="tabs" role="tablist">${T.map(([k,v])=>`<button role="tab" aria-selected="${st.tab===k}" data-a="tab" data-v="${k}">${IC[k]||""}<span>${v}</span></button>`).join("")}</div></div><button class="tabarrow" id="tabarrow" data-a="tabshow" aria-label="Tampilkan menu"${HIDE_TABS.includes(st.tab)&&st.tabHide?"":" hidden"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Menu</button>`+
  (m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+(M.on?`<div class="card"><div class="ok" style="margin:0;background:var(--warn-soft);border-color:var(--warn)">Mode pemeliharaan aktif. Anggota tidak bisa masuk.</div></div>`:"")+(st.tab==="presensi"||st.tab==="scan"?sessCard():"")+({presensi,scan,rekap,kas,anggota:anggotaTab,reset:resetTab,pengurus:pengurusTab,lib:libTab,pdf:pdfTab,home:homeTab}[st.tab])()}
