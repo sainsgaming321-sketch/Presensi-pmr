@@ -6,6 +6,11 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.46.7]
+
+### Diperbaiki
+- Status di tab Presensi (Hadir/Belum, jumlah, kas) tidak ikut berubah secara langsung selama kolom "Cari nama" masih terfokus, misalnya setelah mencari lalu membiarkan kursor di situ. Sekarang kartu dan tabel diperbarui di tempat tanpa mengganggu kolom cari, sehingga data baru langsung tampil. Pada kondisi lain perilaku lama tetap dipakai.
+
 ## [2.46.6]
 
 ### Diperbaiki (mode terang)
