@@ -6,6 +6,14 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.46.6]
+
+### Diperbaiki (mode terang)
+- Tombol, kartu, dan kolom isian di mode terang hampir tak terlihat karena tepinya putih di atas latar putih pucat. Tepi tombol dan kolom isian kini abu-abu kebiruan yang jelas, tepi kartu lebih tegas, dan kaca dibuat lebih pekat agar tulisan lebih menonjol.
+- Daftar di panel Menu kini berupa tombol berkotak, bukan teks polos.
+- Label menu beranda lebih tebal dan ikonnya punya cincin tipis. Garis pemisah terang diperjelas.
+- Mode gelap tidak berubah.
+
 ## [2.46.5]
 
 ### Diubah (tampilan)
