@@ -796,7 +796,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.46.6",PEMBUAT="Rannsky";
+const VERSI="2.46.7",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -883,7 +883,17 @@ const uiMulai=()=>{uiSibuk=true;clearTimeout(uiT);uiT=setTimeout(()=>{uiSibuk=fa
 addEventListener("touchstart",uiMulai,{passive:true});addEventListener("touchend",uiSelesai,{passive:true});addEventListener("touchcancel",uiSelesai,{passive:true});
 addEventListener("scroll",()=>{uiMulai();uiSelesai()},{passive:true});
 function refresh(){if(stream&&st.tab==="scan"){const n=$("cnt");if(n)n.textContent=hadirN()+" dari "+D.anggota.length+" hadir";const sc=document.querySelector(".card.sess");if(sc)sc.outerHTML=sessCard();const o=isOpen();document.querySelectorAll(".chip").forEach(c=>{if(/^Absensi (dibuka|ditutup)$/.test(c.textContent.trim())){c.textContent=o?"Absensi dibuka":"Absensi ditutup";c.classList.toggle("on",o)}});return}
+ if(busyEl()&&softRefresh())return;
  if(busyEl()||uiSibuk){st.dirty=true;return}render(false)}
+/* Saat kolom "Cari nama" terfokus, render penuh ditunda sehingga status tidak ikut berubah. Di sini hanya kartu dan tabel yang diganti di tempat; kolom cari tidak disentuh, jadi ketikan dan keyboard aman. Bila susunan halaman berbeda, kembali ke cara lama (ditunda). */
+function softRefresh(){const a=document.activeElement;if(!a||!a.matches||!a.matches("input[data-cari]")||!app.contains(a))return false;
+ if(st.role!=="pengurus"||st.scr||st.about||st.lib||st.prof||needWa()||(M.on&&st.role==="anggota"))return false;
+ try{const t=document.createElement("div");t.innerHTML=pengurus();const A=[...app.children],B=[...t.children];
+  if(!A.length||A.length!==B.length)return false;
+  for(let i=0;i<A.length;i++)if(A[i].tagName!==B[i].tagName||A[i].className!==B[i].className)return false;
+  const tx=($("tabs")||{}).scrollLeft||0;
+  for(let i=0;i<A.length;i++){if(A[i].contains(a)){const w=A[i].querySelector(".wrap"),nw=B[i].querySelector(".wrap");if(!w||!nw)return false;w.replaceWith(nw)}else A[i].replaceWith(B[i])}
+  tabsPulih(tx);cariTerap();return true}catch(e){return false}}
 app.addEventListener("focusout",()=>setTimeout(()=>{if(st.dirty&&!busyEl()){st.dirty=false;render(false)}},80));
 
 /* Views */
