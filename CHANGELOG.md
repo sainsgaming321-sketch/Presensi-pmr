@@ -6,6 +6,15 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.47.0] - 2026-12-18
+
+### Diubah
+- Tampilan liquid glass lebih terasa: latar aurora lembut (merah, biru,
+  hijau toska) di belakang kartu dan ubin menu yang lebih tembus pandang
+  dengan kilap tepi, menu bawah melayang lebih bening dengan penanda aktif,
+  serta efek tekan menu/tombol yang memantul disertai riak sentuh.
+  Layout dan fungsi tidak berubah.
+
 ## [2.46.7]
 
 ### Diperbaiki
