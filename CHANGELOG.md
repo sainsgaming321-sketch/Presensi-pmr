@@ -6,6 +6,16 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.48.0]
+
+### Diubah
+- Getar halus (8 ms) saat menyentuh ubin menu, tab bawah, tombol utama, dan tombol menu. Memakai pendengar riak yang sudah ada, tidak bergetar saat tombol nonaktif, saat memakai mouse, atau saat "kurangi gerakan" aktif.
+- Skeleton loading (`.skl`): beranda anggota dan kepengurusan menampilkan blok abu-abu berkilau selama data Firestore dimuat, lalu diganti konten asli. Tidak tampil selamanya: berhenti setelah 8 detik, saat ada galat, atau saat perangkat offline, dan pesan galat tetap tampil seperti sebelumnya.
+- Angka statistik (persentase kehadiran, jumlah, kas) menghitung naik dalam sekitar 700 ms saat pertama tampil atau berubah cukup besar, dengan format ribuan dan "Rp" yang sama.
+- Kartu dan ubin masuk berurutan (jeda 40 ms, 12 elemen pertama) hanya saat halaman baru dibuka, bukan saat data diperbarui diam-diam.
+- Sentuhan akhir: scrollbar tipis, warna seleksi teks merah muda merek, dan cincin fokus papan ketik pada ubin dan tombol menu.
+- Semua animasi dan getaran mati saat "kurangi gerakan" aktif. Tata letak, struktur HTML, dan fungsi tidak berubah.
+
 ## [2.47.1]
 
 ### Diperbaiki
