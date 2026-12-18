@@ -6,6 +6,11 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.47.1]
+
+### Diperbaiki
+- Menu bawah: tab aktif memakai dua penanda sekaligus, yaitu gelombang bercahaya dan kotak bulat kemerahan di belakangnya, sehingga tampak ganda. Kotaknya dihapus, gelombang tetap.
+
 ## [2.47.0]
 
 ### Diubah
