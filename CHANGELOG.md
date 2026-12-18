@@ -6,6 +6,13 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.47.0]
+
+### Diubah
+- Tampilan liquid glass penuh (Paket 16): latar aurora lembut yang bergeser pelan di belakang kaca (merah brand, indigo, toska, pink; versi gelap lebih menyala), kartu dan ubin menu lebih bening dengan kilap di tepi atas, kepala kartu identitas berkilap miring, menu bawah melayang dengan kaca lebih bening dan pil merah muda pada item aktif, tombol utama bergradien dengan kilap, panel dialog kaca, dan cincin fokus merah muda di kolom isian.
+- Efek tekan: ubin menu, tombol, dan item menu mengecil saat ditekan lalu memantul kembali, ditambah riak merah lembut di titik sentuh. Semua gerakan mati bila "kurangi gerakan" aktif, dan browser tanpa `backdrop-filter` kembali ke permukaan solid.
+- Hanya tampilan: layout, struktur HTML, nama kelas, dan logika JavaScript tidak berubah. Halaman masuk tidak diubah tampilannya.
+
 ## [2.46.7]
 
 ### Diperbaiki
