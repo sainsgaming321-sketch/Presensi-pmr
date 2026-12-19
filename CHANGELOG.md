@@ -6,6 +6,20 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.49.0]
+
+### Ditambahkan
+- Mode offline: halaman aplikasi, ikon, manifest, font, dan pustaka (Firebase SDK, qrcode, jsQR, xlsx, pdf-lib) disimpan di cache perangkat. Saat internet mati, aplikasi tetap terbuka dengan data terakhir.
+- Data terakhir tetap terbaca saat offline lewat cache lokal Firestore (beberapa tab). Peramban yang tidak mendukung (lama atau mode privat) tetap berjalan seperti sebelumnya tanpa pesan galat.
+- Pill kaca "Mode offline — menampilkan data terakhir" di bagian atas layar saat tidak ada internet, hilang otomatis saat tersambung lagi.
+- Pintasan layar utama di `manifest.json`: "Absen" dan "SOS". Parameter `?menu=absen` / `?menu=sos` dipakai sekali setelah masuk (diabaikan bila belum masuk), lalu dibersihkan dari URL. `?menu=sos` hanya membuka form SOS, tidak mengirim sinyal.
+- `scripts/check.py` dan `scripts/bump-version.sh` ikut menjaga nama cache `pmr-v<versi>`.
+
+### Diubah
+- `firebase-messaging-sw.js` kini satu-satunya service worker: handler notifikasi tidak berubah, ditambah cache offline. Halaman utama memakai jaringan dulu (versi baru tetap cepat sampai); `version.json` dan `push-config.js` tidak pernah dilayani dari cache; Firestore, Auth, dan FCM tidak disentuh.
+- Skrip awal di `index.html` tidak lagi menghapus semua cache dan tidak mencopot service worker notifikasi: hanya mencopot service worker lama (`sw.js`, `service-worker.js`, `serviceworker.js`) dan menghapus cache yang bukan versi sekarang, lalu mendaftarkan service worker notifikasi sejak aplikasi dimuat.
+- Layout, logika bisnis, dan aturan Firestore tidak berubah. Perubahan tetap ditolak saat tidak ada internet, seperti sebelumnya.
+
 ## [2.48.0]
 
 ### Diubah
