@@ -6,6 +6,18 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.50.0]
+
+### Ditambahkan
+- Tab Pengurus: kartu **Angkat anggota jadi pengurus**. Anggota yang sudah punya akun bisa diberi peran pengurus tanpa membuat akun baru. Akunnya tetap akun anggota, masuk dengan PIN yang sama, dan menu pengurus terbuka sesuai peran. BPH bisa memberi peran "Pengurus (bukan BPH)", sedangkan peran BPH (ketua, wakil ketua, bendahara, sekretaris) hanya bisa diberi ketua, sama seperti aturan sebelumnya.
+- Daftar pengurus: akun semacam itu tampil sebagai "Akun anggota (kode)", dan tombol Hapus berubah menjadi **Jadikan anggota** yang mengembalikannya menjadi anggota biasa. Akun, PIN, dan kartu absennya tetap.
+- Peran diubah dengan menu Peran di Daftar pengurus (hanya ketua), seperti sebelumnya.
+- Aplikasi memuat ulang sendiri saat peran akun anggota berubah (diangkat atau dikembalikan), tanpa harus keluar dan masuk lagi.
+
+### Diubah
+- Satu orang satu suara di pemilihan memakai kode anggota untuk akun gabungan, supaya suara yang sudah diberikan sebagai anggota tidak bisa diberikan lagi sebagai pengurus.
+- Hapus akun tidak tersedia untuk akun gabungan. Minta ketua mengembalikan menjadi anggota dulu. Aturan Firestore tidak berubah.
+
 ## [2.49.1]
 
 ### Diperbaiki
