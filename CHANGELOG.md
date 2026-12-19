@@ -6,6 +6,11 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.49.1]
+
+### Diperbaiki
+- Tab Presensi: halaman tidak bisa digulir ke atas atau ke bawah saat jari atau penunjuk berada di atas tabel "Presensi hari ini" (dan tabel lain berpembungkus `.wrap`, serta baris tab). Penyebabnya `overscroll-behavior: contain` pada kedua sumbu, yang menahan gulir vertikal agar tidak diteruskan ke halaman. Sekarang hanya sumbu horizontal yang ditahan, sedangkan gulir vertikal diteruskan ke halaman. Tidak ada perubahan lain.
+
 ## [2.49.0]
 
 ### Ditambahkan
