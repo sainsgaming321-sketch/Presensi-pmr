@@ -2,6 +2,7 @@
 # Naikkan nomor versi Presensi PMR di dua tempat sekaligus:
 #   1. const VERSI="..." di public/index.html
 #   2. {"v": "..."} di public/version.json
+#   3. nama cache offline pmr-v<versi> di public/firebase-messaging-sw.js dan public/index.html
 # Pemakaian: scripts/bump-version.sh 2.44.0
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,6 +22,9 @@ echo "Versi baru     : $NEW"
 
 # Ganti hanya kemunculan pertama pola VERSI di index.html
 perl -pi -e "s/(VERSI\\s*=\\s*\")[^\"]+\"/\${1}$NEW\"/ " "$INDEX"
+# Nama cache offline mengikuti versi (service worker dan skrip awal index.html)
+perl -pi -e "s/(const CACHE = \\\")pmr-v[0-9.]+\\\"/\${1}pmr-v$NEW\\\"/" public/firebase-messaging-sw.js
+perl -pi -e "s/(CACHE_APP=\\\")pmr-v[0-9.]+\\\"/\${1}pmr-v$NEW\\\"/" "$INDEX"
 # Tulis ulang version.json dengan format yang sama seperti sekarang
 printf '{"v": "%s"}\n' "$NEW" > "$VJSON"
 
