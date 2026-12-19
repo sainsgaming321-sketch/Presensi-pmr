@@ -14,8 +14,7 @@ firebase.initializeApp({
 });
 const messaging=firebase.messaging();
 
-self.addEventListener("install",()=>self.skipWaiting());
-self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+/* install/activate ada di bagian "Cache offline" di bawah. */
 
 messaging.onBackgroundMessage(async p=>{
   const d=(p&&p.data)||{};
@@ -66,4 +65,108 @@ self.addEventListener("notificationclick",e=>{
     for(const c of cl){if("focus" in c)return c.focus()}
     return self.clients.openWindow(self.registration.scope);
   })());
+});
+
+/* ===== Cache offline (v2.49.0) =====
+   Satu-satunya service worker aplikasi. Handler push/notificationclick di atas tidak diubah.
+   Nama cache HARUS sama dengan CACHE_APP di skrip awal index.html dan nomor versi aplikasi
+   (scripts/bump-version.sh dan scripts/check.py menjaganya). */
+const CACHE = "pmr-v2.49.0";
+const SCOPE = self.registration.scope;
+const SHELL = ["index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
+const CDN = /^(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)$/;
+const NET_ONLY = /\/(version\.json|push-config\.js)$/;
+const TUNGGU_JARINGAN_MS = 4000;
+
+/* Respons hasil pengalihan tidak boleh disajikan ke navigasi; bangun ulang tanpa penanda "redirected". */
+async function bersih(res) {
+  if (!res.redirected) return res;
+  const b = await res.blob();
+  return new Response(b, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+const kunciNav = u => {
+  let p = u.pathname;
+  if (p.endsWith("/") || p.endsWith("/index.html")) p = p.replace(/index\.html$/, "") + "index.html";
+  return u.origin + p;
+};
+const polos = u => u.origin + u.pathname;
+
+self.addEventListener("install", e => {
+  self.skipWaiting(); /* cepat aktif, tanpa memaksa halaman yang sedang dipakai dimuat ulang */
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(SHELL.map(async f => {
+      try {
+        const r = await fetch(new Request(SCOPE + f, { cache: "reload" }));
+        if (r && r.ok) await c.put(f === "index.html" ? SCOPE + "index.html" : SCOPE + f, await bersih(r));
+      } catch (_) { /* satu berkas gagal tidak boleh menggagalkan pemasangan */ }
+    }));
+  })());
+});
+
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  const k = await caches.keys();
+  await Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)));
+  await self.clients.claim();
+})()));
+
+/* Navigasi halaman: jaringan dulu; bila gagal atau terlalu lambat, pakai salinan terakhir. */
+async function navigasi(req, u) {
+  const c = await caches.open(CACHE), key = kunciNav(u), hit = await c.match(key);
+  const net = fetch(req).then(res => {
+    if (res && res.ok && res.type === "basic") { const cp = res.clone(); bersih(cp).then(x => c.put(key, x)).catch(() => {}); }
+    return res;
+  });
+  net.catch(() => {});
+  if (!hit) return net;
+  try {
+    const res = await Promise.race([net, new Promise(ok => setTimeout(() => ok(null), TUNGGU_JARINGAN_MS))]);
+    return res && res.status < 500 ? res : hit;
+  } catch (_) { return hit; }
+}
+
+/* version.json dan push-config.js: jangan pernah dari cache. */
+async function hanyaJaringan(req, u) {
+  try { return await fetch(req); }
+  catch (err) {
+    /* push-config.js dimuat sebagai <script>; saat offline beri skrip kosong agar tidak muncul pesan galat. */
+    if (/push-config\.js$/.test(u.pathname)) return new Response("/* offline */", { status: 200, headers: { "Content-Type": "application/javascript" } });
+    throw err;
+  }
+}
+
+/* Berkas statis: sajikan salinan cache, perbarui di latar belakang (stale-while-revalidate). */
+async function segarkan(e, req, cors) {
+  const c = await caches.open(CACHE), key = polos(new URL(req.url)), hit = await c.match(key);
+  const net = fetch(cors ? new Request(req.url, { mode: "cors", credentials: "omit" }) : req)
+    .then(res => { if (res && res.ok) c.put(key, res.clone()); return res; }).catch(() => null);
+  if (hit) { e.waitUntil(net); return hit; }
+  return (await net) || Response.error();
+}
+
+/* Pustaka berversi yang tidak berubah: cache dulu, jaringan hanya bila belum ada. */
+async function cacheDulu(req, cors) {
+  const c = await caches.open(CACHE), hit = await c.match(req.url);
+  if (hit) return hit;
+  const res = await fetch(cors ? new Request(req.url, { mode: "cors", credentials: "omit" }) : req);
+  if (res && res.ok) c.put(req.url, res.clone());
+  return res;
+}
+
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  let u; try { u = new URL(req.url); } catch (_) { return; }
+  if (u.origin === self.location.origin) {
+    if (NET_ONLY.test(u.pathname)) return e.respondWith(hanyaJaringan(req, u));
+    if (req.mode === "navigate") return e.respondWith(navigasi(req, u));
+    if (/\/(manifest\.json|icon-[\w-]+\.png)$/.test(u.pathname)) return e.respondWith(segarkan(e, req, false));
+    return;
+  }
+  /* Pustaka Firebase berversi (modul yang diimpor aplikasi). Bukan permintaan API. */
+  if (u.hostname === "www.gstatic.com" && u.pathname.startsWith("/firebasejs/")) return e.respondWith(cacheDulu(req, false));
+  if (u.hostname === "fonts.googleapis.com") return e.respondWith(segarkan(e, req, true));
+  if (u.hostname === "fonts.gstatic.com") return e.respondWith(cacheDulu(req, false));
+  if (CDN.test(u.hostname)) return e.respondWith(cacheDulu(req, true));
+  /* Firestore, Auth, FCM dan semua googleapis.com lain: tidak disentuh service worker. */
 });

@@ -760,6 +760,12 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 ::selection{background:rgba(200,16,46,.26);color:inherit}
 :where(.tile,.mi,.rg-c,[role="tab"],[role="listitem"]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.skl{animation:none}.p17-in,.fresh>.p17-in{animation:none}}
+
+/* Paket 18: pill mode offline (kaca, melayang di atas; tidak menutupi SOS dan menu bawah) */
+#offpill{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));z-index:96;width:max-content;max-width:min(92vw,420px);padding:7px 14px;border-radius:999px;text-align:center;font-weight:600;font-size:.78rem;line-height:1.3;color:var(--ink);background:var(--lg-bg);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid var(--lg-border);box-shadow:var(--lg-shadow),var(--lg-inner-glow);pointer-events:none;opacity:0;transform:translate(-50%,-14px);transition:opacity .25s ease,transform .35s cubic-bezier(.34,1.56,.64,1)}
+#offpill.on{opacity:1;transform:translate(-50%,0)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){#offpill{background:var(--surface);border-color:var(--line)}}
+@media (prefers-reduced-motion:reduce){#offpill{transition:none;transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
@@ -769,7 +775,13 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){var u=(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||"";if(u.indexOf("firebase-messaging-sw.js")<0)x.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){})}catch(e){}
+(function(){var CACHE_APP="pmr-v2.49.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+/* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
+var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
+bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
+/* Satu-satunya service worker: daftarkan sejak aplikasi dimuat (kegagalan tidak mengganggu aplikasi). */
+var daftar=function(){try{if(sw)bersih.then(function(){return sw.register("firebase-messaging-sw.js",{scope:"./"})}).catch(function(){})}catch(e){}};
+if(document.readyState==="complete")daftar();else window.addEventListener("load",daftar)}catch(e){}
 function show(m){var d=document.getElementById("diag");if(!d){d=document.createElement("div");d.id="diag";d.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#fff4e5;color:#5a3300;border:1px solid #e0a040;padding:12px 14px;border-radius:12px;font:14px/1.45 sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.15)";document.body.appendChild(d)}d.textContent=m}
 window.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"){if(/^https:\/\/apis\.google\.com\//.test(t.src||""))return;show("Gagal memuat skrip dari "+(t.src||"modul")+". Kemungkinan jaringan memblokir gstatic.com atau cdnjs.cloudflare.com. Coba ganti jaringan (misalnya data seluler), lalu muat ulang.")}else if(e.message){show("Terjadi kesalahan: "+e.message)}},true);
 window.addEventListener("unhandledrejection",function(e){var r=e.reason||{};show("Terjadi kesalahan: "+(r.code||r.message||r))});
@@ -812,11 +824,16 @@ document.addEventListener("DOMContentLoaded",function(){if(navigator.onLine===fa
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,updatePassword,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,initializeFirestore,collection,doc,setDoc as _setDoc,updateDoc as _updateDoc,deleteDoc as _deleteDoc,addDoc as _addDoc,getDocs,onSnapshot,query,where,writeBatch as _writeBatch,runTransaction,serverTimestamp,getDoc,deleteField,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,initializeFirestore,collection,doc,setDoc as _setDoc,updateDoc as _updateDoc,deleteDoc as _deleteDoc,addDoc as _addDoc,getDocs,onSnapshot,query,where,writeBatch as _writeBatch,runTransaction,serverTimestamp,getDoc,deleteField,orderBy,limit,persistentLocalCache,persistentMultipleTabManager} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const PCFG=window.PUSH_CFG||{},VAPID_KEY=PCFG.vapidKey||"",PUSH_URL=String(PCFG.pushUrl||"").replace(/\/+$/,"");
 const cfg={apiKey:"AIzaSyDD4owBMO54oBmyz2Fn4_tFU0H3WBg2iY0",authDomain:"presensi-pmr-33932.firebaseapp.com",projectId:"presensi-pmr-33932",storageBucket:"presensi-pmr-33932.firebasestorage.app",messagingSenderId:"228053455143",appId:"1:228053455143:web:f844ded23595eaeb901902"};
-const fb=initializeApp(cfg),auth=getAuth(fb),db=initializeFirestore(fb,{experimentalAutoDetectLongPolling:true}),auth2=getAuth(initializeApp(cfg,"aux"));
+/* Data terakhir tetap terbaca saat offline (cache lokal beberapa tab). Bila peramban tidak mendukung (lama/mode privat), jalan seperti biasa tanpa pesan galat. */
+const fsMulai=app=>{const o={experimentalAutoDetectLongPolling:true};try{if(typeof indexedDB!=="undefined"&&indexedDB&&typeof persistentLocalCache==="function"&&typeof persistentMultipleTabManager==="function")return initializeFirestore(app,{...o,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){}try{return initializeFirestore(app,o)}catch(e){return getFirestore(app)}};
+const fb=initializeApp(cfg),auth=getAuth(fb),db=fsMulai(fb),auth2=getAuth(initializeApp(cfg,"aux"));
+/* Pintasan layar utama (?menu=absen atau ?menu=sos): dipakai sekali setelah masuk, lalu parameter dibersihkan dari URL. */
+let MENU_Q=(()=>{try{const q=new URLSearchParams(location.search),v=q.get("menu");if(q.has("menu")){q.delete("menu");const r=q.toString();history.replaceState(history.state,"",location.pathname+(r?"?"+r:"")+location.hash)}return v==="absen"||v==="sos"?v:""}catch(e){return ""}})();
+function menuAwal(){const k=MENU_Q;MENU_Q="";if(!k||(st.role!=="anggota"&&st.role!=="pengurus"))return;try{if(k==="absen")navGo(st.role==="pengurus"?"presensi":"home");else if(k==="sos")setTimeout(()=>{try{sosForm()}catch(e){}},400)}catch(e){}}
 const offTolak=()=>Promise.reject({code:"offline"}),offHidup=()=>navigator.onLine!==false;
 const setDoc=(...a)=>offHidup()?_setDoc(...a):offTolak(),updateDoc=(...a)=>offHidup()?_updateDoc(...a):offTolak(),deleteDoc=(...a)=>offHidup()?_deleteDoc(...a):offTolak(),addDoc=(...a)=>offHidup()?_addDoc(...a):offTolak();
 const writeBatch=x=>{const b=_writeBatch(x),c=b.commit.bind(b);b.commit=()=>offHidup()?c():offTolak();return b};
@@ -898,7 +915,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.48.0",PEMBUAT="Rannsky";
+const VERSI="2.49.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -960,10 +977,10 @@ async function buatAkun(n,pin){for(let v=1;v<10;v++){const email=`agt${n}${v>1?"
 /* Auth & realtime */
 async function loadLogin(){try{const s=await getDocs(collection(db,"anggota"));loginList=s.docs.map(d=>d.data()).filter(x=>!x.akunDihapus&&!x.tanpaAkun).sort((a,b)=>a.kode.localeCompare(b.kode));loginErr=""}catch(e){loginList=[];loginErr=e.code||e.message||"error"}}
 onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[]};
- if(!u){st.daftar=false;st.akt=false;st.aok=false;st.lib=false;st.msg="";st.prof=false;st.hapus=false;st.role=null;st.me=null;if(st.hapusOk){st.hapusOk=false;st.err="Akun Anda sudah dihapus."}render();loadLogin().then(()=>{const a=document.activeElement;if(!st.role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render(false)});return}
+ if(!u){MENU_Q="";st.daftar=false;st.akt=false;st.aok=false;st.lib=false;st.msg="";st.prof=false;st.hapus=false;st.role=null;st.me=null;if(st.hapusOk){st.hapusOk=false;st.err="Akun Anda sudah dihapus."}render();loadLogin().then(()=>{const a=document.activeElement;if(!st.role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render(false)});return}
  const m=u.email.match(/^agt(\d+)(?:v\d+)?@anggota-pmr\.com$/);
  if(!m&&!OWNER.includes((u.email||"").toLowerCase())){let ada=true;try{ada=(await getDoc(doc(db,"pengurus",u.uid))).exists()}catch(e){}
-  if(!ada){st.role="menunggu";st.me=null;st.uid=u.uid;st.email=(u.email||"").toLowerCase();st.pend="";st.preq=undefined;render();pendMuat();return}}
+  if(!ada){MENU_Q="";st.role="menunggu";st.me=null;st.uid=u.uid;st.email=(u.email||"").toLowerCase();st.pend="";st.preq=undefined;render();pendMuat();return}}
  st.role=m?"anggota":"pengurus";st.me=m?kodeDariNo(m[1]):null;st.uid=u.uid;st.email=(u.email||"").toLowerCase();st.tab="home";st.mtab="home";st.err="";st.izm="";st.about=false;st.scr=null;skelOff=false;clearTimeout(skelT);skelT=setTimeout(()=>{skelOff=true;try{refresh()}catch(e){}},8000);cuMap.clear();
  const sub=(q,k)=>unsub.push(onSnapshot(q,s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()}));(D._ok=D._ok||{})[k]=true;if(k==="anggota"){ANGWA={};D.anggota.forEach(a=>{if(a.wa!==undefined)ANGWA[a.kode]=a.wa});mergeWa();migrasi()}if(k==="peng")migrasiKT();if(k==="peng"||k==="anggota")sinkPeng();if(k==="sesi"&&st.role==="pengurus")tutupLama();refresh()},e=>{st.msg="Gagal memuat data ("+e.code+"). Periksa aturan Firestore.";skelOff=true;refresh()}));
  KW={};KWok=false;ANGWA={};KTada=false;
@@ -977,7 +994,7 @@ onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>
  st.lib=false;P={buka:false};G={ada:false};sosMulai();pushSegarkan();unsub.push(onSnapshot(doc(db,"pengaturan","struktur"),x=>{SP={periode:(x.exists()&&x.data().periode)||""};refresh()},()=>{}));
  unsub.push(onSnapshot(doc(db,"pengaturan","perpustakaan"),x=>{P={buka:!!(x.exists()&&x.data().buka)};subMateri();refresh()},()=>{}));
  if(st.role==="pengurus"){unsub.push(onSnapshot(query(collection(db,"jejak"),orderBy("waktu","desc"),limit(100)),x=>{D.jejak=x.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));sub(collection(db,"aksesperpus"),"akses");sub(collection(db,"pendaftar"),"pdf");sub(collection(db,"aktivasi"),"akt");sub(collection(db,"rahasia"),"rhs")}else unsub.push(onSnapshot(doc(db,"aksesperpus",st.uid),x=>{G={ada:x.exists()};subMateri();refresh()},()=>{}));
- render()});
+ render();menuAwal()});
 const busyEl=()=>{const e=document.activeElement;return e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&app.contains(e)};
 let uiSibuk=false,uiT=0;
 const uiMulai=()=>{uiSibuk=true;clearTimeout(uiT);uiT=setTimeout(()=>{uiSibuk=false},6000)},
@@ -2200,6 +2217,14 @@ var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.crea
 s.className="rpl";s.style.width=s.style.height=d+"px";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";
 t.classList.add("rpl-h");t.appendChild(s);
 setTimeout(function(){try{s.remove();if(!t.querySelector(".rpl"))t.classList.remove("rpl-h")}catch(_){}},600)}catch(_){}},{passive:true})}catch(_){}})();
+</script>
+<script>
+/* Paket 18: pill "Mode offline" (hanya tampilan; tidak mengubah perilaku simpan data) */
+(function(){var el,t;function mk(){if(el)return el;el=document.createElement("div");el.id="offpill";el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.hidden=true;el.textContent="Mode offline \u2014 menampilkan data terakhir";document.body.appendChild(el);return el}
+function on(){var e=mk();clearTimeout(t);e.hidden=false;requestAnimationFrame(function(){e.classList.add("on")})}
+function off(){if(!el)return;el.classList.remove("on");clearTimeout(t);t=setTimeout(function(){el.hidden=true},320)}
+window.addEventListener("offline",on);window.addEventListener("online",off);
+document.addEventListener("DOMContentLoaded",function(){if(navigator.onLine===false)on()})})();
 </script>
 </body>
 </html>
