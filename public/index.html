@@ -776,7 +776,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.50.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.51.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -918,7 +918,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.50.0",PEMBUAT="Rannsky";
+const VERSI="2.51.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -961,7 +961,40 @@ async function tandai(kode,v,tgl){const a=D.anggota.find(x=>x.kode===kode);if(!a
   else await setDoc(doc(db,"absensi",id),{tgl,kode,nama:a.nama,jam:ada&&ada.jam&&ada.jam!=="-"?ada.jam:nowT(),kas:0,by:"pengurus",status:v,ket:(ada&&ada.ket)||""})}
  catch(e){return fail(e)}jejak("ubah_absensi",a.nama+" ("+kode+"), "+tgl+": "+(ada?stOf(ada):"alpa")+" menjadi "+v)}
 function suaraAbsen(){try{if(!("speechSynthesis" in window))return;const u=new SpeechSynthesisUtterance("Berhasil absen untuk hari ini");u.lang="id-ID";u.rate=.95;u.volume=1;const vs=speechSynthesis.getVoices()||[],v=vs.find(x=>/^id([-_]|$)/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-async function catat(a,kas,by){if(!isOpen())throw {code:"closed"};const t=today();await setDoc(doc(db,"absensi",t+"_"+a.kode),{tgl:t,kode:a.kode,nama:a.nama,jam:nowT(),kas,by,status:"hadir"});suaraAbsen()}
+
+/* ===== Langkah 3: absensi berbasis lokasi (geofence sekolah) =====
+   Pengaturan di dokumen Firestore pengaturan/lokasi {lat,lng,radius,aktif}.
+   Lokasi anggota hanya dicek saat menekan tombol absen; yang disimpan hanya
+   jarak/akurasi/status dalam radius, bukan koordinat mentah. */
+let LOC={lat:null,lng:null,radius:100,aktif:false,ada:false};
+const jarakM=(la1,lo1,la2,lo2)=>{const R=6371000,rad=x=>x*Math.PI/180,dLa=rad(la2-la1),dLo=rad(lo2-lo1),
+ a=Math.sin(dLa/2)**2+Math.cos(rad(la1))*Math.cos(rad(la2))*Math.sin(dLo/2)**2;
+ return 2*R*Math.asin(Math.min(1,Math.sqrt(a)))};
+/* Keputusan murni (diuji terpisah): diterima bila jarak <= radius + akurasi GPS. */
+const lokasiPutus=(jarak,akurasi,radius)=>jarak<=radius+Math.max(0,akurasi||0);
+const gpsAmbil=()=>new Promise((ok,gagal)=>{
+ if(!("geolocation" in navigator))return gagal({code:"gps",msg:"Perangkat/peramban ini tidak mendukung GPS."});
+ navigator.geolocation.getCurrentPosition(
+  pos=>ok({lat:pos.coords.latitude,lng:pos.coords.longitude,akurasi:Math.round(pos.coords.accuracy||0)}),
+  err=>gagal({code:"gps",msg:err&&err.code===1?"Izin lokasi ditolak. Aktifkan izin lokasi untuk aplikasi ini, atau ajukan absen manual.":err&&err.code===3?"GPS terlalu lama menjawab. Coba lagi di tempat terbuka, atau ajukan absen manual.":"Lokasi tidak bisa diambil. Coba lagi, atau ajukan absen manual."}),
+  {enableHighAccuracy:true,timeout:10000,maximumAge:0})});
+async function lokasiCek(){
+ const g=await gpsAmbil();
+ if(g.akurasi>100)throw {code:"gps",msg:"Sinyal GPS terlalu lemah (akurasi ±"+g.akurasi+" m). Pindah ke tempat terbuka lalu coba lagi, atau ajukan absen manual."};
+ const jarak=Math.round(jarakM(g.lat,g.lng,LOC.lat,LOC.lng));
+ return {jarakMeter:jarak,akurasiMeter:g.akurasi,dalamRadius:lokasiPutus(jarak,g.akurasi,LOC.radius),
+  curiga:g.akurasi===0||jarak===0};
+}
+/* Antrean absensi offline: absen yang sudah lolos cek lokasi saat internet mati
+   disimpan di perangkat dan dikirim otomatis saat internet kembali. */
+const ANTRE_KEY="pmr-absen-antre";
+const antreBaca=()=>{try{return JSON.parse(localStorage.getItem(ANTRE_KEY)||"[]")}catch(e){return[]}};
+const antreSimpan=q=>{try{localStorage.setItem(ANTRE_KEY,JSON.stringify(q))}catch(e){}};
+async function antreKirim(){if(!offHidup())return;let q=antreBaca();if(!q.length)return;
+ const sisa=[];for(const it of q){try{await _setDoc(doc(db,"absensi",it.id),it.data)}catch(e){if(e&&e.code!=="permission-denied")sisa.push(it)}}
+ antreSimpan(sisa)}
+addEventListener("online",()=>{antreKirim()});
+async function catat(a,kas,by,extra){if(!isOpen())throw {code:"closed"};const t=today();const data={tgl:t,kode:a.kode,nama:a.nama,jam:nowT(),kas,by,status:"hadir",...(extra||{})};try{await setDoc(doc(db,"absensi",t+"_"+a.kode),data)}catch(e){if(e&&e.code==="offline"&&by==="anggota"){const q=antreBaca().filter(x=>x.id!==t+"_"+a.kode);q.push({id:t+"_"+a.kode,data});antreSimpan(q);return {antre:true}}throw e}suaraAbsen()}
 function ledger(){const by={};D.absensi.filter(isH).forEach(l=>{(by[l.tgl]=by[l.tgl]||{n:0,s:0}).n++;by[l.tgl].s+=l.kas});
  const rows=Object.entries(by).map(([d,v])=>({d,ket:`Kas absensi (${v.n} anggota)`,in:v.s,out:0}));
  D.tx.forEach(t=>rows.push({d:t.tgl,ket:t.ket,in:t.jenis==="masuk"?t.jumlah:0,out:t.jenis==="keluar"?t.jumlah:0,id:t.id}));
@@ -996,9 +1029,10 @@ onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>
  if(st.role==="pengurus"){sub(query(collection(db,"absensi"),where("tgl",">=",CUT)),"absensi");sub(collection(db,"transaksi"),"tx");sub(collection(db,"pengurus"),"peng");sub(collection(db,"izin"),"izin");if(OWNER.includes(st.email))sub(collection(db,"permintaan"),"req")}
  else{sub(query(collection(db,"absensi"),where("kode","==",st.me)),"absensi");sub(query(collection(db,"izin"),where("uid","==",st.uid)),"izin")}
  st.lib=false;P={buka:false};G={ada:false};sosMulai();pushSegarkan();unsub.push(onSnapshot(doc(db,"pengaturan","struktur"),x=>{SP={periode:(x.exists()&&x.data().periode)||""};refresh()},()=>{}));
+ unsub.push(onSnapshot(doc(db,"pengaturan","lokasi"),x=>{const o=x.exists()?x.data():{};LOC={lat:typeof o.lat==="number"?o.lat:null,lng:typeof o.lng==="number"?o.lng:null,radius:typeof o.radius==="number"?Math.min(300,Math.max(50,o.radius)):100,aktif:!!o.aktif,ada:x.exists()};refresh()},()=>{}));
  unsub.push(onSnapshot(doc(db,"pengaturan","perpustakaan"),x=>{P={buka:!!(x.exists()&&x.data().buka)};subMateri();refresh()},()=>{}));
  if(st.role==="pengurus"){unsub.push(onSnapshot(query(collection(db,"jejak"),orderBy("waktu","desc"),limit(100)),x=>{D.jejak=x.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));sub(collection(db,"aksesperpus"),"akses");sub(collection(db,"pendaftar"),"pdf");sub(collection(db,"aktivasi"),"akt");sub(collection(db,"rahasia"),"rhs")}else unsub.push(onSnapshot(doc(db,"aksesperpus",st.uid),x=>{G={ada:x.exists()};subMateri();refresh()},()=>{}));
- render();menuAwal()});
+ render();menuAwal();antreKirim();sosAntreKirim()});
 const busyEl=()=>{const e=document.activeElement;return e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&app.contains(e)};
 let uiSibuk=false,uiT=0;
 const uiMulai=()=>{uiSibuk=true;clearTimeout(uiT);uiT=setTimeout(()=>{uiSibuk=false},6000)},
@@ -1042,7 +1076,7 @@ const head=()=>{const me=D.anggota.find(x=>x.kode===st.me),ch=`<span class="chip
 function riwayatMember(r){const od=owed(st.me);return `<div class="card"><h2>Riwayat Anda</h2><div class="stats"><div class="stat">${IC.check}<b>${r.hadir}</b><span class="muted">Kali hadir</span></div><div class="stat">${IC.wallet}<b>${rp(paid(st.me))}</b><span class="muted">Kas dibayar</span></div><div class="stat">${IC.clock}<b>${od?rp(od):"-"}</b><span class="muted">Tunggakan</span></div></div>
  <div class="bar"><i style="width:${r.p}%"></i></div><p class="muted" style="margin-top:8px">${r.n?`Kehadiran ${r.p}% dari ${r.n} pertemuan (izin ${r.izin}, sakit ${r.sakit}, alpa ${r.alpa}).`:"Belum ada pertemuan yang tercatat."}</p>${r.rows.length?`<ul class="tl">${r.rows.slice(0,30).map(x=>`<li><div class="d"><b>${fmtD(x.tgl)}</b><span>${x.v==="hadir"?(x.jam&&x.jam!=="-"?"Pukul "+esc(x.jam):"Dicatat pengurus")+" · kas "+rp(x.kas):x.v==="alpa"?"Tidak ada catatan kehadiran":esc(x.ket||"Tercatat "+SL[x.v].toLowerCase())}</span></div>${pill(x.v)}</li>`).join("")}</ul>`:""}</div>`}
 function izinForm(){const d=st.izd||{},L=[...D.izin].sort((a,b)=>b.tgl.localeCompare(a.tgl)).slice(0,8),pc=x=>x==="disetujui"?"":x==="ditolak"?"al":"sk";
- return `<div class="card"><h2>Ajukan izin atau sakit</h2><p class="muted" style="margin-bottom:12px">Izin wajib disampaikan ke kepengurusan lewat WhatsApp. Kirim sebelum pertemuan; kepengurusan akan menyetujui atau menolak.</p><label for="iztgl">Tanggal pertemuan</label><input id="iztgl" type="date" min="${today()}" value="${esc(d.t||today())}"><label for="izjenis">Jenis</label><select id="izjenis"><option value="izin"${d.j==="sakit"?"":" selected"}>Izin</option><option value="sakit"${d.j==="sakit"?" selected":""}>Sakit</option></select><label for="izalasan">Alasan</label><input id="izalasan" maxlength="100" autocomplete="off" placeholder="Contoh: Acara keluarga" value="${esc(d.al||"")}">${st.izm?`<p class="${st.izok?"":"err"}"${st.izok?` style="color:var(--ok);font-size:.9rem;margin:-6px 0 10px"`:""}>${esc(st.izm)}</p>`:""}<button class="primary" data-a="ajukan">Kirim pengajuan</button>${KT.pengurus?`<button class="wabtn" data-a="waizin" style="width:100%;margin-top:10px;padding:12px;border:0;cursor:pointer">Sampaikan juga lewat WhatsApp ke kepengurusan</button>`:`<p class="muted" style="margin-top:10px;font-size:.85rem">Nomor WhatsApp kepengurusan belum diatur oleh BPH.</p>`}${L.length?`<div class="wrap" style="margin-top:14px"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr><td>${fmtD(x.tgl)}</td><td>${x.jenis==="sakit"?"Sakit":"Izin"}</td><td><span class="pill ${pc(x.status)}">${x.status==="menunggu"?"Menunggu":x.status==="disetujui"?"Disetujui":"Ditolak"}</span></td></tr>`).join("")}</tbody></table></div>`:""}</div>`}
+ return `<div class="card"><h2>Ajukan izin atau sakit</h2><p class="muted" style="margin-bottom:12px">Izin wajib disampaikan ke kepengurusan lewat WhatsApp. Kirim sebelum pertemuan; kepengurusan akan menyetujui atau menolak.</p><label for="iztgl">Tanggal pertemuan</label><input id="iztgl" type="date" min="${today()}" value="${esc(d.t||today())}"><label for="izjenis">Jenis</label><select id="izjenis"><option value="izin"${d.j==="sakit"?"":" selected"}>Izin</option><option value="sakit"${d.j==="sakit"?" selected":""}>Sakit</option></select><label for="izalasan">Alasan</label><input id="izalasan" maxlength="100" autocomplete="off" placeholder="Contoh: Acara keluarga" value="${esc(d.al||"")}">${st.izm?`<p class="${st.izok?"":"err"}"${st.izok?` style="color:var(--ok);font-size:.9rem;margin:-6px 0 10px"`:""}>${esc(st.izm)}</p>`:""}<button class="primary" data-a="ajukan">Kirim pengajuan</button>${KT.pengurus?`<button class="wabtn" data-a="waizin" style="width:100%;margin-top:10px;padding:12px;border:0;cursor:pointer">Sampaikan juga lewat WhatsApp ke kepengurusan</button>`:`<p class="muted" style="margin-top:10px;font-size:.85rem">Nomor WhatsApp kepengurusan belum diatur oleh BPH.</p>`}${L.length?`<div class="wrap" style="margin-top:14px"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr><td>${fmtD(x.tgl)}</td><td>${x.jenis==="sakit"?"Sakit":x.jenis==="manual"?"Absen manual":"Izin"}</td><td><span class="pill ${pc(x.status)}">${x.status==="menunggu"?"Menunggu":x.status==="disetujui"?"Disetujui":"Ditolak"}</span></td></tr>`).join("")}</tbody></table></div>`:""}</div>`}
 function anggota(){const me=D.anggota.find(x=>x.kode===st.me);
  if(skelAktif())return head()+skelHal();
  if(!me)return head()+`<div class="card" role="status" aria-label="Memuat data"><div class="skel skel-l m"></div><div class="skel skel-l s"></div><p class="muted" style="margin-top:12px">Kalau tidak berubah, akun ini belum terdaftar. Hubungi kepengurusan.</p></div>`;
@@ -1053,18 +1087,37 @@ function anggota(){const me=D.anggota.find(x=>x.kode===st.me);
  if(st.mtab==="riw")return head()+riwayatMember(r)+izinForm();
  return head()+(t?(isH(t)?`<div class="today t-ok"><div class="ti">${IC.check}</div><div class="tx"><h2>Kehadiran tercatat</h2><p>Absen pukul ${esc(t.jam)} · kas ${rp(t.kas)}</p>${mg}</div></div>`:`<div class="today t-iz"><div class="ti">${IC.info}</div><div class="tx"><h2>Tercatat ${lc(t)}</h2><p>Kehadiran hari ini dicatat sebagai ${lc(t)}.${t.ket?" Keterangan: "+esc(t.ket):""}</p>${mg}</div></div>`):
  !isOpen()?`<div class="today"><div class="ti">${IC.clock}</div><div class="tx"><h2>Belum ada absensi</h2><p class="muted">Absensi hari ini belum dibuka oleh kepengurusan.</p>${mg}</div></div>`:
- `<div class="today t-open"><span class="live"><i></i>Absensi dibuka</span><p class="muted" style="margin-top:10px">Kas yang dibayar hari ini</p><p class="amt">${rp(full)}</p><button class="primary big" data-a="absen">Absen sekarang</button>${mg}</div>`)+idc+homeHero()+`
+ `<div class="today t-open"><span class="live"><i></i>Absensi dibuka</span><p class="muted" style="margin-top:10px">Kas yang dibayar hari ini</p><p class="amt">${rp(full)}</p><button class="primary big" data-a="absen"${st.absenBusy?" disabled":""}>${st.absenBusy?"Mengambil lokasi…":"Absen sekarang"}</button>${mg}</div>`)+manualCard()+idc+homeHero()+`
  ${homeTiles()}`}
 
 function sessCard(){const o=isOpen();return `<div class="card sess${o?" on":""}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0"><span class="dot${o?" on":""}"></span>Absensi hari ini</h2><p class="muted">${o?"Sedang dibuka. Anggota bisa absen.":"Belum dibuka. Anggota belum bisa absen."}</p></div><button class="${o?"":"primary"}" data-a="toggle">${o?"Tutup absensi":"Buka absensi"}</button></div>`}
 const kasSel=l=>{const mx=l.kas+owed(l.kode),o=[];for(let v=KAS;v<=Math.max(mx,l.kas);v+=KAS)o.push(v);return `<select class="ksel" data-ck="${esc(l.id)}" aria-label="Kas ${esc(l.nama)}">${o.map(v=>`<option value="${v}"${v===l.kas?" selected":""}>${rp(v)}</option>`).join("")}</select>`};
 
+
+function lokasiCard(){if(!(isOwner()||isBph(myRole())))return "";
+ const r=LOC.radius||100;
+ return `<div class="card"><h2>Lokasi absensi</h2>
+ <p class="muted" style="margin-bottom:12px">${LOC.ada?`Titik sekolah tersimpan (${LOC.lat}, ${LOC.lng}), radius ${r} m, wajib lokasi ${LOC.aktif?"<b>aktif</b>":"nonaktif"}.`:"Titik sekolah belum diatur. Ambil lokasi saat Anda berada di sekolah, lalu simpan."} Anggota hanya bisa absen di dalam radius bila saklar diaktifkan. Lokasi anggota hanya dicek saat absen; yang tercatat hanya jaraknya.</p>
+ <button data-a="locambil"${st.locBusy?" disabled":""}>${st.locBusy?"Mengambil lokasi…":"Gunakan lokasi saya saat ini"}</button>
+ <label for="loclat">Lintang (lat)</label><input id="loclat" inputmode="decimal" autocomplete="off" value="${LOC.lat==null?"":LOC.lat}" placeholder="Contoh: -6.200000">
+ <label for="loclng">Bujur (lng)</label><input id="loclng" inputmode="decimal" autocomplete="off" value="${LOC.lng==null?"":LOC.lng}" placeholder="Contoh: 106.800000">
+ <label for="locradius">Radius absen: <b id="locradv">${r}</b> meter</label>
+ <input id="locradius" type="range" min="50" max="300" step="10" value="${r}" style="width:100%">
+ <label style="display:flex;align-items:center;gap:10px;margin:12px 0"><input id="locaktif" type="checkbox"${LOC.aktif?" checked":""} style="width:auto"> Wajib lokasi untuk absen</label>
+ ${st.locMsg?`<p class="${st.locOk?"":"err"}"${st.locOk?' style="color:var(--ok);font-size:.9rem;margin:-6px 0 10px"':""}>${esc(st.locMsg)}</p>`:""}
+ <button class="primary" data-a="locsimpan"${st.locBusy?" disabled":""}>Simpan pengaturan lokasi</button></div>`}
+function manualCard(){if(!st.manualBoleh)return "";
+ const m=D.izin.find(x=>x.tgl===today()&&x.jenis==="manual");
+ if(m)return `<div class="card"><h2>Absen manual</h2><p class="muted">Pengajuan absen manual hari ini: <b>${m.status==="menunggu"?"menunggu persetujuan pengurus":m.status==="disetujui"?"disetujui":"ditolak"}</b>${m.alasan?" · "+esc(m.alasan):""}</p></div>`;
+ return `<div class="card"><h2>Ajukan absen manual</h2><p class="muted" style="margin-bottom:12px">GPS tidak bisa dipakai. Tulis alasannya; pengurus akan menyetujui atau menolak.</p>
+ <label for="manalasan">Alasan</label><input id="manalasan" maxlength="100" autocomplete="off" placeholder="Contoh: GPS HP tidak berfungsi">
+ <button class="primary" data-a="ajukanmanual">Kirim pengajuan absen manual</button></div>`}
 function izinCard(){const P=D.izin.filter(x=>x.status==="menunggu").sort((a,b)=>a.tgl.localeCompare(b.tgl));if(!P.length)return "";
- return `<div class="card"><h2>Pengajuan izin dan sakit (${P.length})</h2><div class="wrap"><table><tbody>${P.map(x=>`<tr><td>${esc(x.nama)}<div class="muted" style="white-space:normal;max-width:240px">${fmtD(x.tgl)} · ${x.jenis==="sakit"?"Sakit":"Izin"}${x.alasan?" · "+esc(x.alasan):""}</div></td><td class="r"><button class="primary" data-a="izinok" data-v="${esc(x.id)}">Setujui</button> <button data-a="izintolak" data-v="${esc(x.id)}">Tolak</button></td></tr>`).join("")}</tbody></table></div></div>`}
+ return `<div class="card"><h2>Pengajuan izin, sakit, dan absen manual (${P.length})</h2><div class="wrap"><table><tbody>${P.map(x=>`<tr><td>${esc(x.nama)}<div class="muted" style="white-space:normal;max-width:240px">${fmtD(x.tgl)} · ${x.jenis==="sakit"?"Sakit":x.jenis==="manual"?"Absen manual":"Izin"}${x.alasan?" · "+esc(x.alasan):""}</div></td><td class="r"><button class="primary" data-a="izinok" data-v="${esc(x.id)}">Setujui</button> <button data-a="izintolak" data-v="${esc(x.id)}">Tolak</button></td></tr>`).join("")}</tbody></table></div></div>`}
 function presensi(){const t=today(),TA=D.absensi.filter(l=>l.tgl===t),h=TA.filter(isH).length,kh=TA.reduce((s,l)=>s+l.kas,0),iz=TA.filter(l=>stOf(l)==="izin").length,sk=TA.filter(l=>stOf(l)==="sakit").length;
- return izinCard()+`<div class="card"><div class="stats"><div class="stat">${IC.check}<b>${h}</b><span class="muted">Hadir</span></div><div class="stat">${IC.clock}<b>${D.anggota.filter(a=>!done(a.kode)).length}</b><span class="muted">Belum</span></div><div class="stat">${IC.wallet}<b>${rp(kh)}</b><span class="muted">Kas hari ini</span></div></div><div class="bar"><i style="width:${D.anggota.length?Math.round(h*100/D.anggota.length):0}%"></i></div>${iz||sk?`<p class="muted" style="margin-top:10px">Izin ${iz}, sakit ${sk}.</p>`:""}</div>
- <div class="card"><h2>Presensi hari ini</h2>${cariBox("hari")}<div class="wrap"><table class="rc"><thead><tr><th>Nama</th><th>Status</th><th>Jam</th><th>Kas hari ini</th><th class="r">Kewajiban</th><th></th></tr></thead><tbody>
- ${[...D.anggota].sort((a,b)=>a.kode.localeCompare(b.kode)).map(a=>{const l=D.absensi.find(x=>x.tgl===t&&x.kode===a.kode);return `<tr><td class="nm">${av(a.nama,a.kode)}${esc(a.nama)}</td><td data-label="Status">${l?pill(stOf(l)):`<span class="pill bl">Belum</span>`}</td><td data-label="Jam">${l?l.jam:"-"}</td><td data-label="Kas hari ini">${l&&isH(l)?kasSel(l):"-"}</td><td class="r" data-label="Kewajiban">${owed(a.kode)?rp(owed(a.kode)):"-"}</td><td class="r act">${l?`<button data-a="undo" data-v="${esc(l.id)}">Batalkan</button>`:!isOpen()?"":`<button data-a="hadir" data-v="${esc(a.kode)}">Catat hadir</button>`} <select class="ksel" data-sts="${esc(a.kode)}" aria-label="Tandai ${esc(a.nama)}"><option value="">Tandai…</option><option value="izin">Izin</option><option value="sakit">Sakit</option></select> ${waAda(a)?waBtn(waLink(a.wa,waPesan(a,l)),"WhatsApp","Kirim WhatsApp tentang "+a.nama):`<span class="muted" style="font-size:.8rem">No. WA kosong</span>`}</td></tr>`}).join("")}
+ return izinCard()+lokasiCard()+`<div class="card"><div class="stats"><div class="stat">${IC.check}<b>${h}</b><span class="muted">Hadir</span></div><div class="stat">${IC.clock}<b>${D.anggota.filter(a=>!done(a.kode)).length}</b><span class="muted">Belum</span></div><div class="stat">${IC.wallet}<b>${rp(kh)}</b><span class="muted">Kas hari ini</span></div></div><div class="bar"><i style="width:${D.anggota.length?Math.round(h*100/D.anggota.length):0}%"></i></div>${iz||sk?`<p class="muted" style="margin-top:10px">Izin ${iz}, sakit ${sk}.</p>`:""}</div>
+ <div class="card"><h2>Presensi hari ini</h2>${cariBox("hari")}<div class="wrap"><table class="rc"><thead><tr><th>Nama</th><th>Status</th><th>Jam</th><th>Jarak</th><th>Kas hari ini</th><th class="r">Kewajiban</th><th></th></tr></thead><tbody>
+ ${[...D.anggota].sort((a,b)=>a.kode.localeCompare(b.kode)).map(a=>{const l=D.absensi.find(x=>x.tgl===t&&x.kode===a.kode);return `<tr><td class="nm">${av(a.nama,a.kode)}${esc(a.nama)}</td><td data-label="Status">${l?pill(stOf(l)):`<span class="pill bl">Belum</span>`}</td><td data-label="Jam">${l?l.jam:"-"}</td><td data-label="Jarak">${l?(l.manual?"Manual":l.jarakMeter!=null?l.jarakMeter+" m"+(l.curiga?" · perlu dicek":""):"-"):"-"}</td><td data-label="Kas hari ini">${l&&isH(l)?kasSel(l):"-"}</td><td class="r" data-label="Kewajiban">${owed(a.kode)?rp(owed(a.kode)):"-"}</td><td class="r act">${l?`<button data-a="undo" data-v="${esc(l.id)}">Batalkan</button>`:!isOpen()?"":`<button data-a="hadir" data-v="${esc(a.kode)}">Catat hadir</button>`} <select class="ksel" data-sts="${esc(a.kode)}" aria-label="Tandai ${esc(a.nama)}"><option value="">Tandai…</option><option value="izin">Izin</option><option value="sakit">Sakit</option></select> ${waAda(a)?waBtn(waLink(a.wa,waPesan(a,l)),"WhatsApp","Kirim WhatsApp tentang "+a.nama):`<span class="muted" style="font-size:.8rem">No. WA kosong</span>`}</td></tr>`}).join("")}
  </tbody></table></div>${D.anggota.length?"":`<p class="muted" style="margin-top:10px">Belum ada anggota. Tambahkan di tab Anggota.</p>`}<p class="muted" style="margin-top:10px;font-size:.85rem">Tombol WhatsApp membuka WhatsApp dengan pesan siap kirim. Nomor diisi di tab Anggota.</p></div>`}
 
 function rekap(){const m=mapAbs(),K=D.anggota.filter(a=>!a.akunDihapus).sort((a,b)=>a.kode.localeCompare(b.kode)),S=D.sesi.map(s=>s.tgl).sort().reverse();
@@ -1306,25 +1359,52 @@ function sosPantau(id){if(unMine)unMine();mineId=id;sosMineResp=[];let awal=true
 function sosCek(){const L=S(),now=Date.now()/1000,mine=L.find(x=>x.uid===st.uid);
  if(!mine){if(unMine){unMine();unMine=null}mineId="";sosMineResp=[]}else if(mineId!==mine.id)sosPantau(mine.id);
  if(sosCur&&!L.some(x=>x.id===sosCur)){sosCur=null;stopAlarm();if(unResp){unResp();unResp=null}}
- if(!sosCur){const n=L.find(x=>!sosSeen.has(x.id)&&x.uid!==st.uid&&(!x.waktu||now-x.waktu.seconds<3600));if(n)sosTampil(n.id)}
+ if(!sosCur){const n=L.find(x=>!sosSeen.has(x.id)&&x.uid!==st.uid&&(!sosWaktu(x)||now-sosWaktu(x)<3600));if(n)sosTampil(n.id)}
  sosDraw()}
 function sosTampil(id){sosCur=id;sosResp=[];if(unResp)unResp();unResp=onSnapshot(collection(db,"sos",id,"respon"),x=>{sosResp=x.docs.map(d=>({id:d.id,...d.data()}));sosDraw()},()=>{});startAlarm();
  try{if("Notification" in window&&Notification.permission==="granted"){const z=S().find(q=>q.id===id);new Notification("SOS PMR",{body:(z&&z.nama||"Anggota")+" membutuhkan bantuan",tag:"sos-"+id,requireInteraction:true})}}catch(e){}}
 function sosDraw(){const L=S(),s=L.find(x=>x.id===sosCur);let o=document.getElementById("sosov"),b=document.getElementById("sosbar");
  if(!s){if(o)o.remove()}else{
   if(!o){o=document.createElement("div");o.id="sosov";o.setAttribute("role","alertdialog");o.setAttribute("aria-modal","true");o.addEventListener("click",sosKlik);document.body.appendChild(o)}
-  const mnt=Math.max(0,Math.round((Date.now()/1000-((s.waktu&&s.waktu.seconds)||Date.now()/1000))/60)),sudah=sosResp.some(r=>r.id===st.uid),sunyi=!ac||ac.state!=="running",bisaAkhir=s.uid===st.uid||st.role==="pengurus",
+  const mnt=Math.max(0,Math.round((Date.now()/1000-(sosWaktu(s)||Date.now()/1000))/60)),sudah=sosResp.some(r=>r.id===st.uid),sunyi=!ac||ac.state!=="running",bisaAkhir=s.uid===st.uid||st.role==="pengurus",
   peta=s.lat!=null?`<a class="sos-btn" href="https://www.google.com/maps?q=${esc(s.lat)},${esc(s.lng)}" target="_blank" rel="noopener noreferrer">Buka lokasi di peta</a>`:"";
   o.innerHTML=`<div class="sos-in"><h1>SOS</h1><p class="sos-who">${esc(s.nama)} membutuhkan bantuan!</p>${s.catatan?`<p class="sos-note">${esc(s.catatan)}</p>`:""}<p>${mnt<1?"Baru saja":mnt+" menit lalu"}${s.lat==null?" · lokasi tidak disertakan":""}</p>${sunyi?`<p style="margin-top:8px;font-size:.9rem">Ketuk layar untuk mengaktifkan suara dan getar.</p>`:""}<p style="margin:12px 0 4px"><b>${sosResp.length}</b> orang menuju lokasi${sosResp.length?": "+esc(sosResp.map(r=>r.nama).slice(0,5).join(", ")):""}</p>${peta}<button class="sos-btn" data-s="menuju"${sudah?" disabled":""}>${sudah?"Anda sudah menuju lokasi":"Saya menuju lokasi"}</button><button class="sos-btn g" data-s="tutup">Tutup peringatan</button>${bisaAkhir?`<button class="sos-btn g" data-s="akhiri">Akhiri SOS (sudah tertangani)</button>`:""}</div>`}
- const act=L[0];
- if(act&&!s){if(!b){b=document.createElement("div");b.id="sosbar";b.addEventListener("click",sosKlik);document.body.appendChild(b)}b.dataset.s="buka";b.dataset.id=act.id;b.innerHTML=`<span><b>SOS aktif</b> · ${esc(act.nama)}${act.uid===st.uid?(sosMineResp.length?" · menuju: "+esc(sosMineResp.slice(0,3).join(", ")):" · menunggu bantuan"):""}</span><span>${act.uid===st.uid?"Akhiri":"Lihat"}</span>`}else if(b)b.remove()}
+ const act=L[0],antreN=sosAntreBaca().filter(x=>x.data&&x.data.uid===st.uid).length;
+ if(!act&&antreN){if(!b){b=document.createElement("div");b.id="sosbar";b.addEventListener("click",sosKlik);document.body.appendChild(b)}b.removeAttribute("data-s");b.innerHTML=`<span><b>SOS tersimpan</b> · menunggu internet untuk terkirim</span>`}
+ else if(act&&!s){if(!b){b=document.createElement("div");b.id="sosbar";b.addEventListener("click",sosKlik);document.body.appendChild(b)}b.dataset.s="buka";b.dataset.id=act.id;b.innerHTML=`<span><b>SOS aktif</b> · ${esc(act.nama)}${act.uid===st.uid?(sosMineResp.length?" · menuju: "+esc(sosMineResp.slice(0,3).join(", ")):" · menunggu bantuan"):""}</span><span>${act.uid===st.uid?"Akhiri":"Lihat"}</span>`}else if(b)b.remove()}
 function sosKlik(e){audioOn();const t=e.target.closest("[data-s]");if(!t)return;const a=t.dataset.s,id=t.dataset.id||sosCur,z=S().find(x=>x.id===id);if(!z)return;
  if(a==="buka"){if(z.uid===st.uid)updateDoc(doc(db,"sos",id),{aktif:false,selesai:serverTimestamp()}).catch(()=>{});else{sosTampil(id);sosDraw()}return}
  if(a==="menuju")setDoc(doc(db,"sos",id,"respon",st.uid),{nama:myName()||"Anggota",kode:st.me||"",waktu:serverTimestamp()}).catch(()=>{});
  if(a==="tutup"){sosSeen.add(id);saveSeen();sosCur=null;stopAlarm();if(unResp){unResp();unResp=null}sosDraw()}
  if(a==="akhiri")updateDoc(doc(db,"sos",id),{aktif:false,selesai:serverTimestamp()}).catch(()=>{})}
+/* Antrean SOS offline: SOS yang ditekan saat internet mati disimpan di perangkat
+   (dengan waktu kejadian asli) dan dikirim otomatis saat internet kembali.
+   ID dokumen dibuat di perangkat dan tetap, jadi pengiriman ulang tidak menggandakan SOS. */
+const SOS_ANTRE_KEY="pmr-sos-antre";
+const sosAntreBaca=()=>{try{const q=JSON.parse(localStorage.getItem(SOS_ANTRE_KEY)||"[]");return Array.isArray(q)?q:[]}catch(e){return[]}};
+const sosAntreSimpan=q=>{try{localStorage.setItem(SOS_ANTRE_KEY,JSON.stringify(q))}catch(e){}};
+const sosIdBaru=()=>{try{return "sos-"+crypto.randomUUID()}catch(e){return "sos-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)}};
+let sosAntreJalan=false;
+async function sosAntreKirim(){
+ if(sosAntreJalan||!offHidup()||!st.uid)return;
+ let q=sosAntreBaca();if(!q.length)return;
+ sosAntreJalan=true;
+ try{
+  for(const it of [...q]){
+   if(!it||!it.id||!it.data||it.data.uid!==st.uid)continue;
+   try{
+    await _setDoc(doc(db,"sos",it.id),{...it.data,aktif:true,waktu:serverTimestamp(),kejadian:new Date(it.kejadian||Date.now())});
+    q=q.filter(x=>x.id!==it.id);sosAntreSimpan(q);
+    sosSeen.add(it.id);saveSeen();pushKirim(it.id);
+   }catch(e){/* tetap di antrean; dicoba lagi saat online berikutnya */}
+  }
+ }finally{sosAntreJalan=false;sosDraw()}
+}
+addEventListener("online",()=>{sosAntreKirim()});
+const sosWaktu=s=>{const t=(s.kejadian&&s.kejadian.seconds)||(s.waktu&&s.waktu.seconds);return t||null};
 function sosForm(){audioOn();if(document.getElementById("sosform"))return;const o=document.createElement("div");o.id="sosform";
- o.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0"><h2 style="color:#a10c25">Kirim sinyal SOS</h2><p class="muted" style="margin-bottom:12px">Semua anggota dan pengurus akan menerima peringatan bunyi dan getar. Jika aplikasi mereka sedang tertutup, peringatan masuk sebagai notifikasi (diaktifkan dari menu Notifikasi). Gunakan hanya untuk keadaan darurat.</p><label for="sosnote">Keterangan singkat (opsional)</label><input id="sosnote" maxlength="200" placeholder="Contoh: ada yang pingsan di lapangan" autocomplete="off"><label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-bottom:14px"><input id="soslok" type="checkbox" checked style="width:auto;margin:0">Sertakan lokasi saya</label><p class="err" id="soserr" hidden></p><button class="primary big" id="sosgo" style="background:#a10c25;margin:0 0 10px">KIRIM SOS SEKARANG</button><div style="display:flex;gap:8px"><button id="sostes" style="flex:1">Uji suara dan getar</button><button id="sosx" style="flex:1">Batal</button></div></div>`;
+ const antreN=sosAntreBaca().length,telpPeng=String(KT.pengurus||"").replace(/\D/g,"");
+ o.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0"><h2 style="color:#a10c25">Kirim sinyal SOS</h2><p class="muted" style="margin-bottom:12px">Semua anggota dan pengurus akan menerima peringatan bunyi dan getar. Jika aplikasi mereka sedang tertutup, peringatan masuk sebagai notifikasi (diaktifkan dari menu Notifikasi). Gunakan hanya untuk keadaan darurat.</p>${offHidup()?"":`<p class="err" style="margin-bottom:12px">Kamu offline. SOS tersimpan dan akan terkirim otomatis saat internet kembali. Untuk darurat, telepon langsung.</p>`}${antreN?`<p class="muted" style="margin-bottom:12px">${antreN} SOS tersimpan di perangkat, menunggu internet untuk terkirim.</p>`:""}<div style="display:flex;gap:8px;margin-bottom:12px"><a class="sos-btn" style="flex:1;text-align:center;text-decoration:none" href="tel:112">Telepon 112</a>${telpPeng?`<a class="sos-btn g" style="flex:1;text-align:center;text-decoration:none" href="tel:${esc(telpPeng)}">Telepon kepengurusan</a>`:""}</div><label for="sosnote">Keterangan singkat (opsional)</label><input id="sosnote" maxlength="200" placeholder="Contoh: ada yang pingsan di lapangan" autocomplete="off"><label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-bottom:14px"><input id="soslok" type="checkbox" checked style="width:auto;margin:0">Sertakan lokasi saya</label><p class="err" id="soserr" hidden></p><button class="primary big" id="sosgo" style="background:#a10c25;margin:0 0 10px">KIRIM SOS SEKARANG</button><div style="display:flex;gap:8px"><button id="sostes" style="flex:1">Uji suara dan getar</button><button id="sosx" style="flex:1">Batal</button></div></div>`;
  document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o)o.remove()});
  document.getElementById("sosx").onclick=()=>o.remove();
  document.getElementById("sostes").onclick=()=>{audioOn();beep(720,.3);setTimeout(()=>beep(980,.3),350);getar([300,150,300]);try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}};
@@ -1332,9 +1412,17 @@ function sosForm(){audioOn();if(document.getElementById("sosform"))return;const 
 async function sosKirim(){audioOn();try{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}const btn=document.getElementById("sosgo"),er=document.getElementById("soserr");btn.disabled=true;btn.textContent="Mengirim...";
  const cat=(document.getElementById("sosnote").value||"").replace(/[<>]/g,"").trim().slice(0,200);let lat=null,lng=null;
  if(document.getElementById("soslok").checked&&navigator.geolocation){try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:8000,maximumAge:30000}));lat=+p.coords.latitude.toFixed(6);lng=+p.coords.longitude.toFixed(6)}catch(e){}}
- const d={uid:st.uid,kode:st.me||"",nama:(myName()||"Pengurus").slice(0,60),catatan:cat,aktif:true,waktu:serverTimestamp()};if(lat!==null){d.lat=lat;d.lng=lng}
- try{const r=await addDoc(collection(db,"sos"),d);sosSeen.add(r.id);saveSeen();pushKirim(r.id);const f=document.getElementById("sosform");if(f)f.remove()}
- catch(e){btn.disabled=false;btn.textContent="KIRIM SOS SEKARANG";er.hidden=false;er.textContent="Gagal mengirim ("+em(e)+"). Coba lagi."}}
+ const kejadian=Date.now(),id=sosIdBaru();
+ const d={uid:st.uid,kode:st.me||"",nama:(myName()||"Pengurus").slice(0,60),catatan:cat};if(lat!==null){d.lat=lat;d.lng=lng}
+ const antrekan=()=>{const q=sosAntreBaca().filter(x=>x.id!==id);q.push({id,data:d,kejadian});sosAntreSimpan(q);
+  btn.disabled=false;btn.textContent="KIRIM SOS SEKARANG";er.hidden=false;
+  er.textContent="Kamu offline. SOS tersimpan dan akan terkirim otomatis saat internet kembali. Untuk darurat, telepon 112."};
+ if(!offHidup()){antrekan();return}
+ try{await _setDoc(doc(db,"sos",id),{...d,aktif:true,waktu:serverTimestamp(),kejadian:new Date(kejadian)});
+  sosSeen.add(id);saveSeen();pushKirim(id);const f=document.getElementById("sosform");if(f)f.remove()}
+ catch(e){
+  if(e&&(e.code==="offline"||/unavailable|network-request-failed|deadline-exceeded/.test(e.code||""))){antrekan();return}
+  btn.disabled=false;btn.textContent="KIRIM SOS SEKARANG";er.hidden=false;er.textContent="Gagal mengirim ("+em(e)+"). Coba lagi."}}
 /* Menu, pengumuman, agenda, struktur */
 let SP={periode:""};
 const KATS=["Umum","Pemilihan","Kegiatan","Penting"],PNG_KEY="pmr-png-seen";
@@ -2036,7 +2124,46 @@ menu:()=>menuBuka(),
  async cekupd(){st.abm="Memeriksa…";render(false);try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}),j=await r.json();st.abm=j.v&&j.v!==VERSI?"Versi baru tersedia ("+j.v+"). Aplikasi akan dimuat ulang.":"Anda sudah memakai versi terbaru."}catch(e){st.abm="Tidak bisa memeriksa pembaruan. Periksa koneksi internet."}render(false)},
  tab:d=>{st.tab=d.v;st.cf=null;st.tabHide=false;render()},
  tabshow:()=>{shownY=scrollY;tabsGone(false)},
- async absen(){const me=D.anggota.find(x=>x.kode===st.me);try{await catat(me,Math.max(owed(st.me),KAS),"anggota");st.msg=""}catch(e){st.msg=e.code==="closed"?"Absensi belum dibuka.":"Gagal mencatat ("+em(e)+")";render(false)}},
+ async absen(){if(st.absenBusy)return;const me=D.anggota.find(x=>x.kode===st.me);if(!me)return;
+  if(!isOpen()){st.msg="Absensi belum dibuka.";return render(false)}
+  let extra=null;
+  if(LOC.aktif){
+   if(LOC.lat==null||LOC.lng==null){st.msg="Lokasi sekolah belum diatur pengurus. Hubungi kepengurusan.";return render(false)}
+   st.absenBusy=true;st.msg="Mengambil lokasi…";render(false);
+   try{const h=await lokasiCek();
+    if(!h.dalamRadius){st.absenBusy=false;st.msg="Kamu "+h.jarakMeter+" m dari sekolah (maksimal "+LOC.radius+" m). Absen hanya bisa dilakukan di area sekolah.";return render(false)}
+    extra={jarakMeter:h.jarakMeter,akurasiMeter:h.akurasiMeter,dalamRadius:true,...(h.curiga?{curiga:true}:{})};
+   }catch(e){st.absenBusy=false;st.manualBoleh=true;st.msg=e.msg||"Lokasi tidak bisa diambil.";return render(false)}
+  }
+  try{const r=await catat(me,Math.max(owed(st.me),KAS),"anggota",extra);
+   st.msg=r&&r.antre?"Kamu offline. Absensi tersimpan di HP dan terkirim otomatis saat internet kembali.":"";st.manualBoleh=false}
+  catch(e){st.msg=e.code==="closed"?"Absensi belum dibuka.":"Gagal mencatat ("+em(e)+")"}
+  st.absenBusy=false;render(false)},
+ async locambil(){if(st.locBusy)return;st.locBusy=true;st.locMsg="Mengambil lokasi…";st.locOk=false;render(false);
+  try{const g=await gpsAmbil();st._locTmp={lat:g.lat.toFixed(6),lng:g.lng.toFixed(6)};st.locBusy=false;render(false);
+   if($("loclat"))$("loclat").value=g.lat.toFixed(6);if($("loclng"))$("loclng").value=g.lng.toFixed(6);
+   st.locMsg="Lokasi terambil (akurasi ±"+g.akurasi+" m). Periksa, lalu simpan.";st.locOk=true}
+  catch(e){st.locBusy=false;st.locMsg=(e.msg||"Lokasi tidak bisa diambil.")+" Isi lintang/bujur manual bila perlu.";st.locOk=false}
+  render(false);
+  /* render ulang mengosongkan kolom; kembalikan nilai terambil */
+  try{const g2=st._locTmp;if(g2){if($("loclat"))$("loclat").value=g2.lat;if($("loclng"))$("loclng").value=g2.lng}}catch(_){}},
+ async locsimpan(){const lat=parseFloat(($("loclat")||{}).value),lng=parseFloat(($("loclng")||{}).value),
+   radius=Math.min(300,Math.max(50,Math.round(+($("locradius")||{}).value||100))),
+   aktif=!!($("locaktif")||{}).checked;
+  if(!(lat>=-90&&lat<=90)||!(lng>=-180&&lng<=180)){st.locMsg="Lintang harus -90 s.d. 90 dan bujur -180 s.d. 180.";st.locOk=false;return render(false)}
+  try{await setDoc(doc(db,"pengaturan","lokasi"),{lat,lng,radius,aktif});
+   jejak("lokasi","Pengaturan lokasi absensi: radius "+radius+" m, wajib lokasi "+(aktif?"aktif":"nonaktif"));
+   st.locMsg="Pengaturan lokasi tersimpan.";st.locOk=true}
+  catch(e){st.locMsg="Gagal menyimpan ("+em(e)+")";st.locOk=false}
+  render(false)},
+ async ajukanmanual(){const me=D.anggota.find(x=>x.kode===st.me),
+   al=(($("manalasan")||{}).value||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,100);
+  if(!me){st.msg="Data Anda belum termuat. Coba lagi sebentar.";return render(false)}
+  if(!al){st.msg="Isi alasan absen manual terlebih dahulu.";return render(false)}
+  try{await setDoc(doc(db,"izin",today()+"_"+st.me),{tgl:today(),kode:st.me,nama:me.nama,uid:st.uid,jenis:"manual",alasan:al,status:"menunggu",waktu:serverTimestamp()});
+   st.msg="Pengajuan absen manual terkirim. Tunggu persetujuan pengurus."}
+  catch(er){st.msg=er.code==="permission-denied"?"Pengajuan untuk hari ini sudah ada.":"Gagal mengirim ("+em(er)+")."}
+  render(false)},
  async toggle(){const t=today();try{if(isOpen()){D.absensi.some(l=>l.tgl===t)?await setDoc(doc(db,"sesi",t),{tgl:t,buka:false}):await deleteDoc(doc(db,"sesi",t))}else await setDoc(doc(db,"sesi",t),{tgl:t,buka:true})}catch(e){fail(e)}},
  async hadir(d){const a=D.anggota.find(x=>x.kode===d.v);try{await catat(a,Math.max(owed(a.kode),KAS),"pengurus")}catch(e){fail(e)}},
  cam:()=>startScan(),
@@ -2161,7 +2288,7 @@ menu:()=>menuBuka(),
   catch(er){say(er.code==="permission-denied"?"Pengajuan untuk tanggal itu sudah ada.":"Gagal mengirim ("+em(er)+").")}},
  async izinok(d){const x=D.izin.find(i=>i.id===d.v);if(!x)return;const a=D.anggota.find(m=>m.kode===x.kode),ada=D.absensi.find(l=>l.id===x.id);
   try{if(!a||(ada&&isH(ada))){await updateDoc(doc(db,"izin",x.id),{status:"ditolak"});st.msg=!a?"Anggota sudah tidak terdaftar. Pengajuan ditolak.":"Sudah tercatat hadir pada tanggal itu. Pengajuan tidak diterapkan."}
-   else{const b=writeBatch(db);b.set(doc(db,"absensi",x.id),{tgl:x.tgl,kode:x.kode,nama:a.nama,jam:nowT(),kas:0,by:"pengurus",status:x.jenis,ket:x.alasan||""});b.update(doc(db,"izin",x.id),{status:"disetujui"});await b.commit();st.msg="Pengajuan "+a.nama+" disetujui."}}
+   else{const b=writeBatch(db);b.set(doc(db,"absensi",x.id),x.jenis==="manual"?{tgl:x.tgl,kode:x.kode,nama:a.nama,jam:nowT(),kas:Math.max(owed(x.kode),KAS),by:"pengurus",status:"hadir",manual:true,ket:x.alasan||""}:{tgl:x.tgl,kode:x.kode,nama:a.nama,jam:nowT(),kas:0,by:"pengurus",status:x.jenis,ket:x.alasan||""});b.update(doc(db,"izin",x.id),{status:"disetujui"});await b.commit();jejak("izin_"+x.jenis,"Pengajuan "+(x.jenis==="manual"?"absen manual":x.jenis)+" "+a.nama+" disetujui.");st.msg="Pengajuan "+a.nama+" disetujui."}}
   catch(e){return fail(e)}pushInfo("izin",x.id).then(e=>pushGagal("Izin diputuskan",e));render(false)},
  async izintolak(d){try{await updateDoc(doc(db,"izin",d.v),{status:"ditolak"})}catch(e){return fail(e)}pushInfo("izin",d.v).then(e=>pushGagal("Izin diputuskan",e))},
  async addsesi(){const t=($("stgl")||{}).value;if(!t||t>today()){st.msg="Pilih tanggal hari ini atau sebelumnya.";return render(false)}
@@ -2183,6 +2310,7 @@ app.addEventListener("click",e=>{if(_pass)return;const b=e.target.closest('[data
  if(!b||b.disabled||!c||bnRM())return;e.stopImmediatePropagation();e.preventDefault();_mo=true;c.classList.add("mo");
  setTimeout(()=>{_mo=false;if(!b.isConnected)return;_pass=true;try{b.click()}finally{_pass=false}},430)},true);
 app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
+app.addEventListener("input",e=>{if(e.target.id==="locradius"&&$("locradv"))$("locradv").textContent=e.target.value});
 app.addEventListener("change",e=>{const t=e.target;if(t.dataset.sts&&t.value){tandai(t.dataset.sts,t.value,today());t.blur()}if(t.dataset.rs){tandai(t.dataset.rs,t.value,st.rd);t.blur()}if(t.id==="rtgl"){st.rd=t.value;render(false)}if(t.dataset.ck)updateDoc(doc(db,"absensi",t.dataset.ck),{kas:+t.value}).catch(fail);if(t.id==="fotoin"&&t.files[0]){fotoBaca(t.files[0]);t.value=""}if(t.id==="pfoto"&&t.files[0]){potongFoto(t.files[0],d=>setDoc(doc(db,"profil",pid()),{foto:d},{merge:true}).catch(fail));t.value=""}});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.av){st.av=st.av||{};st.av[t.id]=t.value}if(t.dataset.dv){st.dv=st.dv||{};st.dv[t.id]=t.type==="checkbox"?t.checked:t.value;if(t.id==="dtg"){const e=$("umurv");if(e)e.textContent=umurTeks(t.value)}}});
 app.addEventListener("change",e=>{const t=e.target;if(t.dataset.pst)updateDoc(doc(db,"pendaftar",t.dataset.pst),{status:t.value}).catch(fail);if(t.id==="pfl"){st.pf=t.value;render(false)}});

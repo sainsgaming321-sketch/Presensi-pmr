@@ -96,7 +96,28 @@ service cloud.firestore {
     // Status pemeliharaan: terbaca semua orang, hanya pengurus utama yang boleh mengubah.
     match /pengaturan/{id} {
       allow read: if true;
-      allow write: if utama();
+      allow write: if utama() && id != 'lokasi';
+    }
+    // Titik sekolah untuk absensi berbasis lokasi. Hanya BPH (utama) yang menulis.
+    match /pengaturan/lokasi {
+      allow read: if true;
+      allow write: if utama()
+        && request.resource.data.keys().hasOnly(['lat','lng','radius','aktif'])
+        && request.resource.data.keys().hasAll(['lat','lng','radius','aktif'])
+        && request.resource.data.lat is number
+        && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number
+        && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.radius is int
+        && request.resource.data.radius >= 50 && request.resource.data.radius <= 300
+        && request.resource.data.aktif is bool;
+    }
+    function lokasiWajib() {
+      return exists(/databases/$(database)/documents/pengaturan/lokasi)
+        && get(/databases/$(database)/documents/pengaturan/lokasi).data.get('aktif', false) == true;
+    }
+    function radiusSekolah() {
+      return get(/databases/$(database)/documents/pengaturan/lokasi).data.get('radius', 100);
     }
     match /sesi/{id} {
       allow read: if login();
@@ -261,10 +282,16 @@ service cloud.firestore {
     match /sos/{id} {
       allow read: if login();
       allow create: if login()
-        && request.resource.data.keys().hasOnly(['uid','kode','nama','catatan','aktif','waktu','lat','lng'])
+        && request.resource.data.keys().hasOnly(['uid','kode','nama','catatan','aktif','waktu','kejadian','lat','lng'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.aktif == true
         && request.resource.data.waktu == request.time
+        // kejadian = waktu SOS ditekan di perangkat (antrean offline bisa tertunda);
+        // dibatasi tidak dari masa depan dan maksimal 7 hari ke belakang.
+        && (!('kejadian' in request.resource.data)
+            || (request.resource.data.kejadian is timestamp
+                && request.resource.data.kejadian <= request.time
+                && request.resource.data.kejadian >= request.time - duration.value(7, 'd')))
         && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
         && request.resource.data.catatan is string && request.resource.data.catatan.size() <= 200
         && (pengurus() || (request.resource.data.kode is string
@@ -394,7 +421,8 @@ service cloud.firestore {
         && id == request.resource.data.tgl + '_' + request.resource.data.kode
         && request.resource.data.uid == request.auth.uid
         && get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.uid == request.auth.uid
-        && request.resource.data.jenis in ['izin','sakit']
+        && request.resource.data.jenis in ['izin','sakit','manual']
+        && (request.resource.data.jenis != 'manual' || sesiBuka(request.resource.data.tgl))
         && request.resource.data.alasan is string
         && request.resource.data.alasan.size() > 0 && request.resource.data.alasan.size() <= 100
         && request.resource.data.status == 'menunggu'
@@ -408,7 +436,13 @@ service cloud.firestore {
       // dan batas wajar. Field lain dibatasi supaya tidak bisa dipalsukan.
       allow create: if pengurus() || (
         login()
-        && request.resource.data.keys().hasOnly(['tgl','kode','nama','jam','kas','by','status'])
+        && request.resource.data.keys().hasOnly(['tgl','kode','nama','jam','kas','by','status','jarakMeter','akurasiMeter','dalamRadius','curiga'])
+        && (!('jarakMeter' in request.resource.data) || (request.resource.data.jarakMeter is int && request.resource.data.jarakMeter >= 0 && request.resource.data.jarakMeter <= 100000))
+        && (!('akurasiMeter' in request.resource.data) || (request.resource.data.akurasiMeter is int && request.resource.data.akurasiMeter >= 0 && request.resource.data.akurasiMeter <= 10000))
+        && (!('dalamRadius' in request.resource.data) || request.resource.data.dalamRadius is bool)
+        && (!('curiga' in request.resource.data) || request.resource.data.curiga is bool)
+        && (!lokasiWajib() || (request.resource.data.get('dalamRadius', false) == true
+            && request.resource.data.jarakMeter <= radiusSekolah() + request.resource.data.akurasiMeter))
         && request.resource.data.keys().hasAll(['tgl','kode','kas'])
         && id == request.resource.data.tgl + '_' + request.resource.data.kode
         && get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.uid == request.auth.uid
