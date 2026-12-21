@@ -6,6 +6,11 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.53.0]
+
+### Ditambahkan
+- **Statistik & laporan bulanan** khusus pengurus: pemilih bulan, ringkasan kehadiran/pertemuan/anggota/pengurus aktif/kas, grafik kehadiran bertumpuk per pertemuan (hadir/izin/sakit/belum), grafik kehadiran dan kas masuk 6 bulan terakhir, peringkat 5 anggota paling rajin, serta unduh **CSV** dan **cetak/PDF** laporan periode terpilih untuk pembina (tanpa PIN, email, atau koordinat). Data memakai koleksi yang sudah termuat untuk pengurus, jadi tidak ada query Firestore tambahan dan aturan Firestore tidak berubah; saat offline laporan menampilkan data terakhir di perangkat dengan keterangan.
+
 ## [2.52.0]
 
 ### Ditambahkan
