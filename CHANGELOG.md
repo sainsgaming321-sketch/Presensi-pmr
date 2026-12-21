@@ -6,6 +6,13 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.52.0]
+
+### Ditambahkan
+- **Tanya Materi (AI)** di Perpustakaan PMR: anggota dan pengurus yang berhak membuka perpustakaan bisa bertanya isi materi, dan AI menjawab hanya berdasarkan materi yang ada di perpustakaan (maksimal 3 materi paling relevan dipilih di perangkat). Bila jawabannya tidak ada di materi, AI menyatakan tidak ditemukan dan menyarankan bertanya ke pelatih/pembina, bukan mengarang. Judul materi sumber ditampilkan, ada contoh pertanyaan dan riwayat tanya-jawab selama sesi.
+- Worker baru `worker/pmr-ai.js` sebagai perantara ke Cloudflare Workers AI (binding `env.AI`), jadi tidak ada kunci API di aplikasi. Worker membatasi ukuran pertanyaan/konteks, hanya menerima origin aplikasi, dan membatasi laju per IP. Model bisa diganti lewat variabel `AI_MODEL` (default `@cf/meta/llama-3.1-8b-instruct-fp8-fast`).
+- Selama Worker AI belum di-deploy (`aiUrl` di `public/push-config.js` masih kosong), fitur menampilkan pesan "belum aktif" dan perpustakaan tetap berjalan seperti biasa. Saat offline, fitur menyatakan butuh internet. Aturan Firestore tidak berubah.
+
 ## [2.51.1]
 
 ### Diperbaiki
