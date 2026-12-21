@@ -134,7 +134,7 @@ function driveIdDari(url) {
 }
 
 const hostGoogleOk = (h) =>
-  h === "drive.google.com" || h === "docs.google.com" || h.endsWith(".googleusercontent.com");
+  h === "drive.google.com" || h === "docs.google.com" || h === "drive.usercontent.google.com" || h.endsWith(".googleusercontent.com");
 
 /** Unduh PDF dari Drive dengan batas ukuran dan timeout; hanya host Google. */
 async function unduhPdfDrive(id) {
