@@ -6,6 +6,9 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+### Diperbaiki
+- **Sinkron teks PDF Google Drive**: Worker `pmr-ai` kini mengizinkan pengalihan unduhan Drive ke host resmi `drive.usercontent.google.com` (sebelumnya ditolak dengan pesan "Tautan Drive mengarah ke luar Google, ditolak."). Perlindungan SSRF tetap ketat: hanya HTTPS dan host Google tertentu yang diizinkan. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku.
+
 ## [2.54.0]
 
 ### Ditambahkan
