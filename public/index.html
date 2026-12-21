@@ -541,6 +541,29 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .stc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.stc b{font-size:.8rem;font-variant-numeric:tabular-nums}
 .stv{flex:1;width:100%;display:flex;align-items:flex-end;background:var(--soft);border-radius:10px;overflow:hidden}.stv i{display:block;width:100%;background:var(--accent);border-radius:10px 10px 0 0;animation:stup .7s cubic-bezier(.2,.7,.2,1) both;transform-origin:bottom}
 @keyframes stup{from{transform:scaleY(0)}}@media (prefers-reduced-motion:reduce){.stv i{animation:none}}
+/* v2.53.0 laporan & statistik */
+.lapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.lapgrid .stat{min-width:0}.lapgrid .stat b{overflow-wrap:anywhere}
+.laprow{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.laprow>div{flex:1;min-width:160px}
+.lapbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.lapbtns button{flex:1;min-width:150px}
+.lapstack{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--soft);margin:6px 0 4px}
+.lapstack i{display:block;height:100%;min-width:0;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.lap-h{background:var(--ok)}.lap-i{background:var(--warn)}.lap-s{background:var(--accent)}.lap-b{background:var(--line)}
+.lapleg{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:8px}
+.lapleg span{display:inline-flex;align-items:center;gap:6px}.lapleg i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.lapmeet{padding:10px 0;border-bottom:1px solid var(--line)}.lapmeet:last-child{border-bottom:0}
+.lapmeet .lh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#lapprint{display:none}
+@media (prefers-reduced-motion:reduce){.lapstack i{transition:none}}
+@media print{
+ body.lapcetak>*{display:none!important}
+ body.lapcetak>#lapprint{display:block!important;color:#000;background:#fff;font:12pt/1.5 sans-serif;padding:0}
+ #lapprint h1{font-size:18pt;margin:0 0 4px}#lapprint h2{font-size:13pt;margin:18px 0 6px}
+ #lapprint table{width:100%;border-collapse:collapse;margin:6px 0}
+ #lapprint th,#lapprint td{border:1px solid #999;padding:5px 8px;text-align:left}
+ #lapprint td.r,#lapprint th.r{text-align:right}
+ #lapprint .muted{color:#444}
+}
 
 /* Paket 1: Liquid glass (variabel + .lg) */
 :root{--lg-bg:rgba(255,255,255,.94);--lg-bg-hover:rgba(255,255,255,1);--lg-border:rgba(20,33,61,.18);--lg-border-hover:rgba(20,33,61,.34);--lg-shadow:0 8px 32px rgba(20,33,61,.10);--lg-shadow-hover:0 12px 40px rgba(20,33,61,.16);--lg-blur:blur(16px) saturate(160%);--lg-radius:20px;--lg-inner-glow:inset 0 1px 1px rgba(255,255,255,.7)}
@@ -781,7 +804,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.52.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.53.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -923,7 +946,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.52.0",PEMBUAT="Rannsky";
+const VERSI="2.53.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1575,7 +1598,7 @@ function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")retur
  else if(k==="out"){A.out()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menuTutup()});
 
-function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik kehadiran",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi"}[k],m=st.msg;st.msg="";
+function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi"}[k],m=st.msg;st.msg="";
  return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,ttd:ttdView,fitur:fiturView,notif:notifView}[k])()}
 
 const pngItem=(p,adm)=>`<div class="pn${p.kategori==="Pemilihan"?" pnk":""}"${p.kategori==="Pemilihan"?` data-a="pemopen" role="button" tabindex="0"`:""}><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span><span class="pill${p.kategori==="Penting"?" no":""}">${esc(p.kategori||"Umum")}</span>${p.pin?` <span class="pill no">Disematkan</span>`:""}</span><span class="muted">${p.tgl?fmtD(p.tgl):""}</span></div><h2 style="margin:8px 0 4px">${esc(p.judul)}</h2><div style="white-space:pre-wrap;word-break:break-word">${esc(p.isi||"")}</div><p class="muted" style="margin-top:8px">Oleh ${esc(p.oleh||"Pengurus")}</p>${p.kategori==="Pemilihan"?`<button class="primary" data-a="pemopen" style="margin-top:10px;width:100%;padding:11px">Lihat calon dan beri suara ›</button>`:""}${adm?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button data-a="ppin" data-v="${esc(p.id)}">${p.pin?"Lepas sematan":"Sematkan"}</button>${st.cf==="n:"+p.id?`<button class="primary" data-a="pdel" data-v="${esc(p.id)}">Ya, hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="pdelx" data-v="${esc(p.id)}">Hapus</button>`}</div>`:""}</div>`;
@@ -1801,16 +1824,124 @@ const pwaCard=()=>{let tutup=false;try{tutup=localStorage.getItem("pwa_tutup")==
  if(tutup||matchMedia("(display-mode: standalone)").matches||navigator.standalone||String(document.referrer).startsWith("android-app://"))return "";
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(!PWAev&&!ios)return "";
  return `<div class="card"><h2>Pasang ke layar utama</h2><p class="muted" style="margin-bottom:10px">${ios?"Ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama.":"Buka aplikasi lebih cepat tanpa mengetik alamat."}</p>${ios?"":`<button class="primary" data-a="pwapasang">Pasang</button> `}<button data-a="pwatutup">Nanti saja</button></div>`};
-function statBulan(){const K=D.anggota.filter(a=>!a.akunDihapus),m=mapAbs(),B={};
- D.sesi.forEach(s=>{const b=s.tgl.slice(0,7),n=K.filter(a=>joinOf(a.kode)<=s.tgl).length;if(!n)return;const h=K.filter(a=>{const l=m.get(s.tgl+"_"+a.kode);return l&&isH(l)}).length;(B[b]=B[b]||{h:0,n:0}).h+=h;B[b].n+=n});
- return Object.keys(B).sort().slice(-6).map(b=>({b,p:Math.round(B[b].h*100/B[b].n)}))}
-function statView(){const K=D.anggota.filter(a=>!a.akunDihapus),m=mapAbs(),bl=statBulan(),
- R=K.map(a=>({a,r:ringkas(a.kode,m)})).filter(x=>x.r.n>=3).sort((x,y)=>y.r.p-x.r.p||y.r.hadir-x.r.hadir),top=R.slice(0,5),
- bln=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],t=new Date(),mm=t.getMonth(),
- sesi=[...D.sesi].sort((a,b)=>b.tgl.localeCompare(a.tgl))[0];
- return `<div class="card"><h2>Kehadiran per bulan</h2>${bl.length?`<div class="stbar" role="img" aria-label="Grafik persen kehadiran per bulan">${bl.map(x=>`<div class="stc"><b>${x.p}%</b><span class="stv"><i style="height:${Math.max(4,x.p)}%"></i></span><span class="muted">${bln[+x.b.slice(5)-1]}</span></div>`).join("")}</div>`:`<p class="muted">Belum ada data pertemuan.</p>`}</div>
- <div class="card"><h2>Peringkat kehadiran</h2>${top.length?top.map((x,i)=>`<div class="sr"><b style="width:22px">${i+1}</b>${av(x.a.nama,x.a.kode)}<div style="flex:1;min-width:0"><b>${esc(x.a.nama)}</b><div class="muted">${x.r.hadir} dari ${x.r.n} pertemuan</div></div><b>${x.r.p}%</b></div>`).join(""):`<p class="muted">Peringkat muncul setelah ada 3 pertemuan atau lebih.</p>`}</div>
- <div class="card"><h2>Kirim rekap ke WhatsApp</h2><p class="muted" style="margin-bottom:10px">${sesi?"Pertemuan terakhir: "+fmtD(sesi.tgl)+".":"Belum ada pertemuan."} Pesan dibuka di WhatsApp, Anda pilih grupnya lalu menekan kirim.</p>${sesi?`<button class="wabtn" data-a="warekap" style="width:100%;padding:12px;border:0;cursor:pointer">Kirim rekap pertemuan terakhir</button>`:""}</div>`}
+/* ===== Laporan & statistik (khusus pengurus) =====
+   Data memakai koleksi yang sudah termuat realtime untuk pengurus
+   (absensi/sesi 12 bulan terakhir, izin, transaksi, anggota, pengurus),
+   jadi tidak ada query Firestore tambahan. Fungsi lap* murni agar bisa
+   diuji terpisah dengan data mock. */
+const LAP_BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const lapLabelBulan=b=>{const[a,m]=String(b||"").split("-");return (LAP_BLN[+m-1]||b)+" "+a};
+const lapGeserBulan=(b,n)=>{let[a,m]=String(b).split("-").map(Number);m+=n;while(m<1){m+=12;a--}while(m>12){m-=12;a++}return a+"-"+String(m).padStart(2,"0")};
+const lapEsc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lapRp=n=>"Rp"+Math.round(+n||0).toLocaleString("id-ID");
+function lapHitung(inp){
+ const anggota=(inp.anggota||[]).filter(a=>a&&!a.akunDihapus),sesi=inp.sesi||[],absensi=inp.absensi||[],
+  izin=inp.izin||[],tx=inp.tx||[],peng=inp.peng||[],bulan=inp.bulan,hariIni=inp.hariIni||"9999-12-31";
+ const peta=new Map(absensi.map(l=>[l.tgl+"_"+l.kode,l]));
+ const izinOk=new Map(izin.filter(x=>x.status==="disetujui"&&(x.jenis==="izin"||x.jenis==="sakit")).map(x=>[x.tgl+"_"+x.kode,x.jenis]));
+ const status=(tgl,kode)=>{const l=peta.get(tgl+"_"+kode);
+  if(l)return ["hadir","izin","sakit"].includes(l.status||"hadir")?(l.status||"hadir"):"belum";
+  return izinOk.get(tgl+"_"+kode)||"belum"};
+ const layak=(a,tgl)=>!a.j||a.j<=tgl;
+ const sesiBulan=sesi.filter(x=>x.tgl&&x.tgl.slice(0,7)===bulan&&x.tgl<=hariIni).sort((a,b)=>a.tgl.localeCompare(b.tgl));
+ const pertemuan=sesiBulan.map(x=>{const r={tgl:x.tgl,hadir:0,izin:0,sakit:0,belum:0,total:0};
+  anggota.filter(a=>layak(a,x.tgl)).forEach(a=>{r[status(x.tgl,a.kode)]++;r.total++});
+  r.pct=r.total?Math.round(r.hadir*100/r.total):0;return r});
+ const rows=anggota.map(a=>{const r={kode:a.kode,nama:a.nama||a.kode,hadir:0,izin:0,sakit:0,belum:0,n:0,kas:0};
+   sesiBulan.filter(x=>layak(a,x.tgl)).forEach(x=>{r[status(x.tgl,a.kode)]++;r.n++;
+    const l=peta.get(x.tgl+"_"+a.kode);if(l&&(l.status||"hadir")==="hadir")r.kas+=+l.kas||0});
+   r.pct=r.n?Math.round(r.hadir*100/r.n):0;return r})
+  .sort((a,b)=>String(a.nama).localeCompare(String(b.nama)));
+ const total={hadir:0,izin:0,sakit:0,belum:0,n:0};
+ pertemuan.forEach(x=>{total.hadir+=x.hadir;total.izin+=x.izin;total.sakit+=x.sakit;total.belum+=x.belum;total.n+=x.total});
+ total.pct=total.n?Math.round(total.hadir*100/total.n):0;
+ const top=rows.filter(r=>r.n>0).slice().sort((a,b)=>b.pct-a.pct||b.hadir-a.hadir||String(a.nama).localeCompare(String(b.nama))).slice(0,5);
+ const kasAbs=absensi.filter(l=>l.tgl&&l.tgl.slice(0,7)===bulan&&(l.status||"hadir")==="hadir").reduce((s,l)=>s+(+l.kas||0),0);
+ const kasMasukTx=tx.filter(t=>t.tgl&&t.tgl.slice(0,7)===bulan&&t.jenis==="masuk").reduce((s,t)=>s+(+t.jumlah||0),0);
+ const kasKeluar=tx.filter(t=>t.tgl&&t.tgl.slice(0,7)===bulan&&t.jenis==="keluar").reduce((s,t)=>s+(+t.jumlah||0),0);
+ const kas={absensi:kasAbs,masukTx:kasMasukTx,keluar:kasKeluar,masukTotal:kasAbs+kasMasukTx,selisih:kasAbs+kasMasukTx-kasKeluar};
+ const seri=[];for(let i=5;i>=0;i--){const b=lapGeserBulan(bulan,-i);
+  const ss=sesi.filter(x=>x.tgl&&x.tgl.slice(0,7)===b&&x.tgl<=hariIni);
+  let h=0,n=0;ss.forEach(x=>anggota.filter(a=>layak(a,x.tgl)).forEach(a=>{n++;if(status(x.tgl,a.kode)==="hadir")h++}));
+  const masuk=absensi.filter(l=>l.tgl&&l.tgl.slice(0,7)===b&&(l.status||"hadir")==="hadir").reduce((s,l)=>s+(+l.kas||0),0)
+   +tx.filter(t=>t.tgl&&t.tgl.slice(0,7)===b&&t.jenis==="masuk").reduce((s,t)=>s+(+t.jumlah||0),0);
+  const keluar=tx.filter(t=>t.tgl&&t.tgl.slice(0,7)===b&&t.jenis==="keluar").reduce((s,t)=>s+(+t.jumlah||0),0);
+  seri.push({b,label:LAP_BLN[+b.slice(5)-1].slice(0,3),pct:n?Math.round(h*100/n):0,ada:n>0,masuk,keluar})}
+ return {bulan,label:lapLabelBulan(bulan),anggotaAktif:anggota.length,pengurusAktif:peng.length,
+  pertemuan,total,rows,top,kas,seri};
+}
+const lapCsvSel=v=>{const t=String(v==null?"":v);return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+function lapCsv(L){
+ const baris=a=>a.map(lapCsvSel).join(",");
+ const out=[baris(["Laporan Presensi PMR",L.label]),"",
+  baris(["Ringkasan","Jumlah"]),
+  baris(["Anggota aktif",L.anggotaAktif]),baris(["Pengurus aktif",L.pengurusAktif]),
+  baris(["Pertemuan",L.pertemuan.length]),baris(["Kehadiran (%)",L.total.pct]),
+  baris(["Kas masuk dari absensi (Rp)",L.kas.absensi]),
+  baris(["Kas masuk lain (Rp)",L.kas.masukTx]),
+  baris(["Kas keluar (Rp)",L.kas.keluar]),
+  baris(["Selisih kas bulan ini (Rp)",L.kas.selisih]),"",
+  baris(["Kode","Nama","Pertemuan","Hadir","Izin","Sakit","Belum/Alpa","Kehadiran (%)","Kas dibayar (Rp)"]),
+  ...L.rows.map(r=>baris([r.kode,r.nama,r.n,r.hadir,r.izin,r.sakit,r.belum,r.pct,r.kas])),
+  baris(["TOTAL","",L.total.n,L.total.hadir,L.total.izin,L.total.sakit,L.total.belum,L.total.pct,L.kas.absensi]),"",
+  baris(["Tanggal pertemuan","Hadir","Izin","Sakit","Belum/Alpa","Total","Kehadiran (%)"]),
+  ...L.pertemuan.map(x=>baris([x.tgl,x.hadir,x.izin,x.sakit,x.belum,x.total,x.pct]))];
+ return out.join("\r\n")+"\r\n";
+}
+function lapCetakHtml(L){
+ const tgl=x=>{const[a,b,c]=String(x).split("-");return c+" "+(LAP_BLN[+b-1]||b)+" "+a};
+ return `<h1>Laporan Presensi PMR</h1><p class="muted">Periode ${lapEsc(L.label)} · dicetak ${lapEsc(tgl(new Date().toISOString().slice(0,10)))}</p>
+ <h2>Ringkasan</h2><table><tbody>
+ <tr><td>Anggota aktif</td><td class="r">${L.anggotaAktif}</td></tr>
+ <tr><td>Pengurus aktif</td><td class="r">${L.pengurusAktif}</td></tr>
+ <tr><td>Pertemuan</td><td class="r">${L.pertemuan.length}</td></tr>
+ <tr><td>Kehadiran</td><td class="r">${L.total.pct}% (${L.total.hadir} dari ${L.total.n})</td></tr>
+ <tr><td>Kas masuk (absensi + lain)</td><td class="r">${lapRp(L.kas.masukTotal)}</td></tr>
+ <tr><td>Kas keluar</td><td class="r">${lapRp(L.kas.keluar)}</td></tr>
+ <tr><td><b>Selisih kas bulan ini</b></td><td class="r"><b>${lapRp(L.kas.selisih)}</b></td></tr></tbody></table>
+ <h2>Kehadiran per anggota</h2><table><thead><tr><th>Kode</th><th>Nama</th><th class="r">Hadir</th><th class="r">Izin</th><th class="r">Sakit</th><th class="r">Belum</th><th class="r">%</th><th class="r">Kas</th></tr></thead>
+ <tbody>${L.rows.map(r=>`<tr><td>${lapEsc(r.kode)}</td><td>${lapEsc(r.nama)}</td><td class="r">${r.hadir}</td><td class="r">${r.izin}</td><td class="r">${r.sakit}</td><td class="r">${r.belum}</td><td class="r">${r.pct}%</td><td class="r">${lapRp(r.kas)}</td></tr>`).join("")}
+ <tr><td colspan="2"><b>Total</b></td><td class="r"><b>${L.total.hadir}</b></td><td class="r"><b>${L.total.izin}</b></td><td class="r"><b>${L.total.sakit}</b></td><td class="r"><b>${L.total.belum}</b></td><td class="r"><b>${L.total.pct}%</b></td><td class="r"><b>${lapRp(L.kas.absensi)}</b></td></tr></tbody></table>
+ <h2>Pertemuan</h2><table><thead><tr><th>Tanggal</th><th class="r">Hadir</th><th class="r">Izin</th><th class="r">Sakit</th><th class="r">Belum</th><th class="r">%</th></tr></thead>
+ <tbody>${L.pertemuan.length?L.pertemuan.map(x=>`<tr><td>${lapEsc(tgl(x.tgl))}</td><td class="r">${x.hadir}</td><td class="r">${x.izin}</td><td class="r">${x.sakit}</td><td class="r">${x.belum}</td><td class="r">${x.pct}%</td></tr>`).join(""):'<tr><td colspan="6">Belum ada pertemuan pada periode ini.</td></tr>'}</tbody></table>`;
+}
+const lapData=bulan=>lapHitung({anggota:D.anggota,sesi:D.sesi,absensi:D.absensi,izin:D.izin,tx:D.tx,peng:D.peng,bulan,hariIni:today()});
+function statView(){
+ if(st.role!=="pengurus")return `<div class="card"><h2>Statistik & laporan</h2><p class="muted">Halaman ini khusus kepengurusan.</p></div>`;
+ const kini=today().slice(0,7),bulan=/^\d{4}-\d{2}$/.test(st.lapBulan||"")?st.lapBulan:kini,L=lapData(bulan);
+ const maksKas=Math.max(1,...L.seri.map(x=>x.masuk));
+ const seg=(n,total,cls)=>n?`<i class="${cls}" style="width:${Math.round(n*100/Math.max(1,total))}%"></i>`:"";
+ const offline=navigator.onLine===false;
+ return `<div class="card"><h2>Laporan bulanan</h2>
+ <div class="laprow"><div><label for="lapbulan">Bulan</label><input id="lapbulan" type="month" value="${bulan}" max="${kini}"></div></div>
+ ${offline?`<p class="muted" style="margin-top:10px">Anda offline — menampilkan data terakhir yang tersimpan di perangkat ini.</p>`:""}
+ <div class="stats lapgrid" style="margin-top:14px">
+ <div class="stat"><b>${L.total.pct}%</b><span class="muted">Kehadiran ${lapEsc(L.label)}</span></div>
+ <div class="stat"><b>${L.pertemuan.length}</b><span class="muted">Pertemuan</span></div>
+ <div class="stat"><b>${L.anggotaAktif}</b><span class="muted">Anggota aktif</span></div>
+ <div class="stat"><b>${L.pengurusAktif}</b><span class="muted">Pengurus aktif</span></div>
+ <div class="stat"><b>${lapRp(L.kas.masukTotal)}</b><span class="muted">Kas masuk</span></div>
+ <div class="stat"><b>${lapRp(L.kas.selisih)}</b><span class="muted">Selisih kas</span></div></div>
+ <div class="lapbtns"><button class="primary" data-a="lapcsv">Unduh CSV</button><button data-a="lapcetak">Cetak / PDF</button></div>
+ <p class="muted" style="margin-top:10px">CSV dan cetakan berisi rekap kehadiran + kas periode ini, tanpa PIN, email, atau koordinat.</p></div>
+ <div class="card"><h2>Kehadiran per pertemuan</h2>
+ ${L.pertemuan.length?L.pertemuan.map(x=>`<div class="lapmeet"><div class="lh"><b>${fmtD(x.tgl)}</b><span class="muted">${x.hadir} dari ${x.total} hadir (${x.pct}%)</span></div>
+ <div class="lapstack" role="img" aria-label="${fmtD(x.tgl)}: hadir ${x.hadir}, izin ${x.izin}, sakit ${x.sakit}, belum ${x.belum}">${seg(x.hadir,x.total,"lap-h")}${seg(x.izin,x.total,"lap-i")}${seg(x.sakit,x.total,"lap-s")}${seg(x.belum,x.total,"lap-b")}</div>
+ <div class="muted">Hadir ${x.hadir} · Izin ${x.izin} · Sakit ${x.sakit} · Belum/Alpa ${x.belum}</div></div>`).join("")
+ +`<div class="lapleg"><span><i class="lap-h"></i>Hadir</span><span><i class="lap-i"></i>Izin</span><span><i class="lap-s"></i>Sakit</span><span><i class="lap-b"></i>Belum/Alpa</span></div>`
+ :`<p class="muted">Belum ada pertemuan pada ${lapEsc(L.label)}. Pilih bulan lain atau buka absensi dulu.</p>`}</div>
+ <div class="card"><h2>Kehadiran 6 bulan terakhir</h2>
+ ${L.seri.some(x=>x.ada)?`<div class="stbar" role="img" aria-label="Grafik persen kehadiran enam bulan terakhir">${L.seri.map(x=>`<div class="stc"><b>${x.ada?x.pct+"%":"-"}</b><span class="stv"><i style="height:${x.ada?Math.max(4,x.pct):2}%"></i></span><span class="muted">${x.label}</span></div>`).join("")}</div>`
+ :`<p class="muted">Belum ada data pertemuan.</p>`}</div>
+ <div class="card"><h2>Anggota paling rajin</h2>
+ ${L.top.length?L.top.map((r,i)=>`<div class="sr"><b style="width:22px">${i+1}</b>${av(r.nama,r.kode)}<div style="flex:1;min-width:0"><b>${esc(r.nama)}</b><div class="muted">${r.hadir} dari ${r.n} pertemuan · kas ${lapRp(r.kas)}</div></div><b>${r.pct}%</b></div>`).join("")
+ :`<p class="muted">Peringkat muncul setelah ada pertemuan pada bulan ini.</p>`}</div>
+ <div class="card"><h2>Kas masuk per bulan</h2>
+ <div class="stbar" role="img" aria-label="Grafik kas masuk enam bulan terakhir">${L.seri.map(x=>`<div class="stc"><b>${x.masuk?Math.round(x.masuk/1000)+"rb":"0"}</b><span class="stv"><i style="height:${Math.max(2,Math.round(x.masuk*100/maksKas))}%"></i></span><span class="muted">${x.label}</span></div>`).join("")}</div>
+ <p class="muted" style="margin-top:10px">${lapEsc(L.label)}: kas absensi ${lapRp(L.kas.absensi)}, pemasukan lain ${lapRp(L.kas.masukTx)}, pengeluaran ${lapRp(L.kas.keluar)}, selisih ${lapRp(L.kas.selisih)}.</p></div>
+ <div class="card"><h2>Kirim rekap ke WhatsApp</h2><p class="muted" style="margin-bottom:10px">Rekap pertemuan terakhir dibuka di WhatsApp; Anda pilih grupnya lalu menekan kirim.</p>
+ ${D.sesi.length?`<button class="wabtn" data-a="warekap" style="width:100%;padding:12px;border:0;cursor:pointer">Kirim rekap pertemuan terakhir</button>`:`<p class="muted">Belum ada pertemuan.</p>`}</div>`;
+}
 function strView(){const u=isUtama(),L=[...D.str].sort((a,b)=>(a.urut||0)-(b.urut||0)),bl=u?strBelum():[],PP=strParentMap(L);
  return `<div class="card"><h2 style="margin-bottom:4px">Periode ${esc(SP.periode||"-")}</h2><p class="muted" style="margin-bottom:12px">Bagan kepengurusan PMR saat ini.${st.role==="pengurus"?" Titik hijau berarti pengurus sudah mengaktifkan akun.":""}</p>${strChart(L)}</div>`+
  (bl.length?`<div class="card"><h2>Akun pengurus belum masuk bagan</h2><p class="muted" style="margin-bottom:10px">${bl.map(p=>esc(p.nama)+" ("+esc(roleLabel(p.role))+")").join(", ")}.</p><button class="primary" data-a="ssync">Masukkan ke bagan</button></div>`:"")+
@@ -2209,6 +2340,14 @@ menu:()=>menuBuka(),
   K.forEach(a=>{const l=m.get(sesi.tgl+"_"+a.kode);g[l?stOf(l):"alpa"].push(a.nama)});const n=K.length||1,tk=(j,L)=>L.length?"\n"+j+" ("+L.length+"): "+L.join(", "):"";
   const t="Rekap presensi PMR, "+fmtD(sesi.tgl)+"\nHadir "+g.hadir.length+" dari "+K.length+" anggota ("+Math.round(g.hadir.length*100/n)+"%)"+tk("Izin",g.izin)+tk("Sakit",g.sakit)+tk("Alpa",g.alpa);
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")},
+ lapcsv:()=>{if(st.role!=="pengurus")return;const bulan=/^\d{4}-\d{2}$/.test(st.lapBulan||"")?st.lapBulan:today().slice(0,7),L=lapData(bulan);
+  const u=URL.createObjectURL(new Blob(["\ufeff"+lapCsv(L)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+  a.href=u;a.download="laporan-pmr-"+bulan+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)},
+ lapcetak:()=>{if(st.role!=="pengurus")return;const bulan=/^\d{4}-\d{2}$/.test(st.lapBulan||"")?st.lapBulan:today().slice(0,7),L=lapData(bulan);
+  let d=document.getElementById("lapprint");if(!d){d=document.createElement("div");d.id="lapprint";document.body.appendChild(d)}
+  d.innerHTML=lapCetakHtml(L);document.body.classList.add("lapcetak");
+  const bersih=()=>{document.body.classList.remove("lapcetak");removeEventListener("afterprint",bersih)};
+  addEventListener("afterprint",bersih);setTimeout(()=>{try{window.print()}catch(e){bersih()}setTimeout(bersih,1000)},50)},
  async sadd(){const j=$("sj").value.trim().slice(0,60),n=$("sn").value.trim().slice(0,60),e=$("serr");if(!j||!n){e.hidden=false;e.textContent="Isi jabatan dan nama.";return}
   try{await addDoc(collection(db,"struktur"),{jabatan:j,nama:n,induk:($("si")||{}).value||"",urut:Math.max(0,...D.str.map(x=>x.urut||0))+1});st.msg="Jabatan ditambahkan."}catch(er){st.msg="Gagal menambah: "+em(er)}render(false)},
  sdelx:d=>{st.cf="s:"+d.v;render(false)},
@@ -2409,7 +2548,7 @@ app.addEventListener("click",e=>{if(_pass)return;const b=e.target.closest('[data
  setTimeout(()=>{_mo=false;if(!b.isConnected)return;_pass=true;try{b.click()}finally{_pass=false}},430)},true);
 app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
 app.addEventListener("input",e=>{if(e.target.id==="locradius"&&$("locradv"))$("locradv").textContent=e.target.value});
-app.addEventListener("change",e=>{const t=e.target;if(t.dataset.sts&&t.value){tandai(t.dataset.sts,t.value,today());t.blur()}if(t.dataset.rs){tandai(t.dataset.rs,t.value,st.rd);t.blur()}if(t.id==="rtgl"){st.rd=t.value;render(false)}if(t.dataset.ck)updateDoc(doc(db,"absensi",t.dataset.ck),{kas:+t.value}).catch(fail);if(t.id==="fotoin"&&t.files[0]){fotoBaca(t.files[0]);t.value=""}if(t.id==="pfoto"&&t.files[0]){potongFoto(t.files[0],d=>setDoc(doc(db,"profil",pid()),{foto:d},{merge:true}).catch(fail));t.value=""}});
+app.addEventListener("change",e=>{const t=e.target;if(t.dataset.sts&&t.value){tandai(t.dataset.sts,t.value,today());t.blur()}if(t.dataset.rs){tandai(t.dataset.rs,t.value,st.rd);t.blur()}if(t.id==="rtgl"){st.rd=t.value;render(false)}if(t.id==="lapbulan"&&/^\d{4}-\d{2}$/.test(t.value)){st.lapBulan=t.value;render(false)}if(t.dataset.ck)updateDoc(doc(db,"absensi",t.dataset.ck),{kas:+t.value}).catch(fail);if(t.id==="fotoin"&&t.files[0]){fotoBaca(t.files[0]);t.value=""}if(t.id==="pfoto"&&t.files[0]){potongFoto(t.files[0],d=>setDoc(doc(db,"profil",pid()),{foto:d},{merge:true}).catch(fail));t.value=""}});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.av){st.av=st.av||{};st.av[t.id]=t.value}if(t.dataset.dv){st.dv=st.dv||{};st.dv[t.id]=t.type==="checkbox"?t.checked:t.value;if(t.id==="dtg"){const e=$("umurv");if(e)e.textContent=umurTeks(t.value)}}});
 app.addEventListener("change",e=>{const t=e.target;if(t.dataset.pst)updateDoc(doc(db,"pendaftar",t.dataset.pst),{status:t.value}).catch(fail);if(t.id==="pfl"){st.pf=t.value;render(false)}});
 app.addEventListener("change",e=>{const t=e.target;if(t.dataset.wa===undefined)return;const v=t.value.replace(/[^\d+]/g,"").slice(0,16);
