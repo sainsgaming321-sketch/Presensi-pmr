@@ -804,7 +804,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.53.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.53.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -866,7 +866,7 @@ function menuAwal(){const k=MENU_Q;MENU_Q="";if(!k||(st.role!=="anggota"&&st.rol
 const offTolak=()=>Promise.reject({code:"offline"}),offHidup=()=>navigator.onLine!==false;
 const setDoc=(...a)=>offHidup()?_setDoc(...a):offTolak(),updateDoc=(...a)=>offHidup()?_updateDoc(...a):offTolak(),deleteDoc=(...a)=>offHidup()?_deleteDoc(...a):offTolak(),addDoc=(...a)=>offHidup()?_addDoc(...a):offTolak();
 const writeBatch=x=>{const b=_writeBatch(x),c=b.commit.bind(b);b.commit=()=>offHidup()?c():offTolak();return b};
-const em=e=>!e?"":(e.code==="offline"||!offHidup()||/unavailable|network-request-failed|deadline-exceeded/.test(e.code||""))?"tidak ada internet":(e.code||e.message);
+const em=e=>!e?"":(e.code==="offline"||!offHidup()||/unavailable|network-request-failed|deadline-exceeded/.test(e.code||""))?"tidak ada internet":e.code==="permission-denied"?"ditolak sistem (izin/aturan belum sesuai)":e.code?String(e.code):"terjadi kesalahan, coba lagi";
 const KAS=2000,DOM="@anggota-pmr.com",$=id=>document.getElementById(id),app=$("app");
 const rp=n=>"Rp"+n.toLocaleString("id-ID");
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -946,7 +946,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.53.0",PEMBUAT="Rannsky";
+const VERSI="2.53.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1320,7 +1320,7 @@ const matItem=(m,adm)=>`<div style="padding:14px 0;border-bottom:1px solid var(-
 function matList(adm){if(!D.materi.length)return `<p class="muted">Belum ada materi.</p>`;const L=[...D.materi].sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||"")),C=[...new Set(L.map(m=>m.kategori||"Umum"))].sort();
  return C.map(c=>`<h2 style="margin:18px 0 0;font-size:.95rem;color:var(--muted)">${esc(c)}</h2>`+L.filter(m=>(m.kategori||"Umum")===c).map(m=>matItem(m,adm)).join("")).join("")}
 function libScreen(){const ok=bisaPerpus(),m=st.msg;st.msg="";return `<div class="top" style="align-items:center"><button data-a="libback">← Kembali</button></div>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+(ok?aiCard():"")+`<div class="card"><h2>Perpustakaan PMR</h2>${ok?matList(false):`<p class="muted">Perpustakaan sedang ditutup. Hubungi kepengurusan kalau Anda perlu membuka materi.</p>`}</div>`}
-function libTab(){const u=isUtama(),K=[...D.anggota].sort((a,b)=>a.kode.localeCompare(b.kode)),has=a=>D.akses.some(g=>g.id===a.uid),stale=D.akses.filter(g=>!D.anggota.some(a=>a.uid===g.id)),cats=[...new Set(D.materi.map(m=>m.kategori||"Umum"))];
+function libTab(){const u=isUtama(),K=D.anggota.filter(a=>a&&a.uid&&!a.akunDihapus).sort((a,b)=>String(a.kode||"").localeCompare(String(b.kode||""))),has=a=>D.akses.some(g=>g.id===a.uid),stale=D.akses.filter(g=>!D.anggota.some(a=>a.uid===g.id)),cats=[...new Set(D.materi.map(m=>m.kategori||"Umum"))];
  return `<div class="card"><h2>Status perpustakaan</h2><p style="margin-bottom:12px">${P.buka?"Terbuka untuk semua anggota.":"Tertutup. Hanya pengurus dan anggota yang diberi akses khusus yang bisa membuka."}</p>${u?`<button class="${P.buka?"":"primary"}" data-a="libtoggle">${P.buka?"Tutup perpustakaan":"Buka untuk semua anggota"}</button>`:`<p class="muted">Hanya BPH yang bisa membuka atau menutup perpustakaan.</p>`}</div>`+aiCard()+
  (u?`<div class="card"><h2>Akses khusus anggota</h2><p class="muted" style="margin-bottom:12px">Berlaku walau perpustakaan sedang ditutup, dan bisa dicabut kapan saja.</p><label for="ak">Anggota</label><select id="ak">${K.filter(a=>!has(a)).map(a=>`<option value="${esc(a.kode)}">${esc(a.nama)} (${esc(a.kode)})</option>`).join("")}</select><button class="primary" data-a="giveakses">Beri akses</button>
  <div class="wrap" style="margin-top:14px"><table><tbody>${K.filter(has).map(a=>`<tr><td>${av(a.nama,a.kode)}${esc(a.nama)}</td><td class="r"><button data-a="cabut" data-v="${esc(a.uid)}">Cabut akses</button></td></tr>`).join("")+stale.map(g=>`<tr><td>${esc(g.nama||g.kode||"?")} <span class="muted">(akun lama, beri ulang)</span></td><td class="r"><button data-a="cabut" data-v="${esc(g.id)}">Hapus</button></td></tr>`).join("")||`<tr><td class="muted">Belum ada anggota dengan akses khusus.</td></tr>`}</tbody></table></div></div>`:"")+
@@ -1331,20 +1331,39 @@ function libTab(){const u=isUtama(),K=[...D.anggota].sort((a,b)=>a.kode.localeCo
    Tidak ada kunci API di klien; URL Worker diatur di push-config.js (aiUrl). */
 let AI={riwayat:[],busy:false,err:""};
 const AI_STOP=new Set("yang dan atau di ke dari untuk dengan pada adalah ini itu saya aku kamu kita apa bagaimana cara kenapa kapan dimana siapa apakah bisa harus tidak ada dalam juga akan sudah belum saat ketika agar supaya lebih sangat tolong jelaskan sebutkan".split(" "));
-const aiKata=t=>[...new Set(String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s-]/g," ").split(/\s+/).filter(w=>w.length>=3&&!AI_STOP.has(w)))];
-const aiHitung=(teks,kata)=>{const t=" "+String(teks||"").toLowerCase()+" ";let n=0;for(const w of kata){let i=0,c=0;while(c<5&&(i=t.indexOf(w,i))>=0){c++;i+=w.length}n+=c}return n};
-function aiPotong(isi,kata,batas){const t=String(isi||"");if(t.length<=batas)return t;const low=t.toLowerCase();let pos=-1;for(const w of kata){const i=low.indexOf(w);if(i>=0&&(pos<0||i<pos))pos=i}const mulai=Math.max(0,(pos<0?0:pos)-500);return (mulai>0?"…":"")+t.slice(mulai,mulai+batas)+(mulai+batas<t.length?"…":"")}
-/** Pilih maksimal 3 materi ber-isi teks yang paling relevan; total konteks dibatasi. */
+const aiNorm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s-]/g," ");
+/* Bentuk dasar sederhana: buang imbuhan umum agar "membalut" cocok dengan "balut/perban". */
+const aiDasar=w=>{let x=String(w||"");for(const suf of["nya","kan","an","i"])if(x.length-suf.length>=4&&x.endsWith(suf)){x=x.slice(0,-suf.length);break}for(const pre of["meng","meny","mem","men","ber","ter","per","pem","pen","me","di","ke","se","pe"])if(x.length-pre.length>=3&&x.startsWith(pre)){x=x.slice(pre.length);break}return x};
+const AI_SINONIM=[["balut","perban","pembalut","verband"],["pingsan","sadar","kesadaran"],["luka","cedera"],["darah","perdarahan","pendarahan"],["tandu","evakuasi"],["napas","pernapasan","nafas"],["jantung","nadi"],["tulang","patah","fraktur"],["bakar","terbakar"],["racun","keracunan"],["gigit","gigitan"],["mimisan","hidung"],["demam","panas"],["kejang","step"]];
+const aiVarian=w=>{const d=aiDasar(w),out=new Set([w,d]);for(const g of AI_SINONIM)if(g.includes(w)||g.includes(d))g.forEach(x=>{out.add(x);out.add(aiDasar(x))});return[...out].filter(x=>x.length>=3)};
+const aiKata=t=>[...new Set(aiNorm(t).split(/\s+/).filter(w=>w.length>=3&&!AI_STOP.has(w)))];
+const aiTokenSet=t=>new Set(aiNorm(t).split(/\s+/).filter(Boolean).flatMap(w=>[w,aiDasar(w)]));
+const aiCocok=(set,kata)=>kata.reduce((n,w)=>n+(aiVarian(w).some(v=>set.has(v))?1:0),0);
+function aiPotong(isi,kata,batas){const t=String(isi||"");if(t.length<=batas)return t;const low=aiNorm(t);let pos=-1;for(const w of kata)for(const v of aiVarian(w)){const i=low.indexOf(v);if(i>=0&&(pos<0||i<pos))pos=i}const mulai=Math.max(0,(pos<0?0:pos)-500);return (mulai>0?"…":"")+t.slice(mulai,mulai+batas)+(mulai+batas<t.length?"…":"")}
+/** Pilih maksimal 3 materi paling relevan dari semua field teks (judul/kategori/deskripsi/isi/file).
+    Materi tautan/file tanpa isi teks tetap dipakai lewat judul+deskripsinya, dengan keterangan jujur. */
 function aiPilihMateri(pertanyaan,materi){const kata=aiKata(pertanyaan);if(!kata.length)return[];
- const skor=(materi||[]).filter(m=>m&&String(m.isi||"").trim()).map(m=>({m,s:aiHitung(m.judul,kata)*5+aiHitung(m.kategori,kata)*3+aiHitung(m.deskripsi,kata)*2+aiHitung(m.isi,kata)}))
-  .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
- let sisa=6000;const out=[];for(const {m} of skor){if(sisa<=0)break;const isi=aiPotong(m.isi,kata,Math.min(2500,sisa));sisa-=isi.length;out.push({judul:String(m.judul||"Materi").slice(0,100),isi})}return out}
+ const skor=(materi||[]).filter(m=>m&&(m.judul||m.deskripsi||m.isi||m.kategori||m.fileNama)).map(m=>{
+  const isiTeks=[m.isi,m.rangkuman].filter(Boolean).join("\n");
+  const s=aiCocok(aiTokenSet(m.judul),kata)*5+aiCocok(aiTokenSet(m.kategori),kata)*3+aiCocok(aiTokenSet(m.deskripsi),kata)*2+aiCocok(aiTokenSet(m.fileNama),kata)*2+aiCocok(aiTokenSet(isiTeks),kata);
+  return {m,isiTeks,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+ let sisa=6000;const out=[];for(const {m,isiTeks} of skor){if(sisa<=0)break;
+  const kepala=[m.kategori?"Kategori: "+m.kategori:"",m.deskripsi?"Deskripsi: "+m.deskripsi:""].filter(Boolean).join("\n");
+  const badan=isiTeks.trim()?aiPotong(isiTeks,kata,Math.min(2500,sisa)):"(Materi ini berupa "+(m.adaFile?"file":"tautan")+" dan isi teksnya belum diisi pengurus, jadi hanya judul dan deskripsinya yang tersedia.)";
+  const isi=(kepala?kepala+"\n":"")+badan;const potong=isi.slice(0,Math.min(2500,sisa));sisa-=potong.length;
+  out.push({judul:String(m.judul||"Materi").slice(0,100),isi:potong})}return out}
+/** Pesan jujur bila tidak ada konteks: bedakan perpustakaan kosong, isi teks kosong, dan tidak cocok. */
+function aiPesanKosong(materi){const L=(materi||[]).filter(Boolean);
+ if(!L.length)return "Perpustakaan PMR belum ada materinya, jadi belum ada yang bisa dijawab dari materi. Pengurus perlu menambahkan materi dulu di menu Perpustakaan.";
+ if(!L.some(m=>String(m.isi||m.rangkuman||"").trim()))return "Materi di perpustakaan ada, tetapi isi teksnya belum diisi pengurus (baru judul/tautan/file), jadi pertanyaan ini belum bisa dijawab dari isi materi. Minta pengurus mengisi kolom Isi teks pada materi, atau tanyakan langsung ke pelatih/pembina.";
+ return "Tidak ditemukan di materi PMR yang ada di perpustakaan. Coba kata kunci lain, atau tanyakan langsung ke pelatih/pembina."}
 const AI_CONTOH=["Bagaimana cara menangani anggota yang pingsan?","Apa isi Tri Bakti PMR?","Bagaimana cara membalut luka?"];
 function aiCard(){if(!bisaPerpus())return "";
  const aktif=!!AI_URL,draf=(st.dv&&st.dv.aiq)||"";
  const riwayat=AI.riwayat.length?`<div class="aiq-h" aria-live="polite">${AI.riwayat.map(x=>`<div class="aiq-it"><div class="aiq-q">${esc(x.q)}</div><div class="aiq-a">${esc(x.a)}</div>${x.sumber&&x.sumber.length?`<p class="muted aiq-s">Sumber materi: ${x.sumber.map(esc).join(", ")}</p>`:""}</div>`).join("")}</div>`:"";
  return `<div class="card"><h2>Tanya Materi</h2>
  <p class="muted">Tanya isi perpustakaan PMR. Jawaban dibuat AI hanya dari materi yang ada di sini; kalau tidak ada di materi, jawabannya akan bilang tidak ditemukan. Jangan masukkan data pribadi.</p>
+ ${D.materi.length&&!D.materi.some(m=>String(m.isi||m.rangkuman||"").trim())?`<p class="muted" role="status" style="margin-top:10px"><b>Isi teks materi belum diisi.</b> Materi yang ada baru berupa judul/tautan/file, jadi jawaban AI terbatas. Pengurus bisa mengisi kolom Isi teks saat menambah materi agar jawaban lebih lengkap.</p>`:!D.materi.length?`<p class="muted" role="status" style="margin-top:10px"><b>Perpustakaan belum ada materinya.</b> Pengurus perlu menambahkan materi dulu agar Tanya Materi bisa menjawab.</p>`:""}
  ${aktif?"":`<p class="muted" role="status" style="margin-top:10px"><b>Fitur AI belum aktif.</b> Kepengurusan belum mengaktifkan Worker Tanya Materi, jadi pertanyaan belum bisa dikirim. Perpustakaan tetap bisa dibaca seperti biasa.</p>`}
  <div class="aiq-ex">${AI_CONTOH.map(q=>`<button data-a="aicontoh" data-v="${esc(q)}"${!aktif||AI.busy?" disabled":""}>${esc(q)}</button>`).join("")}</div>
  <label for="aiq">Pertanyaan</label><textarea id="aiq" data-dv="1" rows="3" maxlength="500" placeholder="Contoh: Bagaimana cara menangani pingsan?"${!aktif||AI.busy?" disabled":""}>${esc(draf)}</textarea>
@@ -1359,7 +1378,7 @@ async function aiKirim(q){AI.err="";
  q=String(q||"").trim().slice(0,500);
  if(q.length<3){AI.err="Tulis pertanyaannya dulu (minimal 3 karakter).";return render(false)}
  const konteks=aiPilihMateri(q,D.materi);
- if(!konteks.length){AI.riwayat.push({q,a:"Tidak ditemukan di materi PMR yang ada di perpustakaan. Coba kata kunci lain, atau tanyakan langsung ke pelatih/pembina.",sumber:[]});st.dv={...(st.dv||{}),aiq:""};return render(false)}
+ if(!konteks.length){AI.riwayat.push({q,a:aiPesanKosong(D.materi),sumber:[]});st.dv={...(st.dv||{}),aiq:""};return render(false)}
  AI.busy=true;render(false);
  const ctl=typeof AbortController!=="undefined"?new AbortController():null,tmr=ctl?setTimeout(()=>ctl.abort(),35000):0;
  try{const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json","X-PMR-App":"presensi-pmr"},body:JSON.stringify({pertanyaan:q,konteks}),signal:ctl?ctl.signal:undefined});
@@ -2237,8 +2256,8 @@ const A={
  lib:()=>{st.lib=true;render()},libback:()=>{st.lib=false;render()},
  nav:d=>navGo(d.v),go:d=>menuGo(d.v),
  async libtoggle(){try{await setDoc(doc(db,"pengaturan","perpustakaan"),{buka:!P.buka})}catch(e){fail(e)}},
- async giveakses(){const k=($("ak")||{}).value,a=D.anggota.find(x=>x.kode===k);if(!a)return;try{await setDoc(doc(db,"aksesperpus",a.uid),{kode:a.kode,nama:a.nama,oleh:st.email,waktu:serverTimestamp()});st.msg=a.nama+" diberi akses perpustakaan."}catch(e){return fail(e)}render(false)},
- cabut:d=>deleteDoc(doc(db,"aksesperpus",d.v)).then(()=>{st.msg="Akses dicabut.";render(false)}).catch(fail),
+ async giveakses(){const k=($("ak")||{}).value,a=D.anggota.find(x=>x.kode===k);if(!a||!a.uid){st.msg="Pilih anggota yang sudah punya akun login dulu.";return render(false)}try{await setDoc(doc(db,"aksesperpus",a.uid),{kode:a.kode,nama:a.nama,oleh:st.email,waktu:serverTimestamp()});st.msg=a.nama+" diberi akses perpustakaan."}catch(e){return fail(e)}render(false)},
+ cabut:d=>{if(!d.v||d.v==="undefined"){st.msg="Data akses tidak valid.";return render(false)}deleteDoc(doc(db,"aksesperpus",d.v)).then(()=>{st.msg="Akses dicabut.";render(false)}).catch(fail)},
  async addmat(){const j=$("mj").value.trim(),k=($("mk").value.trim()||"Umum").slice(0,40),d=$("md").value.trim().slice(0,200),u=$("mu").value.trim(),i=$("mi").value.trim(),f=$("mf").files[0],e=$("merr"),bad=m=>{e.hidden=false;e.textContent=m};
   if(!j)return bad("Isi judul materi.");if(u&&!URLOK(u))return bad("Tautan harus diawali http:// atau https://.");if(!u&&!i&&!f)return bad("Isi minimal satu: tautan, teks, atau file.");if(f&&f.size>600*1024)return bad("File terlalu besar (maksimal 600 KB). Untuk file besar, unggah ke Google Drive lalu pakai tautan.");
   st.busy=true;render(false);

@@ -6,6 +6,12 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.53.1]
+
+### Diperbaiki
+- **Akses khusus perpustakaan**: daftar anggota kini hanya menampilkan anggota yang sudah punya akun login. Sebelumnya data anggota pengurus tanpa akun ikut tampil dan memberi akses kepadanya memicu error mentah "Cannot read properties of undefined (reading 'indexOf')"; pesan error mentah juga tidak lagi ditampilkan ke pengguna.
+- **Tanya Materi** kini mencari di judul, kategori, deskripsi, nama file, dan isi teks materi — sebelumnya hanya materi yang kolom Isi teksnya terisi yang dipertimbangkan, sehingga materi berupa tautan/file selalu dijawab "tidak ditemukan". Pencocokan kata kini memahami imbuhan sederhana dan sinonim PMR (mis. membalut/perban, pingsan/sadar). Bila perpustakaan kosong atau isi teks materi belum diisi pengurus, pesan yang tampil menjelaskan sebabnya.
+
 ## [2.53.0]
 
 ### Ditambahkan
