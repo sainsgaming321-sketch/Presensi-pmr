@@ -57,7 +57,8 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 │   ├── bump-version.sh     # naikkan nomor versi di index.html dan version.json sekaligus
 │   └── check.py            # periksa nomor versi sama dan JSON valid
 ├── worker/
-│   └── pmr-sos.js          # kode Cloudflare Worker pengirim notifikasi SOS
+│   ├── pmr-sos.js          # kode Cloudflare Worker pengirim notifikasi SOS
+│   └── pmr-ai.js           # kode Cloudflare Worker Tanya Materi (AI)
 ├── .gitignore
 └── public/                 # semua yang tayang di situs
     ├── index.html          # seluruh aplikasi
@@ -90,7 +91,7 @@ Situs terhubung ke Cloudflare, jadi **setiap commit ke cabang utama otomatis di-
 4. Commit, lalu tunggu deploy Cloudflare selesai.
 5. Buka aplikasi. Pengguna yang masih memakai versi lama akan melihat banner pembaruan.
 
-Kalau mengubah `worker/pmr-sos.js`, kode itu tidak ikut ter-deploy otomatis. Tempel dan deploy manual di dasbor Cloudflare Worker `pmr-sos`.
+Kalau mengubah `worker/pmr-sos.js` atau `worker/pmr-ai.js`, kode itu tidak ikut ter-deploy otomatis. Tempel dan deploy manual di dasbor Cloudflare Worker masing-masing.
 
 ---
 
@@ -109,6 +110,11 @@ Beberapa hal tidak tersimpan di repo ini dan harus diatur di tempat lain.
   - `ALLOWED_ORIGIN` harus sama persis dengan alamat tempat aplikasi di-host, lengkap dengan `https://`. Beberapa alamat dipisah koma tanpa spasi
   - `FIREBASE_API_KEY` di Worker sebaiknya **kunci terpisah** dari kunci web aplikasi: dibuat di Google Cloud Console (APIs & Services, Credentials), pembatasan API hanya **Identity Toolkit API**, pembatasan aplikasi **None**. Kunci web aplikasi dibatasi referrer (Websites), sehingga permintaan dari Worker, yang tidak membawa alamat situs, akan ditolak dengan kode `401 token`
   - Worker menerima `POST /sos`, `/daftar`, dan `/info` (pengumuman, agenda, keputusan izin). Log `INFO hasil` menunjukkan jumlah perangkat yang dituju, terkirim, dan gagal
+- **Cloudflare Worker `pmr-ai` (Tanya Materi)**
+  - Kodenya tersimpan di `worker/pmr-ai.js`. Worker ini perantara ke Cloudflare Workers AI, jadi aplikasi tidak menyimpan kunci API apa pun.
+  - Aktivasi sekali: buat Worker baru bernama `pmr-ai` di Cloudflare, deploy isi `worker/pmr-ai.js`, tambahkan binding Workers AI bernama `AI` (Worker > Settings > Bindings), lalu isi `aiUrl` di `public/push-config.js` dengan URL Worker tersebut dan deploy situs seperti biasa. Selama `aiUrl` kosong, fitur menampilkan "belum aktif" dan tidak mengganggu perpustakaan.
+  - Variabel opsional: `AI_MODEL` (default `@cf/meta/llama-3.1-8b-instruct-fp8-fast`), `ALLOWED_ORIGIN` (default alamat situs saat ini), `AI_RATE_LIMIT` (maks pertanyaan per IP per menit, default 10).
+  - Workers AI punya jatah gratis harian (Neuron) di akun Cloudflare; bila habis, pertanyaan gagal sampai jatah reset dan aplikasi menampilkan pesan coba lagi. Tidak ada kunci API eksternal yang perlu dibuat.
 - **Aplikasi Android**
   - `host`, `iconUrl`, `maskableIconUrl`, `webManifestUrl`, dan `fullScopeUrl` di `twa-manifest.json` harus memakai alamat situs. Setiap membangun ulang, naikkan `appVersionCode`
   - Simpan keystore dan passwordnya di minimal dua tempat di luar repo. Kalau hilang, sidik jari berubah dan `assetlinks.json` harus diganti

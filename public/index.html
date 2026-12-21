@@ -767,6 +767,11 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 #offpill.on{opacity:1;transform:translate(-50%,0)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){#offpill{background:var(--surface);border-color:var(--line)}}
 @media (prefers-reduced-motion:reduce){#offpill{transition:none;transform:translate(-50%,0)}}
+.aiq-ex{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.aiq-ex button{font-size:.85rem;padding:7px 11px;border-radius:999px}
+.aiq-h{margin-top:14px;display:grid;gap:10px}.aiq-it{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.aiq-q{font-weight:700;margin-bottom:6px}.aiq-a{white-space:pre-wrap;line-height:1.55}.aiq-s{margin-top:8px;font-size:.85rem}
+.aiq-load{display:flex;align-items:center;gap:10px;margin-top:10px}.aiq-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:aiqP 1s ease-in-out infinite alternate}
+@keyframes aiqP{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
 </style>
 </head>
 <body>
@@ -776,7 +781,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.51.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.52.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -827,7 +832,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,updatePassword,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,initializeFirestore,collection,doc,setDoc as _setDoc,updateDoc as _updateDoc,deleteDoc as _deleteDoc,addDoc as _addDoc,getDocs,onSnapshot,query,where,writeBatch as _writeBatch,runTransaction,serverTimestamp,getDoc,deleteField,orderBy,limit,persistentLocalCache,persistentMultipleTabManager} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const PCFG=window.PUSH_CFG||{},VAPID_KEY=PCFG.vapidKey||"",PUSH_URL=String(PCFG.pushUrl||"").replace(/\/+$/,"");
+const PCFG=window.PUSH_CFG||{},VAPID_KEY=PCFG.vapidKey||"",PUSH_URL=String(PCFG.pushUrl||"").replace(/\/+$/,""),AI_URL=String(PCFG.aiUrl||"").replace(/\/+$/,"");
 const cfg={apiKey:"AIzaSyDD4owBMO54oBmyz2Fn4_tFU0H3WBg2iY0",authDomain:"presensi-pmr-33932.firebaseapp.com",projectId:"presensi-pmr-33932",storageBucket:"presensi-pmr-33932.firebasestorage.app",messagingSenderId:"228053455143",appId:"1:228053455143:web:f844ded23595eaeb901902"};
 /* Data terakhir tetap terbaca saat offline (cache lokal beberapa tab). Bila peramban tidak mendukung (lama/mode privat), jalan seperti biasa tanpa pesan galat. */
 const fsMulai=app=>{const o={experimentalAutoDetectLongPolling:true};try{if(typeof indexedDB!=="undefined"&&indexedDB&&typeof persistentLocalCache==="function"&&typeof persistentMultipleTabManager==="function")return initializeFirestore(app,{...o,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){}try{return initializeFirestore(app,o)}catch(e){return getFirestore(app)}};
@@ -918,7 +923,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.51.1",PEMBUAT="Rannsky";
+const VERSI="2.52.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1291,13 +1296,56 @@ const matItem=(m,adm)=>`<div style="padding:14px 0;border-bottom:1px solid var(-
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${URLOK(m.url)?`<a class="btnl" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">Buka tautan</a>`:""}${m.adaFile?`<button data-a="libfile" data-v="${esc(m.id)}">Unduh ${esc(m.fileNama||"file")}</button>`:""}</div>${m.isi?`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent);font-weight:500">Baca materi</summary><div style="white-space:pre-wrap;margin-top:8px">${esc(m.isi)}</div></details>`:""}</div>`;
 function matList(adm){if(!D.materi.length)return `<p class="muted">Belum ada materi.</p>`;const L=[...D.materi].sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||"")),C=[...new Set(L.map(m=>m.kategori||"Umum"))].sort();
  return C.map(c=>`<h2 style="margin:18px 0 0;font-size:.95rem;color:var(--muted)">${esc(c)}</h2>`+L.filter(m=>(m.kategori||"Umum")===c).map(m=>matItem(m,adm)).join("")).join("")}
-function libScreen(){const ok=bisaPerpus(),m=st.msg;st.msg="";return `<div class="top" style="align-items:center"><button data-a="libback">← Kembali</button></div>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+`<div class="card"><h2>Perpustakaan PMR</h2>${ok?matList(false):`<p class="muted">Perpustakaan sedang ditutup. Hubungi kepengurusan kalau Anda perlu membuka materi.</p>`}</div>`}
+function libScreen(){const ok=bisaPerpus(),m=st.msg;st.msg="";return `<div class="top" style="align-items:center"><button data-a="libback">← Kembali</button></div>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+(ok?aiCard():"")+`<div class="card"><h2>Perpustakaan PMR</h2>${ok?matList(false):`<p class="muted">Perpustakaan sedang ditutup. Hubungi kepengurusan kalau Anda perlu membuka materi.</p>`}</div>`}
 function libTab(){const u=isUtama(),K=[...D.anggota].sort((a,b)=>a.kode.localeCompare(b.kode)),has=a=>D.akses.some(g=>g.id===a.uid),stale=D.akses.filter(g=>!D.anggota.some(a=>a.uid===g.id)),cats=[...new Set(D.materi.map(m=>m.kategori||"Umum"))];
- return `<div class="card"><h2>Status perpustakaan</h2><p style="margin-bottom:12px">${P.buka?"Terbuka untuk semua anggota.":"Tertutup. Hanya pengurus dan anggota yang diberi akses khusus yang bisa membuka."}</p>${u?`<button class="${P.buka?"":"primary"}" data-a="libtoggle">${P.buka?"Tutup perpustakaan":"Buka untuk semua anggota"}</button>`:`<p class="muted">Hanya BPH yang bisa membuka atau menutup perpustakaan.</p>`}</div>`+
+ return `<div class="card"><h2>Status perpustakaan</h2><p style="margin-bottom:12px">${P.buka?"Terbuka untuk semua anggota.":"Tertutup. Hanya pengurus dan anggota yang diberi akses khusus yang bisa membuka."}</p>${u?`<button class="${P.buka?"":"primary"}" data-a="libtoggle">${P.buka?"Tutup perpustakaan":"Buka untuk semua anggota"}</button>`:`<p class="muted">Hanya BPH yang bisa membuka atau menutup perpustakaan.</p>`}</div>`+aiCard()+
  (u?`<div class="card"><h2>Akses khusus anggota</h2><p class="muted" style="margin-bottom:12px">Berlaku walau perpustakaan sedang ditutup, dan bisa dicabut kapan saja.</p><label for="ak">Anggota</label><select id="ak">${K.filter(a=>!has(a)).map(a=>`<option value="${esc(a.kode)}">${esc(a.nama)} (${esc(a.kode)})</option>`).join("")}</select><button class="primary" data-a="giveakses">Beri akses</button>
  <div class="wrap" style="margin-top:14px"><table><tbody>${K.filter(has).map(a=>`<tr><td>${av(a.nama,a.kode)}${esc(a.nama)}</td><td class="r"><button data-a="cabut" data-v="${esc(a.uid)}">Cabut akses</button></td></tr>`).join("")+stale.map(g=>`<tr><td>${esc(g.nama||g.kode||"?")} <span class="muted">(akun lama, beri ulang)</span></td><td class="r"><button data-a="cabut" data-v="${esc(g.id)}">Hapus</button></td></tr>`).join("")||`<tr><td class="muted">Belum ada anggota dengan akses khusus.</td></tr>`}</tbody></table></div></div>`:"")+
  `<div class="card"><h2>Tambah materi</h2><label for="mj">Judul</label><input id="mj" maxlength="100" autocomplete="off"><label for="mk">Kategori</label><input id="mk" list="mkl" maxlength="40" placeholder="Contoh: Pertolongan Pertama" autocomplete="off"><datalist id="mkl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label for="md">Deskripsi singkat</label><input id="md" maxlength="200" autocomplete="off"><label for="mu">Tautan (opsional, misalnya Google Drive atau YouTube)</label><input id="mu" type="url" placeholder="https://..." autocomplete="off"><label for="mi">Isi teks (opsional)</label><textarea id="mi" rows="4" maxlength="15000"></textarea><label for="mf">File kecil (opsional, maksimal 600 KB)</label><input id="mf" type="file"><p class="err" id="merr" hidden></p><button class="primary" data-a="addmat"${st.busy?" disabled":""}>Simpan materi</button></div>
  <div class="card"><h2>Daftar materi (${D.materi.length})</h2>${matList(true)}</div>`}
+
+/* Tanya Materi (AI): jawaban hanya dari isi perpustakaan, lewat Worker pmr-ai.
+   Tidak ada kunci API di klien; URL Worker diatur di push-config.js (aiUrl). */
+let AI={riwayat:[],busy:false,err:""};
+const AI_STOP=new Set("yang dan atau di ke dari untuk dengan pada adalah ini itu saya aku kamu kita apa bagaimana cara kenapa kapan dimana siapa apakah bisa harus tidak ada dalam juga akan sudah belum saat ketika agar supaya lebih sangat tolong jelaskan sebutkan".split(" "));
+const aiKata=t=>[...new Set(String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s-]/g," ").split(/\s+/).filter(w=>w.length>=3&&!AI_STOP.has(w)))];
+const aiHitung=(teks,kata)=>{const t=" "+String(teks||"").toLowerCase()+" ";let n=0;for(const w of kata){let i=0,c=0;while(c<5&&(i=t.indexOf(w,i))>=0){c++;i+=w.length}n+=c}return n};
+function aiPotong(isi,kata,batas){const t=String(isi||"");if(t.length<=batas)return t;const low=t.toLowerCase();let pos=-1;for(const w of kata){const i=low.indexOf(w);if(i>=0&&(pos<0||i<pos))pos=i}const mulai=Math.max(0,(pos<0?0:pos)-500);return (mulai>0?"…":"")+t.slice(mulai,mulai+batas)+(mulai+batas<t.length?"…":"")}
+/** Pilih maksimal 3 materi ber-isi teks yang paling relevan; total konteks dibatasi. */
+function aiPilihMateri(pertanyaan,materi){const kata=aiKata(pertanyaan);if(!kata.length)return[];
+ const skor=(materi||[]).filter(m=>m&&String(m.isi||"").trim()).map(m=>({m,s:aiHitung(m.judul,kata)*5+aiHitung(m.kategori,kata)*3+aiHitung(m.deskripsi,kata)*2+aiHitung(m.isi,kata)}))
+  .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+ let sisa=6000;const out=[];for(const {m} of skor){if(sisa<=0)break;const isi=aiPotong(m.isi,kata,Math.min(2500,sisa));sisa-=isi.length;out.push({judul:String(m.judul||"Materi").slice(0,100),isi})}return out}
+const AI_CONTOH=["Bagaimana cara menangani anggota yang pingsan?","Apa isi Tri Bakti PMR?","Bagaimana cara membalut luka?"];
+function aiCard(){if(!bisaPerpus())return "";
+ const aktif=!!AI_URL,draf=(st.dv&&st.dv.aiq)||"";
+ const riwayat=AI.riwayat.length?`<div class="aiq-h" aria-live="polite">${AI.riwayat.map(x=>`<div class="aiq-it"><div class="aiq-q">${esc(x.q)}</div><div class="aiq-a">${esc(x.a)}</div>${x.sumber&&x.sumber.length?`<p class="muted aiq-s">Sumber materi: ${x.sumber.map(esc).join(", ")}</p>`:""}</div>`).join("")}</div>`:"";
+ return `<div class="card"><h2>Tanya Materi</h2>
+ <p class="muted">Tanya isi perpustakaan PMR. Jawaban dibuat AI hanya dari materi yang ada di sini; kalau tidak ada di materi, jawabannya akan bilang tidak ditemukan. Jangan masukkan data pribadi.</p>
+ ${aktif?"":`<p class="muted" role="status" style="margin-top:10px"><b>Fitur AI belum aktif.</b> Kepengurusan belum mengaktifkan Worker Tanya Materi, jadi pertanyaan belum bisa dikirim. Perpustakaan tetap bisa dibaca seperti biasa.</p>`}
+ <div class="aiq-ex">${AI_CONTOH.map(q=>`<button data-a="aicontoh" data-v="${esc(q)}"${!aktif||AI.busy?" disabled":""}>${esc(q)}</button>`).join("")}</div>
+ <label for="aiq">Pertanyaan</label><textarea id="aiq" data-dv="1" rows="3" maxlength="500" placeholder="Contoh: Bagaimana cara menangani pingsan?"${!aktif||AI.busy?" disabled":""}>${esc(draf)}</textarea>
+ ${AI.err?`<p class="err" role="alert">${esc(AI.err)}</p>`:""}
+ ${AI.busy?`<div class="aiq-load" role="status"><span class="aiq-dot" aria-hidden="true"></span><span>Mencari di materi dan menyusun jawaban…</span></div>`:""}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="primary" data-a="aitanya"${!aktif||AI.busy?" disabled":""}>${AI.busy?"Mengirim…":"Tanya"}</button>${AI.riwayat.length?`<button data-a="aibersih"${AI.busy?" disabled":""}>Bersihkan riwayat</button>`:""}</div>
+ ${riwayat}</div>`}
+async function aiKirim(q){AI.err="";
+ if(!bisaPerpus()){AI.err="Perpustakaan sedang ditutup untuk akun ini.";return render(false)}
+ if(!AI_URL){AI.err="Fitur AI belum aktif. Hubungi kepengurusan.";return render(false)}
+ if(navigator.onLine===false){AI.err="Tidak ada internet. Tanya Materi butuh koneksi untuk menghubungi AI.";return render(false)}
+ q=String(q||"").trim().slice(0,500);
+ if(q.length<3){AI.err="Tulis pertanyaannya dulu (minimal 3 karakter).";return render(false)}
+ const konteks=aiPilihMateri(q,D.materi);
+ if(!konteks.length){AI.riwayat.push({q,a:"Tidak ditemukan di materi PMR yang ada di perpustakaan. Coba kata kunci lain, atau tanyakan langsung ke pelatih/pembina.",sumber:[]});st.dv={...(st.dv||{}),aiq:""};return render(false)}
+ AI.busy=true;render(false);
+ const ctl=typeof AbortController!=="undefined"?new AbortController():null,tmr=ctl?setTimeout(()=>ctl.abort(),35000):0;
+ try{const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json","X-PMR-App":"presensi-pmr"},body:JSON.stringify({pertanyaan:q,konteks}),signal:ctl?ctl.signal:undefined});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){AI.err=r.status===429?"Terlalu banyak pertanyaan. Tunggu sebentar lalu coba lagi.":(r.status===404||r.status===501)?"Fitur AI belum aktif di server. Hubungi kepengurusan.":((j&&j.error)||"AI belum bisa menjawab. Coba lagi sebentar lagi.")}
+  else if(j&&j.jawaban){AI.riwayat.push({q,a:String(j.jawaban).slice(0,4000),sumber:Array.isArray(j.sumber)?j.sumber.slice(0,3):konteks.map(k=>k.judul)});st.dv={...(st.dv||{}),aiq:""}}
+  else AI.err="Jawaban AI kosong. Coba tanya dengan kata lain."}
+ catch(e){AI.err=e&&e.name==="AbortError"?"AI terlalu lama menjawab. Coba lagi.":navigator.onLine===false?"Tidak ada internet. Tanya Materi butuh koneksi untuk menghubungi AI.":"Tidak bisa menghubungi AI. Periksa internet, atau fitur AI mungkin belum aktif."}
+ finally{clearTimeout(tmr);AI.busy=false;render(false)}}
 /* QR berganti otomatis */
 const PER=15;
 const hexs=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -2072,6 +2120,9 @@ const A={
  async matdel(d){st.cf=null;try{const b=writeBatch(db);b.delete(doc(db,"materi",d.v));b.delete(doc(db,"materifile",d.v));await b.commit();st.msg="Materi dihapus."}catch(e){st.msg="Gagal menghapus: "+em(e)}render(false)},
  async libfile(d){try{const x=await getDoc(doc(db,"materifile",d.v));if(!x.exists()){st.msg="File tidak ditemukan.";return render(false)}const f=x.data(),bin=atob(f.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const url=URL.createObjectURL(new Blob([u8],{type:f.tipe})),a=document.createElement("a");a.href=url;a.download=f.nama||"materi";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}catch(e){fail(e)}},
+ aitanya:()=>aiKirim(($("aiq")||{}).value||""),
+ aicontoh:d=>{st.dv={...(st.dv||{}),aiq:d.v};aiKirim(d.v)},
+ aibersih:()=>{AI.riwayat=[];AI.err="";render(false)},
  mode:d=>{st.mode=d.v;st.err="";render()},
  async login(){const a=st.mode==="anggota",pw=($("pw")||{}).value||"";let email;
   if(a){st.sel=($("nm")||{}).value;const r=loginList.find(x=>x.kode===st.sel);if(!r){st.err="Pilih nama anggota.";return render()}email=r.email}else email=$("em").value.trim();
