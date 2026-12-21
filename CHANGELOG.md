@@ -6,6 +6,13 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.54.0]
+
+### Ditambahkan
+- **Sinkron teks PDF Google Drive** khusus pengurus di Perpustakaan: materi yang tautannya PDF Google Drive (diatur "siapa saja yang memiliki link dapat melihat") kini punya tombol **Sinkronkan teks**. Worker `pmr-ai` mengambil PDF itu, mengekstrak teksnya memakai konversi dokumen bawaan binding Workers AI, dan aplikasi menyimpan teksnya ke kolom isi materi (maksimal 15.000 karakter, dengan keterangan bila terpotong) beserta tanggal sinkron terakhir. Setelah itu Tanya Materi menjawab dari isi PDF tersebut. PDF hasil scan/foto yang tidak punya teks digital ditolak dengan pesan jujur (OCR belum didukung), begitu pula link privat, bukan PDF, atau PDF di atas 10 MB.
+- Endpoint Worker baru `POST /sinkron-pdf` hanya menerima ID/link file Google Drive yang valid (host lain ditolak), membatasi ukuran unduhan dan laju permintaan per IP, dan tidak menyimpan data apa pun.
+- Aturan Firestore: field status sinkron materi (`sinkronPada`, `sinkronSumber`, `sinkronTerpotong`) divalidasi. Salinan repo tetap memakai placeholder email pemilik; pemilik perlu menerbitkan ulang rules dari Firebase Console agar validasi baru berlaku (fitur tetap jalan dengan rules lama karena field tambahan diizinkan).
+
 ## [2.53.1]
 
 ### Diperbaiki
