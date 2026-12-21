@@ -776,7 +776,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.51.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.51.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -918,7 +918,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.51.0",PEMBUAT="Rannsky";
+const VERSI="2.51.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -972,14 +972,61 @@ const jarakM=(la1,lo1,la2,lo2)=>{const R=6371000,rad=x=>x*Math.PI/180,dLa=rad(la
  return 2*R*Math.asin(Math.min(1,Math.sqrt(a)))};
 /* Keputusan murni (diuji terpisah): diterima bila jarak <= radius + akurasi GPS. */
 const lokasiPutus=(jarak,akurasi,radius)=>jarak<=radius+Math.max(0,akurasi||0);
-const gpsAmbil=()=>new Promise((ok,gagal)=>{
- if(!("geolocation" in navigator))return gagal({code:"gps",msg:"Perangkat/peramban ini tidak mendukung GPS."});
- navigator.geolocation.getCurrentPosition(
-  pos=>ok({lat:pos.coords.latitude,lng:pos.coords.longitude,akurasi:Math.round(pos.coords.accuracy||0)}),
-  err=>gagal({code:"gps",msg:err&&err.code===1?"Izin lokasi ditolak. Aktifkan izin lokasi untuk aplikasi ini, atau ajukan absen manual.":err&&err.code===3?"GPS terlalu lama menjawab. Coba lagi di tempat terbuka, atau ajukan absen manual.":"Lokasi tidak bisa diambil. Coba lagi, atau ajukan absen manual."}),
-  {enableHighAccuracy:true,timeout:10000,maximumAge:0})});
+/* Pengambilan posisi yang gigih: jangan menyerah pada timeout pertama.
+   - Pengaturan titik sekolah: mulai dari posisi cache segar (<=60 dtk) untuk
+     respons cepat, lalu watchPosition akurasi tinggi sampai 30 detik sambil
+     mengambil bacaan terbaik; di tengah jalan ditambah watch akurasi rendah
+     (lokasi jaringan/Wi-Fi) yang di dalam ruangan sering lebih cepat dapat.
+   - Absen anggota: TANPA cache (maximumAge 0, bacaan harus segar saat tombol
+     ditekan) agar keputusan dalam/luar radius tidak memakai posisi lama,
+     tetapi tetap watchPosition sampai 25 detik + fallback jaringan. */
+const gpsErrMsg=(err,konteks)=>err&&err.code===1
+ ?(konteks==="atur"?"Izin lokasi ditolak. Aktifkan izin lokasi untuk aplikasi ini di pengaturan HP, lalu coba lagi.":"Izin lokasi ditolak. Aktifkan izin lokasi untuk aplikasi ini, atau ajukan absen manual.")
+ :(konteks==="atur"?"Lokasi belum berhasil diambil setelah dicoba 30 detik. Pindah ke tempat terbuka/dekat jendela, pastikan GPS dan Wi-Fi menyala, lalu coba lagi — atau isi lintang/bujur manual dari Google Maps.":"Lokasi belum berhasil diambil setelah dicoba cukup lama. Pindah ke tempat terbuka lalu coba lagi, atau ajukan absen manual.");
+const gpsAmbil=(konteks,onStatus)=>new Promise((ok,gagal)=>{
+ konteks=konteks||"absen";const status=t=>{try{onStatus&&onStatus(t)}catch(e){}};
+ if(!("geolocation" in navigator))return gagal({code:"gps",msg:konteks==="atur"?"Perangkat/peramban ini tidak mendukung GPS. Isi lintang/bujur manual dari Google Maps.":"Perangkat/peramban ini tidak mendukung GPS. Ajukan absen manual."});
+ const mulai=Date.now(),batas=konteks==="atur"?30000:25000,target=konteks==="atur"?30:50;
+ let selesai=false,terbaik=null;const watches=[],timers=[];
+ const bersihkan=()=>{watches.forEach(id=>{try{navigator.geolocation.clearWatch(id)}catch(e){}});timers.forEach(clearTimeout);timers.forEach(clearInterval)};
+ const beres=g=>{if(selesai)return;selesai=true;bersihkan();ok(g)};
+ const menyerah=err=>{if(selesai)return;
+  /* Ada bacaan walau kurang akurat: pakai yang terbaik daripada gagal total.
+     Absen tetap dibatasi akurasi <=100 m di lokasiCek(). */
+  if(terbaik&&(konteks==="atur"||terbaik.akurasi<=100))return beres(terbaik);
+  selesai=true;bersihkan();gagal({code:"gps",msg:terbaik&&konteks!=="atur"?"Sinyal GPS terlalu lemah (akurasi ±"+terbaik.akurasi+" m). Pindah ke tempat terbuka lalu coba lagi, atau ajukan absen manual.":gpsErrMsg(err,konteks)})};
+ const terima=pos=>{if(selesai||!pos||!pos.coords)return;
+  /* Absen: tolak bacaan basi (timestamp jauh sebelum tombol ditekan). */
+  if(konteks!=="atur"&&pos.timestamp&&pos.timestamp<mulai-5000)return;
+  const g={lat:pos.coords.latitude,lng:pos.coords.longitude,akurasi:Math.round(pos.coords.accuracy||0)};
+  if(!terbaik||g.akurasi<terbaik.akurasi)terbaik=g;
+  if(g.akurasi>0&&g.akurasi<=target)return beres(g);
+  status("Sinyal lokasi ditemukan (akurasi ±"+terbaik.akurasi+" m), memperhalus…");
+  /* Sudah cukup untuk keputusan dan sudah menunggu sebentar: jangan tahan pengguna. */
+  if(terbaik.akurasi<=100&&Date.now()-mulai>=8000)beres(terbaik)};
+ const galat=err=>{if(err&&err.code===1)menyerah(err)}; /* izin ditolak: percuma menunggu */
+ const watch=(tinggi)=>{if(selesai)return;try{watches.push(navigator.geolocation.watchPosition(terima,galat,
+  {enableHighAccuracy:tinggi,timeout:batas,maximumAge:0}))}catch(e){}};
+ status("Menghubungkan ke GPS…");
+ if(konteks==="atur"){
+  /* Respons cepat dari cache segar; watch tetap jalan untuk memperhalus. */
+  try{navigator.geolocation.getCurrentPosition(pos=>{
+    if(selesai)return;const g={lat:pos.coords.latitude,lng:pos.coords.longitude,akurasi:Math.round(pos.coords.accuracy||0)};
+    if(g.akurasi>0&&g.akurasi<=50)return beres(g);
+    if(!terbaik||g.akurasi<terbaik.akurasi)terbaik=g;
+    status("Posisi terakhir ditemukan (akurasi ±"+g.akurasi+" m), mencari yang lebih tepat…");
+   },()=>{},{enableHighAccuracy:false,timeout:3000,maximumAge:60000})}catch(e){}
+ }
+ if(selesai)return; /* cache sudah cukup: jangan nyalakan watch */
+ watch(true);
+ /* GPS murni lambat di dalam ruangan: tambahkan lokasi jaringan/Wi-Fi. */
+ timers.push(setTimeout(()=>{if(!selesai){status(terbaik?"Memperhalus posisi…":"GPS belum menjawab, mencoba lokasi jaringan/Wi-Fi…");watch(false)}},konteks==="atur"?10000:8000));
+ /* Bacaan cukup baik yang datang belakangan tidak perlu menunggu batas penuh. */
+ timers.push(setInterval(()=>{if(!selesai&&terbaik&&terbaik.akurasi<=100&&Date.now()-mulai>=8000)beres(terbaik)},1000));
+ timers.push(setTimeout(()=>menyerah({code:3}),batas));
+});
 async function lokasiCek(){
- const g=await gpsAmbil();
+ const g=await gpsAmbil("absen",t=>{st.msg=t;render(false)});
  if(g.akurasi>100)throw {code:"gps",msg:"Sinyal GPS terlalu lemah (akurasi ±"+g.akurasi+" m). Pindah ke tempat terbuka lalu coba lagi, atau ajukan absen manual."};
  const jarak=Math.round(jarakM(g.lat,g.lng,LOC.lat,LOC.lng));
  return {jarakMeter:jarak,akurasiMeter:g.akurasi,dalamRadius:lokasiPutus(jarak,g.akurasi,LOC.radius),
@@ -2140,17 +2187,17 @@ menu:()=>menuBuka(),
   catch(e){st.msg=e.code==="closed"?"Absensi belum dibuka.":"Gagal mencatat ("+em(e)+")"}
   st.absenBusy=false;render(false)},
  async locambil(){if(st.locBusy)return;st.locBusy=true;st.locMsg="Mengambil lokasi…";st.locOk=false;render(false);
-  try{const g=await gpsAmbil();st._locTmp={lat:g.lat.toFixed(6),lng:g.lng.toFixed(6)};st.locBusy=false;render(false);
+  try{const g=await gpsAmbil("absen",t=>{st.msg=t;render(false)});st._locTmp={lat:g.lat.toFixed(6),lng:g.lng.toFixed(6)};st.locBusy=false;render(false);
    if($("loclat"))$("loclat").value=g.lat.toFixed(6);if($("loclng"))$("loclng").value=g.lng.toFixed(6);
    st.locMsg="Lokasi terambil (akurasi ±"+g.akurasi+" m). Periksa, lalu simpan.";st.locOk=true}
-  catch(e){st.locBusy=false;st.locMsg=(e.msg||"Lokasi tidak bisa diambil.")+" Isi lintang/bujur manual bila perlu.";st.locOk=false}
+  catch(e){st.locBusy=false;st.locMsg=e.msg||"Lokasi tidak bisa diambil. Isi lintang/bujur manual dari Google Maps.";st.locOk=false}
   render(false);
   /* render ulang mengosongkan kolom; kembalikan nilai terambil */
   try{const g2=st._locTmp;if(g2){if($("loclat"))$("loclat").value=g2.lat;if($("loclng"))$("loclng").value=g2.lng}}catch(_){}},
  async locsimpan(){const lat=parseFloat(($("loclat")||{}).value),lng=parseFloat(($("loclng")||{}).value),
    radius=Math.min(300,Math.max(50,Math.round(+($("locradius")||{}).value||100))),
    aktif=!!($("locaktif")||{}).checked;
-  if(!(lat>=-90&&lat<=90)||!(lng>=-180&&lng<=180)){st.locMsg="Lintang harus -90 s.d. 90 dan bujur -180 s.d. 180.";st.locOk=false;return render(false)}
+  if(!(lat>=-90&&lat<=90)||!(lng>=-180&&lng<=180)){st.locMsg=aktif?"Saklar wajib lokasi aktif tetapi titik sekolah belum terisi. Ambil lokasi saat ini atau isi lintang/bujur dulu, baru simpan — kalau tidak, anggota akan terkunci tidak bisa absen.":"Lintang harus -90 s.d. 90 dan bujur -180 s.d. 180.";st.locOk=false;return render(false)}
   try{await setDoc(doc(db,"pengaturan","lokasi"),{lat,lng,radius,aktif});
    jejak("lokasi","Pengaturan lokasi absensi: radius "+radius+" m, wajib lokasi "+(aktif?"aktif":"nonaktif"));
    st.locMsg="Pengaturan lokasi tersimpan.";st.locOk=true}
