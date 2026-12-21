@@ -16,6 +16,14 @@
  * - AI_MODEL: nama model Workers AI (default di bawah).
  * - ALLOWED_ORIGIN: origin aplikasi (default domain aplikasi saat ini).
  * - AI_RATE_LIMIT: maks pertanyaan per IP per menit (default 10).
+ * - SYNC_RATE_LIMIT: maks sinkron PDF per IP per menit (default 5).
+ *
+ * Endpoint kedua: POST /sinkron-pdf {url} untuk pengurus menyinkronkan
+ * teks PDF Google Drive (link "siapa saja yang memiliki link") ke materi.
+ * Worker hanya mengambil file dari host Google Drive, mengekstrak teksnya
+ * dengan konversi dokumen bawaan binding AI (env.AI.toMarkdown), lalu
+ * mengembalikan teksnya ke aplikasi untuk disimpan ke Firestore oleh
+ * pengurus. Worker tidak menyimpan apa pun.
  */
 
 const MODEL_DEFAULT = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
@@ -25,6 +33,10 @@ const MAKS_KONTEKS = 3;
 const MAKS_ISI_PER_MATERI = 2500;
 const MAKS_ISI_TOTAL = 6000;
 const MAKS_BODY = 32 * 1024;
+const MAKS_BODY_SINKRON = 4 * 1024;
+const MAKS_PDF = 10 * 1024 * 1024; // 10 MB
+const MAKS_TEKS_SINKRON = 15000; // sama dengan batas kolom isi materi di Firestore
+const MIN_TEKS_SINKRON = 50;
 
 /* Rate limit sederhana di memori isolate (per IP, jendela 1 menit).
    Cukup untuk menahan penyalahgunaan kasar; kuota harian Workers AI
@@ -107,6 +119,140 @@ function buatPesan(pertanyaan, konteks) {
   ];
 }
 
+
+/* --- Sinkron teks PDF Google Drive --- */
+
+/** Ambil ID file dari link Google Drive; null bila bukan link Drive yang valid. */
+function driveIdDari(url) {
+  let u;
+  try { u = new URL(String(url || "")); } catch (_) { return null; }
+  if (u.protocol !== "https:") return null;
+  if (u.hostname !== "drive.google.com" && u.hostname !== "docs.google.com") return null;
+  const m = u.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{10,100})/);
+  const id = m ? m[1] : (u.searchParams.get("id") || "");
+  return /^[A-Za-z0-9_-]{10,100}$/.test(id) ? id : null;
+}
+
+const hostGoogleOk = (h) =>
+  h === "drive.google.com" || h === "docs.google.com" || h.endsWith(".googleusercontent.com");
+
+/** Unduh PDF dari Drive dengan batas ukuran dan timeout; hanya host Google. */
+async function unduhPdfDrive(id) {
+  let url = "https://drive.google.com/uc?export=download&confirm=t&id=" + encodeURIComponent(id);
+  for (let lompat = 0; lompat < 6; lompat++) {
+    const r = await fetch(url, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(20000),
+      headers: { "User-Agent": "PresensiPMR-SinkronPDF/1.0" },
+    });
+    if (r.status >= 300 && r.status < 400) {
+      const tujuan = r.headers.get("Location") || "";
+      let tu;
+      try { tu = new URL(tujuan, url); } catch (_) { throw { pesan: "Tautan Drive tidak valid.", status: 422 }; }
+      if (tu.protocol !== "https:" || !hostGoogleOk(tu.hostname)) {
+        throw { pesan: "Tautan Drive mengarah ke luar Google, ditolak.", status: 422 };
+      }
+      url = tu.toString();
+      continue;
+    }
+    if (r.status === 401 || r.status === 403 || r.status === 404) {
+      throw { pesan: "PDF tidak bisa diakses. Pastikan link Drive diatur \"Siapa saja yang memiliki link dapat melihat\" dan file masih ada.", status: 422 };
+    }
+    if (!r.ok) throw { pesan: "Gagal mengambil PDF dari Drive (kode " + r.status + "). Coba lagi.", status: 502 };
+    const tipe = (r.headers.get("Content-Type") || "").toLowerCase();
+    if (tipe.includes("text/html")) {
+      throw { pesan: "PDF tidak bisa diakses. Pastikan link Drive diatur \"Siapa saja yang memiliki link dapat melihat\", bukan dibatasi akun tertentu.", status: 422 };
+    }
+    const dinyatakan = parseInt(r.headers.get("Content-Length") || "0", 10);
+    if (dinyatakan > MAKS_PDF) throw { pesan: "PDF terlalu besar (maksimal 10 MB). Kompres atau pecah PDF-nya dulu.", status: 413 };
+    const potongan = [];
+    let total = 0;
+    const pembaca = r.body.getReader();
+    for (;;) {
+      const { done, value } = await pembaca.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAKS_PDF) {
+        try { await pembaca.cancel(); } catch (_) {}
+        throw { pesan: "PDF terlalu besar (maksimal 10 MB). Kompres atau pecah PDF-nya dulu.", status: 413 };
+      }
+      potongan.push(value);
+    }
+    const gabung = new Uint8Array(total);
+    let pos = 0;
+    for (const p of potongan) { gabung.set(p, pos); pos += p.byteLength; }
+    const kepala = String.fromCharCode(...gabung.slice(0, 5));
+    if (kepala !== "%PDF-") {
+      throw { pesan: "File dari tautan itu bukan PDF. Periksa lagi tautan materinya.", status: 422 };
+    }
+    return gabung;
+  }
+  throw { pesan: "Tautan Drive berputar-putar (terlalu banyak pengalihan).", status: 422 };
+}
+
+/** Rapikan hasil konversi markdown menjadi teks materi polos. */
+function bersihTeksPdf(md) {
+  return String(md || "")
+    .replace(/\u0000/g, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/(^|\n)\s{0,3}#{1,6}\s+/g, "$1")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+async function sinkronPdf(request, env, originDiizinkan) {
+  if (!env.AI || typeof env.AI.toMarkdown !== "function") {
+    return json({ error: "Fitur sinkron PDF belum aktif di server. Deploy ulang Worker pmr-ai versi terbaru." }, 501, originDiizinkan);
+  }
+  const batas = Math.max(1, Math.min(30, parseInt(env.SYNC_RATE_LIMIT || "5", 10) || 5));
+  const ip = request.headers.get("CF-Connecting-IP") || "tanpa-ip";
+  if (kenaRateLimit(ip + "|sinkron", batas)) {
+    return json({ error: "Terlalu banyak sinkron. Tunggu sebentar lalu coba lagi." }, 429, originDiizinkan);
+  }
+  let data;
+  try {
+    const mentah = await request.text();
+    if (mentah.length > MAKS_BODY_SINKRON) return json({ error: "Permintaan terlalu besar." }, 413, originDiizinkan);
+    data = JSON.parse(mentah);
+  } catch (_) {
+    return json({ error: "Format permintaan tidak valid." }, 400, originDiizinkan);
+  }
+  const id = driveIdDari(data && data.url);
+  if (!id) {
+    return json({ error: "Tautan bukan link file Google Drive yang valid. Salin link berbagi PDF-nya dari Drive." }, 422, originDiizinkan);
+  }
+  let bytes;
+  try {
+    bytes = await unduhPdfDrive(id);
+  } catch (e) {
+    if (e && e.pesan) return json({ error: e.pesan }, e.status || 502, originDiizinkan);
+    const timeout = e && (e.name === "TimeoutError" || e.name === "AbortError");
+    return json({ error: timeout ? "Mengambil PDF dari Drive terlalu lama. Coba lagi." : "Gagal mengambil PDF dari Drive. Coba lagi." }, 502, originDiizinkan);
+  }
+  let hasil;
+  try {
+    hasil = await env.AI.toMarkdown([{ name: "materi.pdf", blob: new Blob([bytes], { type: "application/pdf" }) }]);
+  } catch (_) {
+    return json({ error: "Server gagal membaca PDF ini. Coba lagi, atau periksa file PDF-nya." }, 502, originDiizinkan);
+  }
+  const dok = Array.isArray(hasil) ? hasil[0] : hasil;
+  if (!dok || dok.format === "error" || typeof dok.data !== "string") {
+    return json({ error: "Server gagal membaca PDF ini. Pastikan file-nya PDF yang tidak rusak." }, 422, originDiizinkan);
+  }
+  const teks = bersihTeksPdf(dok.data);
+  if (teks.length < MIN_TEKS_SINKRON) {
+    return json({ error: "Tidak ada teks yang terbaca dari PDF ini. Kemungkinan PDF hasil scan/foto; isi teksnya perlu diketik manual (OCR belum didukung)." }, 422, originDiizinkan);
+  }
+  const terpotong = teks.length > MAKS_TEKS_SINKRON;
+  return json({
+    teks: terpotong ? teks.slice(0, MAKS_TEKS_SINKRON) : teks,
+    panjang: teks.length,
+    terpotong,
+  }, 200, originDiizinkan);
+}
+
 export default {
   async fetch(request, env) {
     const originDiizinkan = String(env.ALLOWED_ORIGIN || ORIGIN_DEFAULT).replace(/\/+$/, "");
@@ -118,6 +264,10 @@ export default {
     }
     if (request.method !== "POST") return json({ error: "Gunakan POST." }, 405, originDiizinkan);
     if (origin !== originDiizinkan) return json({ error: "Origin tidak diizinkan." }, 403, originDiizinkan);
+
+    if (new URL(request.url).pathname === "/sinkron-pdf") {
+      return sinkronPdf(request, env, originDiizinkan);
+    }
 
     if (!env.AI || typeof env.AI.run !== "function") {
       return json({ error: "Fitur AI belum aktif di server." }, 501, originDiizinkan);
