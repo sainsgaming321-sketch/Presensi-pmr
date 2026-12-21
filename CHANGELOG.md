@@ -6,6 +6,12 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
 ## [Belum dirilis]
 
+## [2.51.1]
+
+### Diperbaiki
+- Pengambilan lokasi jauh lebih gigih agar benar-benar terhubung: tombol **Gunakan lokasi saya saat ini** mulai dari posisi cache segar, lalu memantau GPS akurasi tinggi sampai 30 detik sambil mengambil bacaan terbaik dan menambahkan lokasi jaringan/Wi-Fi di tengah jalan, lengkap dengan status progres — tidak lagi menyerah pada timeout 10 detik pertama di dalam ruangan. Alur absen anggota memakai pemantauan yang sama (25 detik) tetapi tanpa posisi cache, agar keputusan dalam/luar radius selalu memakai bacaan segar.
+- Pesan gagal GPS di kartu pengaturan kini sesuai konteks pengurus (tanpa menyebut absen manual), dan menyimpan dengan saklar wajib lokasi aktif tanpa titik sekolah yang valid kini ditolak dengan penjelasan, agar anggota tidak terkunci.
+
 ## [2.51.0]
 
 ### Ditambahkan
