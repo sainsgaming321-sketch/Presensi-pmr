@@ -282,10 +282,16 @@ service cloud.firestore {
     match /sos/{id} {
       allow read: if login();
       allow create: if login()
-        && request.resource.data.keys().hasOnly(['uid','kode','nama','catatan','aktif','waktu','lat','lng'])
+        && request.resource.data.keys().hasOnly(['uid','kode','nama','catatan','aktif','waktu','kejadian','lat','lng'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.aktif == true
         && request.resource.data.waktu == request.time
+        // kejadian = waktu SOS ditekan di perangkat (antrean offline bisa tertunda);
+        // dibatasi tidak dari masa depan dan maksimal 7 hari ke belakang.
+        && (!('kejadian' in request.resource.data)
+            || (request.resource.data.kejadian is timestamp
+                && request.resource.data.kejadian <= request.time
+                && request.resource.data.kejadian >= request.time - duration.value(7, 'd')))
         && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
         && request.resource.data.catatan is string && request.resource.data.catatan.size() <= 200
         && (pengurus() || (request.resource.data.kode is string

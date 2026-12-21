@@ -1032,7 +1032,7 @@ onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>
  unsub.push(onSnapshot(doc(db,"pengaturan","lokasi"),x=>{const o=x.exists()?x.data():{};LOC={lat:typeof o.lat==="number"?o.lat:null,lng:typeof o.lng==="number"?o.lng:null,radius:typeof o.radius==="number"?Math.min(300,Math.max(50,o.radius)):100,aktif:!!o.aktif,ada:x.exists()};refresh()},()=>{}));
  unsub.push(onSnapshot(doc(db,"pengaturan","perpustakaan"),x=>{P={buka:!!(x.exists()&&x.data().buka)};subMateri();refresh()},()=>{}));
  if(st.role==="pengurus"){unsub.push(onSnapshot(query(collection(db,"jejak"),orderBy("waktu","desc"),limit(100)),x=>{D.jejak=x.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));sub(collection(db,"aksesperpus"),"akses");sub(collection(db,"pendaftar"),"pdf");sub(collection(db,"aktivasi"),"akt");sub(collection(db,"rahasia"),"rhs")}else unsub.push(onSnapshot(doc(db,"aksesperpus",st.uid),x=>{G={ada:x.exists()};subMateri();refresh()},()=>{}));
- render();menuAwal();antreKirim()});
+ render();menuAwal();antreKirim();sosAntreKirim()});
 const busyEl=()=>{const e=document.activeElement;return e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&app.contains(e)};
 let uiSibuk=false,uiT=0;
 const uiMulai=()=>{uiSibuk=true;clearTimeout(uiT);uiT=setTimeout(()=>{uiSibuk=false},6000)},
@@ -1359,25 +1359,52 @@ function sosPantau(id){if(unMine)unMine();mineId=id;sosMineResp=[];let awal=true
 function sosCek(){const L=S(),now=Date.now()/1000,mine=L.find(x=>x.uid===st.uid);
  if(!mine){if(unMine){unMine();unMine=null}mineId="";sosMineResp=[]}else if(mineId!==mine.id)sosPantau(mine.id);
  if(sosCur&&!L.some(x=>x.id===sosCur)){sosCur=null;stopAlarm();if(unResp){unResp();unResp=null}}
- if(!sosCur){const n=L.find(x=>!sosSeen.has(x.id)&&x.uid!==st.uid&&(!x.waktu||now-x.waktu.seconds<3600));if(n)sosTampil(n.id)}
+ if(!sosCur){const n=L.find(x=>!sosSeen.has(x.id)&&x.uid!==st.uid&&(!sosWaktu(x)||now-sosWaktu(x)<3600));if(n)sosTampil(n.id)}
  sosDraw()}
 function sosTampil(id){sosCur=id;sosResp=[];if(unResp)unResp();unResp=onSnapshot(collection(db,"sos",id,"respon"),x=>{sosResp=x.docs.map(d=>({id:d.id,...d.data()}));sosDraw()},()=>{});startAlarm();
  try{if("Notification" in window&&Notification.permission==="granted"){const z=S().find(q=>q.id===id);new Notification("SOS PMR",{body:(z&&z.nama||"Anggota")+" membutuhkan bantuan",tag:"sos-"+id,requireInteraction:true})}}catch(e){}}
 function sosDraw(){const L=S(),s=L.find(x=>x.id===sosCur);let o=document.getElementById("sosov"),b=document.getElementById("sosbar");
  if(!s){if(o)o.remove()}else{
   if(!o){o=document.createElement("div");o.id="sosov";o.setAttribute("role","alertdialog");o.setAttribute("aria-modal","true");o.addEventListener("click",sosKlik);document.body.appendChild(o)}
-  const mnt=Math.max(0,Math.round((Date.now()/1000-((s.waktu&&s.waktu.seconds)||Date.now()/1000))/60)),sudah=sosResp.some(r=>r.id===st.uid),sunyi=!ac||ac.state!=="running",bisaAkhir=s.uid===st.uid||st.role==="pengurus",
+  const mnt=Math.max(0,Math.round((Date.now()/1000-(sosWaktu(s)||Date.now()/1000))/60)),sudah=sosResp.some(r=>r.id===st.uid),sunyi=!ac||ac.state!=="running",bisaAkhir=s.uid===st.uid||st.role==="pengurus",
   peta=s.lat!=null?`<a class="sos-btn" href="https://www.google.com/maps?q=${esc(s.lat)},${esc(s.lng)}" target="_blank" rel="noopener noreferrer">Buka lokasi di peta</a>`:"";
   o.innerHTML=`<div class="sos-in"><h1>SOS</h1><p class="sos-who">${esc(s.nama)} membutuhkan bantuan!</p>${s.catatan?`<p class="sos-note">${esc(s.catatan)}</p>`:""}<p>${mnt<1?"Baru saja":mnt+" menit lalu"}${s.lat==null?" · lokasi tidak disertakan":""}</p>${sunyi?`<p style="margin-top:8px;font-size:.9rem">Ketuk layar untuk mengaktifkan suara dan getar.</p>`:""}<p style="margin:12px 0 4px"><b>${sosResp.length}</b> orang menuju lokasi${sosResp.length?": "+esc(sosResp.map(r=>r.nama).slice(0,5).join(", ")):""}</p>${peta}<button class="sos-btn" data-s="menuju"${sudah?" disabled":""}>${sudah?"Anda sudah menuju lokasi":"Saya menuju lokasi"}</button><button class="sos-btn g" data-s="tutup">Tutup peringatan</button>${bisaAkhir?`<button class="sos-btn g" data-s="akhiri">Akhiri SOS (sudah tertangani)</button>`:""}</div>`}
- const act=L[0];
- if(act&&!s){if(!b){b=document.createElement("div");b.id="sosbar";b.addEventListener("click",sosKlik);document.body.appendChild(b)}b.dataset.s="buka";b.dataset.id=act.id;b.innerHTML=`<span><b>SOS aktif</b> · ${esc(act.nama)}${act.uid===st.uid?(sosMineResp.length?" · menuju: "+esc(sosMineResp.slice(0,3).join(", ")):" · menunggu bantuan"):""}</span><span>${act.uid===st.uid?"Akhiri":"Lihat"}</span>`}else if(b)b.remove()}
+ const act=L[0],antreN=sosAntreBaca().filter(x=>x.data&&x.data.uid===st.uid).length;
+ if(!act&&antreN){if(!b){b=document.createElement("div");b.id="sosbar";b.addEventListener("click",sosKlik);document.body.appendChild(b)}b.removeAttribute("data-s");b.innerHTML=`<span><b>SOS tersimpan</b> · menunggu internet untuk terkirim</span>`}
+ else if(act&&!s){if(!b){b=document.createElement("div");b.id="sosbar";b.addEventListener("click",sosKlik);document.body.appendChild(b)}b.dataset.s="buka";b.dataset.id=act.id;b.innerHTML=`<span><b>SOS aktif</b> · ${esc(act.nama)}${act.uid===st.uid?(sosMineResp.length?" · menuju: "+esc(sosMineResp.slice(0,3).join(", ")):" · menunggu bantuan"):""}</span><span>${act.uid===st.uid?"Akhiri":"Lihat"}</span>`}else if(b)b.remove()}
 function sosKlik(e){audioOn();const t=e.target.closest("[data-s]");if(!t)return;const a=t.dataset.s,id=t.dataset.id||sosCur,z=S().find(x=>x.id===id);if(!z)return;
  if(a==="buka"){if(z.uid===st.uid)updateDoc(doc(db,"sos",id),{aktif:false,selesai:serverTimestamp()}).catch(()=>{});else{sosTampil(id);sosDraw()}return}
  if(a==="menuju")setDoc(doc(db,"sos",id,"respon",st.uid),{nama:myName()||"Anggota",kode:st.me||"",waktu:serverTimestamp()}).catch(()=>{});
  if(a==="tutup"){sosSeen.add(id);saveSeen();sosCur=null;stopAlarm();if(unResp){unResp();unResp=null}sosDraw()}
  if(a==="akhiri")updateDoc(doc(db,"sos",id),{aktif:false,selesai:serverTimestamp()}).catch(()=>{})}
+/* Antrean SOS offline: SOS yang ditekan saat internet mati disimpan di perangkat
+   (dengan waktu kejadian asli) dan dikirim otomatis saat internet kembali.
+   ID dokumen dibuat di perangkat dan tetap, jadi pengiriman ulang tidak menggandakan SOS. */
+const SOS_ANTRE_KEY="pmr-sos-antre";
+const sosAntreBaca=()=>{try{const q=JSON.parse(localStorage.getItem(SOS_ANTRE_KEY)||"[]");return Array.isArray(q)?q:[]}catch(e){return[]}};
+const sosAntreSimpan=q=>{try{localStorage.setItem(SOS_ANTRE_KEY,JSON.stringify(q))}catch(e){}};
+const sosIdBaru=()=>{try{return "sos-"+crypto.randomUUID()}catch(e){return "sos-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)}};
+let sosAntreJalan=false;
+async function sosAntreKirim(){
+ if(sosAntreJalan||!offHidup()||!st.uid)return;
+ let q=sosAntreBaca();if(!q.length)return;
+ sosAntreJalan=true;
+ try{
+  for(const it of [...q]){
+   if(!it||!it.id||!it.data||it.data.uid!==st.uid)continue;
+   try{
+    await _setDoc(doc(db,"sos",it.id),{...it.data,aktif:true,waktu:serverTimestamp(),kejadian:new Date(it.kejadian||Date.now())});
+    q=q.filter(x=>x.id!==it.id);sosAntreSimpan(q);
+    sosSeen.add(it.id);saveSeen();pushKirim(it.id);
+   }catch(e){/* tetap di antrean; dicoba lagi saat online berikutnya */}
+  }
+ }finally{sosAntreJalan=false;sosDraw()}
+}
+addEventListener("online",()=>{sosAntreKirim()});
+const sosWaktu=s=>{const t=(s.kejadian&&s.kejadian.seconds)||(s.waktu&&s.waktu.seconds);return t||null};
 function sosForm(){audioOn();if(document.getElementById("sosform"))return;const o=document.createElement("div");o.id="sosform";
- o.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0"><h2 style="color:#a10c25">Kirim sinyal SOS</h2><p class="muted" style="margin-bottom:12px">Semua anggota dan pengurus akan menerima peringatan bunyi dan getar. Jika aplikasi mereka sedang tertutup, peringatan masuk sebagai notifikasi (diaktifkan dari menu Notifikasi). Gunakan hanya untuk keadaan darurat.</p><label for="sosnote">Keterangan singkat (opsional)</label><input id="sosnote" maxlength="200" placeholder="Contoh: ada yang pingsan di lapangan" autocomplete="off"><label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-bottom:14px"><input id="soslok" type="checkbox" checked style="width:auto;margin:0">Sertakan lokasi saya</label><p class="err" id="soserr" hidden></p><button class="primary big" id="sosgo" style="background:#a10c25;margin:0 0 10px">KIRIM SOS SEKARANG</button><div style="display:flex;gap:8px"><button id="sostes" style="flex:1">Uji suara dan getar</button><button id="sosx" style="flex:1">Batal</button></div></div>`;
+ const antreN=sosAntreBaca().length,telpPeng=String(KT.pengurus||"").replace(/\D/g,"");
+ o.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0"><h2 style="color:#a10c25">Kirim sinyal SOS</h2><p class="muted" style="margin-bottom:12px">Semua anggota dan pengurus akan menerima peringatan bunyi dan getar. Jika aplikasi mereka sedang tertutup, peringatan masuk sebagai notifikasi (diaktifkan dari menu Notifikasi). Gunakan hanya untuk keadaan darurat.</p>${offHidup()?"":`<p class="err" style="margin-bottom:12px">Kamu offline. SOS tersimpan dan akan terkirim otomatis saat internet kembali. Untuk darurat, telepon langsung.</p>`}${antreN?`<p class="muted" style="margin-bottom:12px">${antreN} SOS tersimpan di perangkat, menunggu internet untuk terkirim.</p>`:""}<div style="display:flex;gap:8px;margin-bottom:12px"><a class="sos-btn" style="flex:1;text-align:center;text-decoration:none" href="tel:112">Telepon 112</a>${telpPeng?`<a class="sos-btn g" style="flex:1;text-align:center;text-decoration:none" href="tel:${esc(telpPeng)}">Telepon kepengurusan</a>`:""}</div><label for="sosnote">Keterangan singkat (opsional)</label><input id="sosnote" maxlength="200" placeholder="Contoh: ada yang pingsan di lapangan" autocomplete="off"><label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-bottom:14px"><input id="soslok" type="checkbox" checked style="width:auto;margin:0">Sertakan lokasi saya</label><p class="err" id="soserr" hidden></p><button class="primary big" id="sosgo" style="background:#a10c25;margin:0 0 10px">KIRIM SOS SEKARANG</button><div style="display:flex;gap:8px"><button id="sostes" style="flex:1">Uji suara dan getar</button><button id="sosx" style="flex:1">Batal</button></div></div>`;
  document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o)o.remove()});
  document.getElementById("sosx").onclick=()=>o.remove();
  document.getElementById("sostes").onclick=()=>{audioOn();beep(720,.3);setTimeout(()=>beep(980,.3),350);getar([300,150,300]);try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}};
@@ -1385,9 +1412,17 @@ function sosForm(){audioOn();if(document.getElementById("sosform"))return;const 
 async function sosKirim(){audioOn();try{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}const btn=document.getElementById("sosgo"),er=document.getElementById("soserr");btn.disabled=true;btn.textContent="Mengirim...";
  const cat=(document.getElementById("sosnote").value||"").replace(/[<>]/g,"").trim().slice(0,200);let lat=null,lng=null;
  if(document.getElementById("soslok").checked&&navigator.geolocation){try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:8000,maximumAge:30000}));lat=+p.coords.latitude.toFixed(6);lng=+p.coords.longitude.toFixed(6)}catch(e){}}
- const d={uid:st.uid,kode:st.me||"",nama:(myName()||"Pengurus").slice(0,60),catatan:cat,aktif:true,waktu:serverTimestamp()};if(lat!==null){d.lat=lat;d.lng=lng}
- try{const r=await addDoc(collection(db,"sos"),d);sosSeen.add(r.id);saveSeen();pushKirim(r.id);const f=document.getElementById("sosform");if(f)f.remove()}
- catch(e){btn.disabled=false;btn.textContent="KIRIM SOS SEKARANG";er.hidden=false;er.textContent="Gagal mengirim ("+em(e)+"). Coba lagi."}}
+ const kejadian=Date.now(),id=sosIdBaru();
+ const d={uid:st.uid,kode:st.me||"",nama:(myName()||"Pengurus").slice(0,60),catatan:cat};if(lat!==null){d.lat=lat;d.lng=lng}
+ const antrekan=()=>{const q=sosAntreBaca().filter(x=>x.id!==id);q.push({id,data:d,kejadian});sosAntreSimpan(q);
+  btn.disabled=false;btn.textContent="KIRIM SOS SEKARANG";er.hidden=false;
+  er.textContent="Kamu offline. SOS tersimpan dan akan terkirim otomatis saat internet kembali. Untuk darurat, telepon 112."};
+ if(!offHidup()){antrekan();return}
+ try{await _setDoc(doc(db,"sos",id),{...d,aktif:true,waktu:serverTimestamp(),kejadian:new Date(kejadian)});
+  sosSeen.add(id);saveSeen();pushKirim(id);const f=document.getElementById("sosform");if(f)f.remove()}
+ catch(e){
+  if(e&&(e.code==="offline"||/unavailable|network-request-failed|deadline-exceeded/.test(e.code||""))){antrekan();return}
+  btn.disabled=false;btn.textContent="KIRIM SOS SEKARANG";er.hidden=false;er.textContent="Gagal mengirim ("+em(e)+"). Coba lagi."}}
 /* Menu, pengumuman, agenda, struktur */
 let SP={periode:""};
 const KATS=["Umum","Pemilihan","Kegiatan","Penting"],PNG_KEY="pmr-png-seen";

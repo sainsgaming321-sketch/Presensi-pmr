@@ -13,6 +13,7 @@ penomoran versi mengikuti versi aplikasi di `public/version.json`.
 - Jalur absen manual bila GPS ditolak, terlalu lama, atau akurasinya terlalu lemah: anggota mengajukan dengan alasan, pengurus menyetujui/menolak dari daftar pengajuan, dan keputusan tercatat di jejak audit.
 - Rekap presensi pengurus menampilkan jarak absen tiap anggota, tanda absen manual, dan penanda "perlu dicek" untuk pembacaan GPS yang mencurigakan (akurasi/jarak persis 0).
 - Antrean absensi offline: absen yang sudah lolos cek lokasi saat internet mati tersimpan di perangkat dan terkirim otomatis saat internet kembali.
+- Antrean SOS offline: SOS yang ditekan saat internet mati tersimpan di perangkat beserta waktu kejadiannya dan terkirim otomatis saat internet kembali (tanpa menggandakan SOS), lengkap dengan tombol telepon 112/kepengurusan dan status antrean yang jujur di layar.
 
 ### Diubah
 - Aturan Firestore: field lokasi pada dokumen absensi masuk whitelist dengan validasi rentang, geofence ditegakkan juga di rules (anggota tidak bisa menulis absensi di luar radius saat wajib lokasi aktif), dokumen pengaturan/lokasi hanya bisa ditulis BPH dengan validasi, dan pengajuan jenis manual diterima selama sesi absensi terbuka. Salinan repo tetap memakai placeholder email pemilik.
