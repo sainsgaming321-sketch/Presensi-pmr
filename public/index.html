@@ -637,6 +637,69 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .pg-seal{width:66px;height:66px;margin:0 auto;display:block}
 .pg-motto{margin:26px 0 0;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:#8a755a;text-indent:.24em}
 @media (max-width:520px){.pg-corner{width:44%}.pg-in{padding:24px 11% 18px}.pg-judul{font-size:1.15rem}.pg-nama{font-size:1.4rem}.pg-sealwrap{width:56px}.pg-seal{width:50px;height:50px}.pg-garis{height:36px;margin:0 4px 6px}.pg-org{font-size:.6rem}.pg-sekolah{font-size:.54rem;letter-spacing:.22em;text-indent:.22em}.pg-foot{gap:8px}}
+
+/* v2.63.0 empat template piagam: sulur (default), biru modern, navy emas,
+   pita marun. Orisinal, terinspirasi gaya umum contoh Rann, bukan salinan.
+   Semua CSS/SVG inline; cetak fluid cqw yang sama berlaku untuk semua. */
+.pg-deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.pg-t-biru{background:linear-gradient(160deg,#eef6ff,#fff 45%,#e8f2fd);border-color:#9fc6ee;color:#173a5e;font-family:system-ui,'Segoe UI',Arial,sans-serif}
+.pg-t-biru:before{border-color:rgba(37,99,184,.5)}
+.pg-t-biru:after{border-color:rgba(147,197,253,.65)}
+.pg-t-biru .pg-org,.pg-t-biru .pg-sekolah{color:#2563b8}
+.pg-t-biru .pg-delta{color:#0b3d91}
+.pg-t-biru .pg-judul{color:#0b2f5e;font-weight:800;letter-spacing:.14em}
+.pg-t-biru .pg-nama{color:#b8860b;font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.pg-t-biru .pg-nama-rule{background:#2563b8}
+.pg-t-biru .pg-rule{background:linear-gradient(90deg,transparent,#2563b8,transparent)}
+.pg-t-biru .pg-isi{color:#33506e}
+.pg-t-navy{background:#fffdf7;border-color:#c9a84c;color:#1b2a4a}
+.pg-t-navy:before{border-color:rgba(201,168,76,.75)}
+.pg-t-navy:after{border-color:rgba(27,42,74,.18)}
+.pg-t-navy .pg-org,.pg-t-navy .pg-sekolah{color:#8a6d2f}
+.pg-t-navy .pg-delta{color:#12264d}
+.pg-t-navy .pg-judul{color:#12264d;font-family:system-ui,'Segoe UI',Arial,sans-serif;font-weight:800;letter-spacing:.16em}
+.pg-t-navy .pg-nama{color:#b8860b;font-style:italic}
+.pg-t-navy .pg-nama-rule{background:#c9a84c}
+.pg-t-pita{background:linear-gradient(120deg,#fbf3ec,#fff 55%,#fdf6ef);border-color:#d9b8a6;color:#3d2320}
+.pg-t-pita:before{border-color:rgba(122,31,43,.45)}
+.pg-t-pita:after{border-color:rgba(217,184,166,.7)}
+.pg-t-pita .pg-in{padding-left:24%}
+.pg-t-pita .pg-judul{color:#7a1f2b;font-style:italic;text-transform:none;letter-spacing:.04em;font-size:2.1rem}
+.pg-t-pita .pg-nama{color:#2b2b2b;font-weight:700;text-decoration:underline;text-decoration-color:#c9a84c;text-underline-offset:8px}
+.pg-t-pita .pg-delta{color:#7a1f2b}
+.pg-ribbon{position:absolute;left:5.5%;top:0;bottom:0;width:11%;z-index:0;background:linear-gradient(90deg,#5c1120,#8e2434 55%,#6d1626);border-left:2px solid #c9a84c;border-right:2px solid #c9a84c;clip-path:polygon(0 0,100% 0,100% 100%,50% 94%,0 100%)}
+.pg-ribbon-seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:150%;max-width:none}
+.pg-galeri{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.pg-galeri-item{padding:8px;text-align:center;border-radius:14px}
+.pg-galeri-item[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.pg-galeri-nama{display:block;margin-top:8px;font-weight:700}
+.pg-galeri-ket{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+.pg-mini{container-type:inline-size;aspect-ratio:297/210;margin:0;pointer-events:none}
+.pg-mini .pg-in{padding:4.1cqw 13% 3.2cqw}
+.pg-mini.pg-t-pita .pg-in{padding-left:24%}
+.pg-mini .pg-corner{width:22.9cqw}
+.pg-mini .pg-emblem{width:6.24cqw;height:6.24cqw;margin-bottom:.9cqw}
+.pg-mini .pg-org{font-size:1.19cqw}
+.pg-mini .pg-delta{font-size:1.43cqw;margin-top:.45cqw}
+.pg-mini .pg-sekolah{font-size:1.07cqw;margin-top:.55cqw}
+.pg-mini .pg-rule{width:13.4cqw;margin-top:1.45cqw}
+.pg-mini .pg-judul{font-size:3.21cqw;margin:2cqw 0 .35cqw}
+.pg-mini.pg-t-pita .pg-judul{font-size:3.9cqw}
+.pg-mini .pg-nomor{font-size:1.07cqw}
+.pg-mini .pg-untuk{font-size:1.43cqw;margin-top:2.3cqw}
+.pg-mini .pg-nama{font-size:3.68cqw;margin-top:.9cqw}
+.pg-mini .pg-nama-rule{width:16cqw;margin-top:.9cqw}
+.pg-mini .pg-isi{font-size:1.54cqw;max-width:64cqw;margin-top:1.45cqw}
+.pg-mini .pg-tgl{font-size:1.19cqw;margin-top:1.8cqw}
+.pg-mini .pg-foot{gap:1.8cqw;margin-top:2.7cqw}
+.pg-mini .pg-ttd{font-size:1.19cqw}
+.pg-mini .pg-ttd .pg-jabatan{font-size:.95cqw}
+.pg-mini .pg-garis{height:4.3cqw;margin:0 1.25cqw .6cqw}
+.pg-mini .pg-sealwrap{width:7.31cqw}
+.pg-mini .pg-seal{width:7.31cqw;height:7.31cqw}
+.pg-mini .pg-motto{font-size:.85cqw;margin-top:2.3cqw}
+.pg-tplrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+@media (max-width:520px){.pg-t-pita .pg-judul{font-size:1.45rem}.pg-galeri{gap:8px}}
 #pgprint{display:none;page:pgpage}
 @page pgpage{size:A4 landscape;margin:0}
 @media print{
@@ -675,6 +738,8 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
  #pgprint .pg-sealwrap{width:7.31cqw}
  #pgprint .pg-seal{width:7.31cqw;height:7.31cqw}
  #pgprint .pg-motto{font-size:.85cqw;margin-top:2.3cqw}
+ #pgprint .pg-t-pita .pg-in{padding-left:24%}
+ #pgprint .pg-t-pita .pg-judul{font-size:3.9cqw}
 }
 
 /* Paket 1: Liquid glass (variabel + .lg) */
@@ -916,7 +981,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.62.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.63.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1061,7 +1126,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.62.0",PEMBUAT="Rannsky";
+const VERSI="2.63.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1465,12 +1530,31 @@ const pgTglPanjang=t=>/^\d{4}-\d{2}-\d{2}$/.test(t||"")
    batang melengkung, daun, bunga kecil, titik isen. Empat sudut memakai
    ornamen yang sama persis, dicerminkan lewat CSS agar simetris ketat. */
 const pgSulur=`<svg viewBox="0 0 240 240" aria-hidden="true"><path d="M16 30 C80 10 150 34 206 16" fill="none" stroke="#b08d3e" stroke-width="2.6" stroke-linecap="round"/><path d="M206 16 C224 10 232 22 224 32" fill="none" stroke="#b08d3e" stroke-width="2.0" stroke-linecap="round"/><path d="M224 32 C218 39 210 34 213 27" fill="none" stroke="#b08d3e" stroke-width="1.6" stroke-linecap="round"/><path d="M30 16 C10 80 34 150 16 206" fill="none" stroke="#b08d3e" stroke-width="2.6" stroke-linecap="round"/><path d="M16 206 C10 224 22 232 32 224" fill="none" stroke="#b08d3e" stroke-width="2.0" stroke-linecap="round"/><path d="M32 224 C39 218 34 210 27 213" fill="none" stroke="#b08d3e" stroke-width="1.6" stroke-linecap="round"/><path d="M26 26 C66 44 92 74 118 112" fill="none" stroke="#b08d3e" stroke-width="2.2" stroke-linecap="round"/><path d="M118 112 C128 126 122 140 110 136" fill="none" stroke="#b08d3e" stroke-width="1.6" stroke-linecap="round"/><path d="M34 52 C58 50 70 64 62 78" fill="none" stroke="#b08d3e" stroke-width="1.7" stroke-linecap="round"/><path d="M52 34 C50 58 64 70 78 62" fill="none" stroke="#b08d3e" stroke-width="1.7" stroke-linecap="round"/><g transform="translate(47.1 23.4) rotate(45)"><path d="M0 0 Q12.1 -10.8 31.8 0 Q12.1 10.8 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L28.8 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(47.1 23.4) rotate(-65)"><path d="M0 0 Q7.5 -6.7 19.7 0 Q7.5 6.7 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L16.7 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(82.6 21.5) rotate(-52)"><path d="M0 0 Q11.1 -9.9 29.2 0 Q11.1 9.9 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L26.2 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(82.6 21.5) rotate(58)"><path d="M0 0 Q6.9 -6.2 18.1 0 Q6.9 6.2 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L15.1 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(117.9 22.4) rotate(54)"><path d="M0 0 Q10.2 -9.1 26.7 0 Q10.2 9.1 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L23.7 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(117.9 22.4) rotate(-56)"><path d="M0 0 Q6.3 -5.6 16.6 0 Q6.3 5.6 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L13.6 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(152.4 23.2) rotate(-52)"><path d="M0 0 Q9.2 -8.2 24.2 0 Q9.2 8.2 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L21.2 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(152.4 23.2) rotate(58)"><path d="M0 0 Q5.7 -5.1 15.0 0 Q5.7 5.1 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L12.0 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(181.7 21.3) rotate(44)"><path d="M0 0 Q8.3 -7.5 22.0 0 Q8.3 7.5 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L19.0 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(181.7 21.3) rotate(-66)"><path d="M0 0 Q5.2 -4.6 13.6 0 Q5.2 4.6 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L10.6 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(23.4 47.1) rotate(45)"><path d="M0 0 Q12.1 -10.8 31.8 0 Q12.1 10.8 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L28.8 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(23.4 47.1) rotate(155)"><path d="M0 0 Q7.5 -6.7 19.7 0 Q7.5 6.7 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L16.7 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(21.5 82.6) rotate(142)"><path d="M0 0 Q11.1 -9.9 29.2 0 Q11.1 9.9 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L26.2 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(21.5 82.6) rotate(32)"><path d="M0 0 Q6.9 -6.2 18.1 0 Q6.9 6.2 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L15.1 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(22.4 117.9) rotate(36)"><path d="M0 0 Q10.2 -9.1 26.7 0 Q10.2 9.1 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L23.7 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(22.4 117.9) rotate(146)"><path d="M0 0 Q6.3 -5.6 16.6 0 Q6.3 5.6 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L13.6 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(23.2 152.4) rotate(142)"><path d="M0 0 Q9.2 -8.2 24.2 0 Q9.2 8.2 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L21.2 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(23.2 152.4) rotate(32)"><path d="M0 0 Q5.7 -5.1 15.0 0 Q5.7 5.1 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L12.0 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(21.3 181.7) rotate(46)"><path d="M0 0 Q8.3 -7.5 22.0 0 Q8.3 7.5 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L19.0 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(21.3 181.7) rotate(156)"><path d="M0 0 Q5.2 -4.6 13.6 0 Q5.2 4.6 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L10.6 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(53.6 41.7) rotate(87)"><path d="M0 0 Q11.6 -10.4 30.5 0 Q11.6 10.4 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L27.5 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(53.6 41.7) rotate(-23)"><path d="M0 0 Q7.2 -6.4 18.9 0 Q7.2 6.4 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L15.9 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(77.2 61.5) rotate(-7)"><path d="M0 0 Q10.3 -9.2 27.0 0 Q10.3 9.2 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L24.0 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(77.2 61.5) rotate(103)"><path d="M0 0 Q6.4 -5.7 16.7 0 Q6.4 5.7 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L13.7 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(98.3 85.1) rotate(103)"><path d="M0 0 Q8.9 -8.0 23.5 0 Q8.9 8.0 0 0Z" fill="rgba(176,141,62,.85)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L20.5 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><g transform="translate(98.3 85.1) rotate(-7)"><path d="M0 0 Q5.5 -5.0 14.6 0 Q5.5 5.0 0 0Z" fill="rgba(92,17,32,.88)" stroke="#b08d3e" stroke-width=".9"/><path d="M2 0 L11.6 0" stroke="#b08d3e" stroke-width=".8" fill="none"/></g><circle cx="118.0" cy="105.5" r="5.0" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="124.2" cy="110.0" r="5.0" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="121.8" cy="117.2" r="5.0" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="114.2" cy="117.2" r="5.0" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="111.8" cy="110.0" r="5.0" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="118" cy="112" r="3.8" fill="#b08d3e"/><circle cx="62.0" cy="75.0" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="66.8" cy="78.4" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="65.0" cy="84.1" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="59.0" cy="84.1" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="57.2" cy="78.4" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="62" cy="80" r="2.9" fill="#b08d3e"/><circle cx="80.0" cy="57.0" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="84.8" cy="60.4" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="83.0" cy="66.1" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="77.0" cy="66.1" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="75.2" cy="60.4" r="3.9" fill="rgba(158,27,50,.85)" stroke="#b08d3e" stroke-width=".8"/><circle cx="80" cy="62" r="2.9" fill="#b08d3e"/><circle cx="31.3" cy="33.2" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="28.3" cy="19.5" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="44.7" cy="30.8" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="42.8" cy="16.9" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="58.3" cy="29.3" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="57.2" cy="15.4" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="72.1" cy="28.6" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="71.7" cy="14.6" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="85.9" cy="28.5" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="86.0" cy="14.5" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="99.8" cy="28.8" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="100.2" cy="14.8" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="113.7" cy="29.2" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="114.3" cy="15.3" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="127.6" cy="29.8" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="128.1" cy="15.8" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="141.4" cy="30.1" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="141.7" cy="16.1" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="155.2" cy="30.1" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="154.9" cy="16.1" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="168.7" cy="29.6" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="167.8" cy="15.6" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="182.1" cy="28.3" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="180.3" cy="14.5" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="195.3" cy="26.1" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="192.3" cy="12.4" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="19.5" cy="28.3" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="33.2" cy="31.3" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="16.9" cy="42.8" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="30.8" cy="44.7" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="15.4" cy="57.2" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="29.3" cy="58.3" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="14.6" cy="71.7" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="28.6" cy="72.1" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="14.5" cy="86.0" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="28.5" cy="85.9" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="14.8" cy="100.2" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="28.8" cy="99.8" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="15.3" cy="114.3" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="29.2" cy="113.7" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="15.8" cy="128.1" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="29.8" cy="127.6" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="16.1" cy="141.7" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="30.1" cy="141.4" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="16.1" cy="154.9" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="30.1" cy="155.2" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="15.6" cy="167.8" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="29.6" cy="168.7" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="14.5" cy="180.3" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="28.3" cy="182.1" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="12.4" cy="192.3" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="26.1" cy="195.3" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="31.1" cy="36.3" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="37.6" cy="23.8" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="38.8" cy="40.5" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="45.9" cy="28.4" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="46.1" cy="45.0" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="53.8" cy="33.4" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="53.0" cy="49.9" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="61.3" cy="38.6" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="59.7" cy="55.1" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="68.6" cy="44.3" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="66.1" cy="60.6" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="75.5" cy="50.2" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="72.3" cy="66.5" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="82.2" cy="56.5" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="78.4" cy="72.7" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="88.6" cy="63.1" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="84.2" cy="79.1" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="94.8" cy="69.9" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="90.0" cy="85.9" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="100.8" cy="77.0" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="95.6" cy="93.0" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="106.7" cy="84.4" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="101.2" cy="100.4" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="112.4" cy="92.1" r="1.3" fill="#b08d3e" opacity=".8"/><circle cx="106.7" cy="108.0" r="1.7" fill="#5c1120" opacity=".75"/><circle cx="118.1" cy="99.9" r="1.3" fill="#b08d3e" opacity=".8"/></svg>`;
-function piagamSheetHtml(p){
+
+/* Empat template piagam. Piagam lama tanpa field templat = sulur. */
+const PG_TEMPLAT=[
+ {id:"sulur",nama:"Batik Sulur",ket:"Ciri khas PMR Delta, sulur daun di ujung"},
+ {id:"biru",nama:"Biru Modern",ket:"Geometris biru, judul tegas, nama emas"},
+ {id:"navy",nama:"Navy Emas",ket:"Sudut garis emas, aksen navy elegan"},
+ {id:"pita",nama:"Pita Marun",ket:"Pita marun dan segel bintang"}];
+const pgTemplatValid=t=>PG_TEMPLAT.some(x=>x.id===t)?t:"sulur";
+const pgTemplatNama=t=>(PG_TEMPLAT.find(x=>x.id===pgTemplatValid(t))||PG_TEMPLAT[0]).nama;
+const pgDecoBiru=`<svg class="pg-deco" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 74,0 0,52" fill="#2563b8" opacity=".9"/><polygon points="0,0 48,0 0,34" fill="#60a5fa"/><polygon points="297,210 223,210 297,158" fill="#2563b8" opacity=".9"/><polygon points="297,210 249,210 297,176" fill="#60a5fa"/><path d="M0 66 L92 0 M0 80 L112 0" stroke="#93c5fd" stroke-width="1.6"/><path d="M297 144 L205 210 M297 130 L185 210" stroke="#93c5fd" stroke-width="1.6"/><polygon points="297,0 297,30 267,0" fill="#bfdbfe"/><polygon points="0,210 0,180 30,210" fill="#bfdbfe"/></svg>`;
+const pgDecoNavy=`<svg class="pg-deco" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true"><circle cx="-6" cy="-6" r="52" fill="#12264d"/><circle cx="-6" cy="-6" r="60" fill="none" stroke="#c9a84c" stroke-width="2.4"/><circle cx="303" cy="216" r="52" fill="#12264d"/><circle cx="303" cy="216" r="60" fill="none" stroke="#c9a84c" stroke-width="2.4"/><g fill="none" stroke="#c9a84c" stroke-width="1.7"><path d="M297 34 h-22 v-12 h-14 v-12 h-18"/><path d="M285 46 h-18 v-12 h-14 v-12"/><path d="M0 176 h22 v12 h14 v12 h18"/><path d="M12 164 h18 v12 h14 v12"/></g></svg>`;
+const pgRibbon=`<span class="pg-ribbon" aria-hidden="true"><svg class="pg-ribbon-seal" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#fdfaf2" stroke="#c9a84c" stroke-width="2.4"/><circle cx="40" cy="40" r="29" fill="none" stroke="#c9a84c" stroke-width="1"/><path d="M40 18l6.4 13 14.3 2.1-10.4 10.1 2.5 14.2L40 50.7l-12.8 6.7 2.5-14.2L19.3 33.1 33.6 31z" fill="#c9a84c"/></svg></span>`;
+function pgDecoHtml(t){
+ if(t==="biru")return pgDecoBiru;
+ if(t==="navy")return pgDecoNavy;
+ if(t==="pita")return pgRibbon;
+ return `<span class="pg-corner pg-c1">${pgSulur}</span><span class="pg-corner pg-c2">${pgSulur}</span><span class="pg-corner pg-c3">${pgSulur}</span><span class="pg-corner pg-c4">${pgSulur}</span>`;
+}
+function piagamSheetHtml(p,tpl){
  const ketua=(typeof D!=="undefined"&&D&&Array.isArray(D.peng)?D.peng:[])
   .find(x=>x&&String(x.peran||x.role||"").toLowerCase()==="ketua");
  const namaKetua=ketua&&ketua.nama?esc(ketua.nama):"( ............................ )";
- return `<div class="pg-sheet">`
- +`<span class="pg-corner pg-c1">${pgSulur}</span><span class="pg-corner pg-c2">${pgSulur}</span><span class="pg-corner pg-c3">${pgSulur}</span><span class="pg-corner pg-c4">${pgSulur}</span>`
+ const t=pgTemplatValid(tpl||p.templat);
+ return `<div class="pg-sheet pg-t-${t}" data-templat="${t}">`
+ +pgDecoHtml(t)
  +`<div class="pg-in">`
  +`<svg class="pg-emblem" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#b08d3e" stroke-width="1.6"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d8c49a" stroke-width=".8"/><path d="M28.8 21h6.4v7.8H43v6.4h-7.8V43h-6.4v-7.8H21v-6.4h7.8z" fill="#9e1b32"/></svg>`
  +`<p class="pg-org">Palang Merah Remaja</p><p class="pg-delta">PMR Delta</p><p class="pg-sekolah">SMAN 8 Kabupaten Tangerang</p><div class="pg-rule"></div>`
@@ -1488,20 +1572,30 @@ function piagamSheetHtml(p){
  +`<p class="pg-motto">Tri Bakti PMR \u00B7 Berbakti \u00B7 Berkarya \u00B7 Mempererat Persahabatan</p>`
  +`</div></div>`;
 }
-const piagamCetakHtml=p=>piagamSheetHtml(p);
+const piagamCetakHtml=(p,tpl)=>piagamSheetHtml(p,tpl);
+const pgTplLokal=p=>pgTemplatValid((st.pgTplLocal||{})[p.id]||p.templat);
+function pgTplRow(p){const kini=pgTplLokal(p),asli=pgTemplatValid(p.templat);
+ return `<div class="pg-tplrow"><span class="muted" style="font-size:.85rem">Template tampilan:</span>${PG_TEMPLAT.map(t=>`<button data-a="pgtpllokal" data-v="${t.id}" data-p="${esc(p.id)}" aria-pressed="${kini===t.id}">${t.nama}</button>`).join("")}</div>`
+ +`<p class="muted" style="margin-top:6px;font-size:.85rem">Template tersimpan piagam ini: <b>${pgTemplatNama(asli)}</b>. Mengganti di sini hanya mengubah pratinjau dan cetakan di perangkat ini, data piagam tidak berubah.</p>`}
+function pgGaleriHtml(){
+ const dummy={judul:"Piagam Penghargaan",nomor:"PMR/2026/001",nama:"Nama Contoh Penerima",kegiatan:"partisipasi dan pengabdiannya dalam kegiatan PMR",tgl:today(),oleh:""};
+ const pilih=pgTemplatValid(st.pgTplGaleri||(st.dv||{}).pgtemplat);
+ return `<div class="card"><h2>Template piagam</h2><p class="muted">Empat template, semuanya bisa digunakan. Ketuk template untuk memilihnya${st.role==="pengurus"?" saat menerbitkan piagam":""}${st.pgLihat?" dan menerapkannya ke piagam yang sedang dibuka (tampilan lokal)":""}.</p>`
+ +`<div class="pg-galeri">${PG_TEMPLAT.map(t=>`<button class="pg-galeri-item" data-a="pgtplgaleri" data-v="${t.id}" aria-pressed="${pilih===t.id}">${piagamSheetHtml(dummy,t.id).replace('class="pg-sheet','class="pg-sheet pg-mini')}<span class="pg-galeri-nama">${t.nama}</span><span class="pg-galeri-ket">${t.ket}</span></button>`).join("")}</div></div>`;
+}
 function pgItemSaya(p){
  const lihat=st.pgLihat===p.id;
  return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(p.judul||"Piagam")}</b><span class="muted">${fmtD(p.tgl)}</span></div>
  <div style="margin-top:6px">${esc(p.kegiatan||"")}</div>
- <p class="muted" style="margin-top:4px">Nomor ${esc(p.nomor||"-")}${p.oleh?" · Diterbitkan oleh "+esc(p.oleh):""}</p>
+ <p class="muted" style="margin-top:4px">Nomor ${esc(p.nomor||"-")} · Template ${pgTemplatNama(p.templat)}${p.oleh?" · Diterbitkan oleh "+esc(p.oleh):""}</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button data-a="pglihat" data-v="${esc(p.id)}" aria-expanded="${lihat}">${lihat?"Tutup piagam":"Lihat piagam"}</button><button class="primary" data-a="pgcetak" data-v="${esc(p.id)}">Cetak / PDF</button></div>
- ${lihat?piagamSheetHtml(p)+`<p class="muted" style="margin-top:10px;font-size:.85rem">Tekan Cetak / PDF, lalu pilih printer atau "Simpan sebagai PDF". Pengaturan terbaik: orientasi <b>Landscape</b>, ukuran <b>A4</b>, skala <b>Fit / Sesuaikan</b>, margin <b>Tidak ada</b>, dan <b>grafis latar</b> aktif agar motif batik tercetak. Garis tanda tangan Ketua dan Pembina diisi tanda tangan basah setelah dicetak.</p>`:""}
+ ${lihat?pgTplRow(p)+piagamSheetHtml(p,pgTplLokal(p))+`<p class="muted" style="margin-top:10px;font-size:.85rem">Tekan Cetak / PDF, lalu pilih printer atau "Simpan sebagai PDF". Pengaturan terbaik: orientasi <b>Landscape</b>, ukuran <b>A4</b>, skala <b>Fit / Sesuaikan</b>, margin <b>Tidak ada</b>, dan <b>grafis latar</b> aktif agar motif batik tercetak. Garis tanda tangan Ketua dan Pembina diisi tanda tangan basah setelah dicetak.</p>`:""}
  </div>`;
 }
 function pgAnggotaView(){
  const L=piagamSaya(D.piagam,st.me);
- return `<div class="card"><h2>Piagam saya</h2>
+ return pgGaleriHtml()+`<div class="card"><h2>Piagam saya</h2>
  <p class="muted" style="margin-bottom:6px">Piagam penghargaan yang diterbitkan kepengurusan untuk Anda. Hanya piagam Anda sendiri yang tampil di sini.</p>
  ${L.length?L.map(pgItemSaya).join(""):`<p class="muted" style="margin-top:10px">Belum ada piagam untuk Anda. Piagam dari kepengurusan akan tampil di sini dan bisa dicetak atau disimpan sebagai PDF. Bila pengurus sudah menerbitkan tetapi daftar kosong, aturan Firestore terbaru mungkin belum diterbitkan.</p>`}</div>`;
 }
@@ -1510,7 +1604,7 @@ function pgItemPengurus(p){
  return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span><b>${esc(p.nama||"Anggota")}</b>${p.kode?` <span class="muted">(${esc(p.kode)})</span>`:""}</span><span class="pill${p.aktif?"":" al"}">${p.aktif?"Aktif":"Dicabut"}</span></div>
  <div style="margin-top:6px"><b>${esc(p.judul||"Piagam")}</b> — ${esc(p.kegiatan||"")}</div>
- <p class="muted" style="margin-top:4px">Nomor ${esc(p.nomor||"-")} · ${fmtD(p.tgl)}${p.oleh?" · Oleh "+esc(p.oleh):""}</p>
+ <p class="muted" style="margin-top:4px">Nomor ${esc(p.nomor||"-")} · ${fmtD(p.tgl)} · Template ${pgTemplatNama(p.templat)}${p.oleh?" · Oleh "+esc(p.oleh):""}</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
  <button data-a="pglihat" data-v="${esc(p.id)}" aria-expanded="${lihat}">${lihat?"Tutup":"Lihat"}</button>
  <button data-a="pgcetak" data-v="${esc(p.id)}">Cetak / PDF</button>
@@ -1519,7 +1613,7 @@ function pgItemPengurus(p){
  ${st.cf==="pg:"+p.id?`<button class="primary" data-a="pghapus" data-v="${esc(p.id)}"${st.busy?" disabled":""}>Ya, hapus permanen</button> <button data-a="batal">Batal</button>`:`<button data-a="pghapusx" data-v="${esc(p.id)}">Hapus</button>`}
  </div>
  ${p.aktif?"":`<p class="muted" style="margin-top:8px;font-size:.85rem">Piagam dicabut tidak tampil ke anggota; riwayatnya tetap di daftar ini sampai dihapus permanen.</p>`}
- ${lihat?piagamSheetHtml(p)+`<p class="muted" style="margin-top:10px;font-size:.85rem">Pengaturan cetak terbaik: orientasi <b>Landscape</b>, ukuran <b>A4</b>, skala <b>Fit / Sesuaikan</b>, margin <b>Tidak ada</b>, dan <b>grafis latar</b> aktif agar motif batik tercetak.</p>`:""}
+ ${lihat?pgTplRow(p)+piagamSheetHtml(p,pgTplLokal(p))+`<p class="muted" style="margin-top:10px;font-size:.85rem">Pengaturan cetak terbaik: orientasi <b>Landscape</b>, ukuran <b>A4</b>, skala <b>Fit / Sesuaikan</b>, margin <b>Tidak ada</b>, dan <b>grafis latar</b> aktif agar motif batik tercetak.</p>`:""}
  </div>`;
 }
 function pgPengurusView(){
@@ -1533,11 +1627,12 @@ function pgPengurusView(){
  <label for="pgjudul">Judul piagam</label><input id="pgjudul" data-dv="1" maxlength="120" autocomplete="off" placeholder="Contoh: Piagam Penghargaan" value="${esc(dv.pgjudul||"Piagam Penghargaan")}">
  <label for="pgkeg">Kegiatan / pencapaian</label><textarea id="pgkeg" data-dv="1" rows="3" maxlength="160" placeholder="Contoh: partisipasi aktif sebagai petugas P3K pada kegiatan donor darah">${esc(dv.pgkeg||"")}</textarea>
  <label for="pgtgl">Tanggal piagam</label><input id="pgtgl" data-dv="1" type="date" value="${esc(dv.pgtgl||t)}">
+ <label for="pgtemplat">Template piagam</label><select id="pgtemplat" data-dv="1">${PG_TEMPLAT.map(t=>`<option value="${t.id}"${pgTemplatValid(dv.pgtemplat)===t.id?" selected":""}>${t.nama} — ${t.ket}</option>`).join("")}</select>
  <label for="pgno">Nomor piagam</label><input id="pgno" data-dv="1" maxlength="40" autocomplete="off" value="${esc(dv.pgno||saran)}">
  <p class="muted" style="margin:-6px 0 12px;font-size:.85rem">Nomor terisi saran urut tahun ini (${esc(saran)}) dan bisa diubah. Kosongkan untuk memakai saran sesuai tahun tanggal piagam. Piagam langsung tampil ke anggota penerima dan bisa dicetaknya.</p>
  <p class="err" id="pgerr" hidden></p><button class="primary" data-a="pgbuat"${st.busy?" disabled":""}>Terbitkan piagam</button> <button data-a="pgformx">Batal</button></div>`
  :`<div class="card"><button class="primary" data-a="pgform" style="width:100%;padding:12px">Terbitkan piagam baru</button><p class="muted" style="margin-top:10px">Piagam digital untuk anggota: anggota melihat piagamnya sendiri, lalu mencetak atau menyimpannya sebagai PDF. Bila piagam yang sudah diterbitkan tidak muncul, aturan Firestore terbaru mungkin belum diterbitkan.</p></div>`;
- return form+`<div class="card"><h2>Piagam terbit</h2>
+ return pgGaleriHtml()+form+`<div class="card"><h2>Piagam terbit</h2>
  <p class="muted" style="margin-bottom:6px">${L.length} piagam · ${nAktif} aktif · ${L.length-nAktif} dicabut. Mencabut menyembunyikan piagam dari anggota tanpa menghapus riwayatnya.</p>
  ${L.length?L.map(pgItemPengurus).join(""):`<p class="muted" style="margin-top:10px">Belum ada piagam diterbitkan.</p>`}</div>`;
 }
@@ -2177,7 +2272,7 @@ function fiturView(){const pg=st.role==="pengurus",F=[
  ["kuis","Kuis & badge","Kerjakan kuis materi, lihat pembahasan, kumpulkan badge."],
  ["keg","Kegiatan & piket","RSVP ikut/tidak ikut kegiatan dan jadwal piket UKS."],
  ["asp","Aspirasi","Kirim aspirasi (boleh anonim), lihat status dan balasan pengurus."],
- ["piagam","Piagam","Lihat dan cetak piagam penghargaan bermotif batik sulur daun, ciri khas PMR Delta SMAN 8 Kabupaten Tangerang."],
+ ["piagam","Piagam","Lihat dan cetak piagam penghargaan PMR Delta SMAN 8 Kabupaten Tangerang dengan 4 pilihan template: Batik Sulur, Biru Modern, Navy Emas, dan Pita Marun."],
  ["pdf",pg?"Tanda tangan digital":"Verifikasi dokumen",pg?"Ajukan dokumen, tanda tangan, dan beri kode verifikasi.":"Periksa keaslian dokumen dengan kode verifikasi."],
  ["bell","SOS dan notifikasi","Kirim sinyal darurat — tersimpan dan terkirim otomatis saat internet kembali bila sedang offline — dan terima pemberitahuan."],
  ["user","Profil","Atur foto dan data diri kamu."],
@@ -3370,23 +3465,34 @@ Object.assign(A,{
   let nomor=(($("pgno")||{}).value||"").trim().slice(0,40);
   if(!nomor)nomor=piagamSaran(D.piagam,tgl.slice(0,4));
   if((D.piagam||[]).some(x=>x.nomor===nomor))return bad("Nomor "+nomor+" sudah dipakai piagam lain. Ubah nomornya.");
+  const templat=pgTemplatValid((($("pgtemplat")||{}).value||"")||(st.dv||{}).pgtemplat);
   st.busy=true;render(false);
-  try{await addDoc(collection(db,"piagam"),{kode:a.kode,nama:String(a.nama||"").slice(0,60),
-    judul,kegiatan,tgl,nomor,oleh:(myName()||"Pengurus").slice(0,60),aktif:true,waktu:serverTimestamp()});
-   st.pgform=false;st.dv={...(st.dv||{}),pgkode:"",pgjudul:"Piagam Penghargaan",pgkeg:"",pgtgl:"",pgno:""};
-   st.msg="Piagam "+nomor+" untuk "+a.nama+" diterbitkan. Anggota bisa melihat dan mencetaknya dari menu Piagam.";
+  const data={kode:a.kode,nama:String(a.nama||"").slice(0,60),
+    judul,kegiatan,tgl,nomor,oleh:(myName()||"Pengurus").slice(0,60),aktif:true,waktu:serverTimestamp()};
+  let tplTersimpan=true;
+  try{try{await addDoc(collection(db,"piagam"),{...data,templat})}
+   catch(er1){if(!er1||er1.code!=="permission-denied")throw er1;
+    /* Rules lama belum mengenal field templat: terbitkan tanpa field agar
+       tidak gagal total; template tampil Batik Sulur sampai rules baru
+       diterbitkan pemilik. */
+    tplTersimpan=false;await addDoc(collection(db,"piagam"),data)}
+   st.pgform=false;st.dv={...(st.dv||{}),pgkode:"",pgjudul:"Piagam Penghargaan",pgkeg:"",pgtgl:"",pgno:"",pgtemplat:templat};
+   st.msg="Piagam "+nomor+" untuk "+a.nama+" diterbitkan"+(tplTersimpan?" dengan template "+pgTemplatNama(templat):"")+". Anggota bisa melihat dan mencetaknya dari menu Piagam."+(tplTersimpan?"":" Catatan: pilihan template belum tersimpan karena aturan Firestore terbaru belum diterbitkan, jadi piagam tampil dengan template Batik Sulur.");
    jejak("terbit_piagam",a.nama+" ("+a.kode+"), "+nomor+": "+judul);
   }catch(er){st.msg="Gagal menerbitkan piagam: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
   st.busy=false;render(false);
  },
  pglihat(d){st.pgLihat=st.pgLihat===d.v?null:d.v;render(false)},
+ pgtplgaleri(d){const t=pgTemplatValid(d.v);st.pgTplGaleri=t;st.dv={...(st.dv||{}),pgtemplat:t};
+  if(st.pgLihat){st.pgTplLocal={...(st.pgTplLocal||{}),[st.pgLihat]:t}}render(false)},
+ pgtpllokal(d){st.pgTplLocal={...(st.pgTplLocal||{}),[d.p]:pgTemplatValid(d.v)};st.pgTplGaleri=pgTemplatValid(d.v);render(false)},
  pgcetak(d){
   const p=(D.piagam||[]).find(x=>x.id===d.v);if(!p)return;
   if(st.role!=="pengurus"&&!(p.kode===st.me&&p.aktif===true)){
    st.msg="Piagam ini tidak bisa dicetak dari akun Anda.";return render(false)}
   let el=document.getElementById("pgprint");
   if(!el){el=document.createElement("div");el.id="pgprint";document.body.appendChild(el)}
-  el.innerHTML=piagamCetakHtml(p);document.body.classList.add("pgcetak");
+  el.innerHTML=piagamCetakHtml(p,pgTplLokal(p));document.body.classList.add("pgcetak");
   const bersih=()=>{document.body.classList.remove("pgcetak");removeEventListener("afterprint",bersih)};
   addEventListener("afterprint",bersih);
   setTimeout(()=>{try{window.print()}catch(e){bersih()}setTimeout(bersih,1000)},50);
@@ -3432,7 +3538,8 @@ app.addEventListener("change",e=>{const t=e.target;
  if(t&&t.name&&/^kq\d+$/.test(t.name)){st.kjawab=st.kjawab||{};st.kjawab[+t.name.slice(2)]=+t.value}
  if(t&&t.id==="kmat"){st.dv=st.dv||{};st.dv.kmat=t.value}
  if(t&&t.id==="pkang"){st.dv=st.dv||{};st.dv.pkang=t.value}
- if(t&&t.id==="pgkode"){st.dv=st.dv||{};st.dv.pgkode=t.value}});
+ if(t&&t.id==="pgkode"){st.dv=st.dv||{};st.dv.pgkode=t.value}
+ if(t&&t.id==="pgtemplat"){st.dv=st.dv||{};st.dv.pgtemplat=t.value;st.pgTplGaleri=t.value}});
 let _mo=false,_pass=false;
 app.addEventListener("click",e=>{if(_pass)return;const b=e.target.closest('[data-a="mode"],[data-a="daftar"],[data-a="akt"]'),c=app.querySelector(".gcard");
  if(_mo&&c){e.stopImmediatePropagation();e.preventDefault();return}

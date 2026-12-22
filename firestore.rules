@@ -532,7 +532,7 @@ service cloud.firestore {
     //   terbaca pemiliknya lewat query, tetapi aplikasi tidak
     //   menampilkannya ke anggota; riwayatnya untuk pengurus.
     function piagamOk() {
-      return request.resource.data.keys().hasOnly(['kode','nama','judul','kegiatan','tgl','nomor','oleh','aktif','waktu'])
+      return request.resource.data.keys().hasOnly(['kode','nama','judul','kegiatan','tgl','nomor','oleh','aktif','waktu','templat'])
         && request.resource.data.keys().hasAll(['kode','nama','judul','kegiatan','tgl','nomor','oleh','aktif','waktu'])
         && request.resource.data.kode is string
         && request.resource.data.kode.size() > 0 && request.resource.data.kode.size() <= 20
@@ -547,6 +547,8 @@ service cloud.firestore {
         && request.resource.data.nomor.size() > 0 && request.resource.data.nomor.size() <= 40
         && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
         && request.resource.data.aktif is bool
+        && (!('templat' in request.resource.data)
+            || request.resource.data.templat in ['sulur','biru','navy','pita'])
         && request.resource.data.waktu == request.time;
     }
     match /piagam/{id} {

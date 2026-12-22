@@ -17,7 +17,7 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 - Kuis materi dengan pembahasan dan badge (Sempurna, Cerdas Materi, Rajin Beruntun, Bintang Bulan Ini)
 - Kegiatan dengan RSVP ikut/tidak ikut dan jadwal piket UKS
 - Aspirasi ke kepengurusan, bisa anonim, dengan status dan balasan
-- Piagam digital bermotif batik sulur daun, ciri khas PMR Delta SMAN 8 Kabupaten Tangerang, bisa dicetak/disimpan PDF
+- Piagam digital PMR Delta SMAN 8 Kabupaten Tangerang dengan 4 pilihan template (Batik Sulur, Biru Modern, Navy Emas, Pita Marun) lewat menu galeri template, bisa dicetak/disimpan PDF
 - Pengumuman, agenda kegiatan, struktur kepengurusan, pemilihan, dan perpustakaan dengan Tanya Materi AI (menjawab hanya dari isi materi PMR)
 - Tombol SOS dan notifikasi, termasuk saat aplikasi tertutup (SOS, pengumuman, agenda baru, dan keputusan izin); SOS yang ditekan saat offline tersimpan dan terkirim otomatis saat internet kembali
 
