@@ -1,1 +1,32 @@
-
+name: Build APK Siaga Delta (debug)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'public/**', 'capacitor.config.json', 'package.json']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '21' }
+      - name: Pasang dependensi dan sinkronkan Capacitor
+        run: |
+          npm install
+          npx cap sync android
+      - name: Buat ikon/splash logo Siaga Delta
+        run: |
+          pip install pillow
+          python3 scripts/generate-logo.py
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.8.2' }
+      - name: Build APK debug
+        working-directory: android
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: siaga-delta-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
