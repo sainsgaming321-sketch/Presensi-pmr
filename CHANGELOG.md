@@ -4,6 +4,12 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.64.0]
+
+### Diubah
+- **Menu bawah sticky dan smooth scrolling di semua tempat**: menu navigasi bawah kaca kini ditegaskan selalu menempel (fixed) dan terlihat saat halaman digulir, dengan jarak aman safe-area HP, padding bawah konten agar isi terakhir tidak tertutup, tombol SOS tetap di atas menu dan tidak bertabrakan, serta indikator menu aktif yang lebih jelas (label tebal dan titik bercahaya). Header ringkas di atas tetap muncul menempel saat digulir.
+- Guliran dibuat mulus menyeluruh: halaman utama, pindah menu (kembali ke atas dengan halus, bukan melompat), tautan anchor, panel menu, modal, dan daftar/tabel yang bisa digulir, lengkap dengan `scroll-padding` agar tujuan anchor tidak tertutup header/menu bawah. Pengaturan `prefers-reduced-motion` mematikan guliran mulus. Cetak piagam/laporan tetap tidak menampilkan menu, header, dan tombol SOS. Aturan Firestore tidak berubah.
+
 ## [2.63.0]
 
 ### Ditambahkan
