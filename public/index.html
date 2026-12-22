@@ -564,6 +564,30 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
  #lapprint td.r,#lapprint th.r{text-align:right}
  #lapprint .muted{color:#444}
 }
+/* v2.59.0 piagam digital: lembar piagam selalu putih-hitam (seperti kertas)
+   agar terbaca di mode gelap dan saat dicetak hitam-putih. */
+.pg-sheet{background:#fff;color:#111;border:3px double #111;border-radius:6px;padding:26px 20px;text-align:center;font-family:Georgia,'Times New Roman',serif;margin-top:12px}
+.pg-sheet .pg-cross{width:40px;height:40px;margin:0 auto 8px;color:#111}
+.pg-sheet .pg-org{letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin:0}
+.pg-sheet .pg-judul{font-size:1.7rem;margin:10px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+.pg-sheet .pg-nomor{margin:0 0 14px;font-size:.9rem}
+.pg-sheet .pg-untuk{margin:0;font-style:italic}
+.pg-sheet .pg-nama{font-size:1.9rem;font-weight:700;margin:8px 0;text-decoration:underline;text-underline-offset:6px;overflow-wrap:anywhere}
+.pg-sheet .pg-isi{margin:0 auto;max-width:560px;line-height:1.6;overflow-wrap:anywhere}
+.pg-sheet .pg-tgl{margin:16px 0 0}
+.pg-sheet .pg-ttd{display:flex;justify-content:space-between;gap:24px;margin-top:34px;text-align:center}
+.pg-sheet .pg-ttd>div{flex:1}
+.pg-sheet .pg-garis{border-bottom:1px solid #111;height:56px;margin:0 8px 6px}
+#pgprint{display:none;page:pgpage}
+@page pgpage{size:A4 landscape;margin:12mm}
+@media print{
+ body.pgcetak>*{display:none!important}
+ body.pgcetak>#pgprint{display:block!important;color:#000;background:#fff;padding:0}
+ #pgprint .pg-sheet{border:3px double #000;color:#000;background:#fff;margin:0;padding:36px 44px}
+ #pgprint .pg-judul{font-size:26pt}
+ #pgprint .pg-nama{font-size:30pt}
+ #pgprint .pg-isi{font-size:13pt;max-width:none}
+}
 
 /* Paket 1: Liquid glass (variabel + .lg) */
 :root{--lg-bg:rgba(255,255,255,.94);--lg-bg-hover:rgba(255,255,255,1);--lg-border:rgba(20,33,61,.18);--lg-border-hover:rgba(20,33,61,.34);--lg-shadow:0 8px 32px rgba(20,33,61,.10);--lg-shadow-hover:0 12px 40px rgba(20,33,61,.16);--lg-blur:blur(16px) saturate(160%);--lg-radius:20px;--lg-inner-glow:inset 0 1px 1px rgba(255,255,255,.7)}
@@ -804,7 +828,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.56.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.59.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -946,13 +970,13 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.56.0",PEMBUAT="Rannsky";
+const VERSI="2.59.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
 function splashHide(){if(splashGone)return;splashGone=true;const sp=document.getElementById("splash");if(!sp)return;const w=Math.max(0,1900-(Date.now()-(window.__t0||0)));setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)},w)}
 let P={buka:false},G={ada:false},PD={buka:true},AK={buka:true},KT={pengurus:"",ketua:""},unM=null; let KW={},KWok=false,ANGWA={},migJalan=false,KTada=false,KTjalan=false,KThapus=false;
-let D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[]},unsub=[],loginList=[],loginErr="";
+let D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[],aspirasi:[],piagam:[]},unsub=[],loginList=[],loginErr="";
 
 /* Data */
 const isOpen=()=>D.sesi.some(s=>s.tgl===today()&&s.buka);
@@ -1029,11 +1053,18 @@ function berandaSaya(){
  const izHtml=iz?`<p style="margin-top:10px"><b>Pengajuan terakhir:</b> ${iz.jenis==="sakit"?"Sakit":iz.jenis==="manual"?"Absen manual":"Izin"} ${fmtD(iz.tgl)} <span class="pill ${pc}">${iz.status==="menunggu"?"Menunggu":iz.status==="disetujui"?"Disetujui":"Ditolak"}</span></p>`:"";
  const badge=badgeHitung({hasil:(D.kuishasil||[]).filter(h=>h.uid===st.uid),streak:b.streak,persenBulan:b.persen,nBulan:b.n});
  const badgeHtml=badge.length?`<p style="margin-top:12px"><b>Badge Anda:</b><br>${badgeChips(badge)}</p>`:"";
+ const kg=kegHitung(D.kegiatan,D.rsvp,st.uid,today()),pk=piketSaya(D.piket,st.me,today());
+ const ingat=[pk.pengingat?`Piket UKS Anda ${fmtD(pk.terdekat.tgl)} (${pk.selisih===0?"hari ini":pk.selisih===1?"besok":pk.selisih+" hari lagi"})`:"",
+  ...kg.besokBelum.map(k=>`Kegiatan besok &quot;${esc(k.judul)}&quot; belum Anda RSVP`)].filter(Boolean);
+ const ingatHtml=ingat.length?`<p style="margin-top:12px"><b>Pengingat:</b> ${ingat.join(" · ")}.</p>`:"";
  const pintas=[bisaPerpus()?`<button data-a="lib">Perpustakaan &amp; Tanya Materi</button>`:"",
   `<button data-a="go" data-v="kuis">Kuis &amp; badge</button>`,
+  `<button data-a="go" data-v="keg">Kegiatan &amp; piket</button>`,
+  `<button data-a="go" data-v="asp">Aspirasi</button>`,
+  `<button data-a="go" data-v="piagam">Piagam</button>`,
   `<button data-a="go" data-v="png">Pengumuman${pngBaru()?" ("+pngBaru()+" baru)":""}</button>`,
   `<button data-a="nav" data-v="riw">Riwayat &amp; ajukan izin</button>`].filter(Boolean).join(" ");
- return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${badgeHtml}${ag}${izHtml}
+ return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${badgeHtml}${ingatHtml}${ag}${izHtml}
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${pintas}</div>
  ${offHidup()?"":`<p class="muted" style="margin-top:10px;font-size:.85rem">Anda sedang offline. Yang tampil adalah data terakhir di perangkat ini.</p>`}</div>`}
 /* ===== Kuis materi & badge =====
@@ -1145,6 +1176,260 @@ function kuisPengurusView(){
  return form+daftar;
 }
 function kuisView(){return st.role==="pengurus"?kuisPengurusView():kuisAnggotaView()}
+/* ===== Kegiatan & RSVP + Jadwal piket UKS =====
+   Terpisah dari Agenda lama (koleksi agenda, layar agd) karena kegiatan
+   ini punya RSVP ikut/tidak ikut per anggota. Privasi: anggota hanya
+   membaca RSVP miliknya sendiri (rules + query where uid), jadi jumlah
+   peserta dan nama peserta hanya tampil untuk pengurus; anggota cukup
+   melihat pilihan RSVP-nya sendiri. Jadwal piket memang internal
+   organisasi: semua pengguna login melihat tanggal + nama petugas.
+   Fungsi kegHitung/piketSaya/rsvpRekap murni agar bisa diuji mock. */
+IC.keg=ic('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>');
+function selisihHari(dari,ke){return Math.round((new Date(ke+"T00:00")-new Date(dari+"T00:00"))/864e5)}
+/* Kegiatan mendatang terurut tanggal/jam + status RSVP saya.
+   RSVP anggota lain diabaikan di sini (dan memang tidak terbaca rules). */
+function kegHitung(kegiatan,rsvp,uid,hariIni){
+ const saya=new Map((rsvp||[]).filter(r=>r&&r.uid===uid&&(r.status==="ikut"||r.status==="tidak")).map(r=>[r.kegId,r.status]));
+ const valid=(kegiatan||[]).filter(k=>k&&/^\d{4}-\d{2}-\d{2}$/.test(k.tgl||""));
+ const urut=(a,b)=>a.tgl.localeCompare(b.tgl)||String(a.jam||"").localeCompare(String(b.jam||""))||String(a.judul||"").localeCompare(String(b.judul||""));
+ const petakan=k=>({...k,statusSaya:saya.get(k.id)||null,selisih:selisihHari(hariIni,k.tgl)});
+ const mendatang=valid.filter(k=>k.tgl>=hariIni).sort(urut).map(petakan);
+ const lewat=valid.filter(k=>k.tgl<hariIni).sort((a,b)=>urut(b,a)).map(petakan);
+ return {mendatang,lewat,besokBelum:mendatang.filter(k=>k.selisih===1&&!k.statusSaya)};
+}
+/* Rekap RSVP satu kegiatan (untuk pengurus yang membaca semua RSVP). */
+function rsvpRekap(rsvp,kegId){
+ const L=(rsvp||[]).filter(r=>r&&r.kegId===kegId&&(r.status==="ikut"||r.status==="tidak"))
+  .sort((a,b)=>String(a.nama||"").localeCompare(String(b.nama||"")));
+ return {ikut:L.filter(r=>r.status==="ikut"),tidak:L.filter(r=>r.status==="tidak")};
+}
+/* Jadwal piket mendatang + giliran saya terdekat.
+   pengingat = giliran saya dalam 7 hari ke depan (termasuk hari ini). */
+function piketSaya(piket,kode,hariIni){
+ const mendatang=(piket||[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.tgl||"")&&x.tgl>=hariIni)
+  .sort((a,b)=>a.tgl.localeCompare(b.tgl)||String(a.nama||"").localeCompare(String(b.nama||"")));
+ const saya=kode?mendatang.filter(x=>x.kode===kode):[];
+ const terdekat=saya[0]||null,selisih=terdekat?selisihHari(hariIni,terdekat.tgl):null;
+ return {mendatang,saya,terdekat,selisih,pengingat:terdekat!==null&&selisih<=7};
+}
+const kegKapan=k=>fmtD(k.tgl)+(k.selisih===0?" · Hari ini":k.selisih===1?" · Besok":k.selisih>1?" · "+k.selisih+" hari lagi":"");
+function kegItem(k,adm){
+ const kepala=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(k.judul)}</b>${adm?"":k.statusSaya?`<span class="pill${k.statusSaya==="tidak"?" al":""}">${k.statusSaya==="ikut"?"Anda ikut":"Anda tidak ikut"}</span>`:`<span class="pill bl">Belum RSVP</span>`}</div>
+ <p class="muted" style="margin:6px 0">${kegKapan(k)}${k.jam?" · "+esc(k.jam):""}${k.tempat?" · "+esc(k.tempat):""}</p>${k.deskripsi?`<p style="white-space:pre-wrap;margin:0 0 8px">${esc(k.deskripsi)}</p>`:""}`;
+ if(adm){
+  const r=rsvpRekap(D.rsvp,k.id),nama=L=>L.length?L.map(x=>esc(x.nama||"-")+(x.kode?` <span class="muted">(${esc(x.kode)})</span>`:"")).join(", "):'<span class="muted">-</span>';
+  return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${kepala}
+  <p class="muted" style="margin:0 0 8px">${r.ikut.length} ikut · ${r.tidak.length} tidak ikut${k.oleh?" · Oleh "+esc(k.oleh):""}</p>
+  <details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--accent);font-weight:500">Rekap RSVP (${r.ikut.length+r.tidak.length} anggota)</summary>
+  <p style="margin-top:8px"><b>Ikut (${r.ikut.length}):</b> ${nama(r.ikut)}<br><b>Tidak ikut (${r.tidak.length}):</b> ${nama(r.tidak)}</p></details>
+  ${st.cf==="keg:"+k.id?`<button class="primary" data-a="keghapus" data-v="${esc(k.id)}">Ya, hapus kegiatan &amp; RSVP-nya</button> <button data-a="batal">Batal</button>`:`<button data-a="keghapusx" data-v="${esc(k.id)}">Hapus kegiatan</button>`}</div>`;
+ }
+ const lewat=k.selisih<0;
+ return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${kepala}
+ ${lewat?`<p class="muted">Kegiatan sudah lewat.</p>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button${k.statusSaya==="ikut"?' class="primary"':""} aria-pressed="${k.statusSaya==="ikut"}" data-a="rsvp" data-v="${esc(k.id)}" data-s="ikut"${st.busy?" disabled":""}>Ikut</button><button${k.statusSaya==="tidak"?' class="primary"':""} aria-pressed="${k.statusSaya==="tidak"}" data-a="rsvp" data-v="${esc(k.id)}" data-s="tidak"${st.busy?" disabled":""}>Tidak ikut</button></div>`}</div>`;
+}
+function kegView(){
+ const adm=st.role==="pengurus",t=today(),dv=st.dv||{};
+ const kg=kegHitung(D.kegiatan,D.rsvp,st.uid,t),pk=piketSaya(D.piket,st.me,t);
+ const formKeg=!adm?"":st.kegform?`<div class="card"><h2>Buat kegiatan baru</h2>
+ <label for="kgj">Nama kegiatan</label><input id="kgj" data-dv="1" maxlength="120" autocomplete="off" placeholder="Contoh: Latihan gabungan &amp; bakti sosial" value="${esc(dv.kgj||"")}">
+ <label for="kgt">Tanggal</label><input id="kgt" data-dv="1" type="date" min="${t}" value="${esc(dv.kgt||t)}">
+ <label for="kgjm">Jam (opsional)</label><input id="kgjm" data-dv="1" maxlength="20" placeholder="Contoh: 15.30 WIB" autocomplete="off" value="${esc(dv.kgjm||"")}">
+ <label for="kgtp">Tempat (opsional)</label><input id="kgtp" data-dv="1" maxlength="100" autocomplete="off" value="${esc(dv.kgtp||"")}">
+ <label for="kgd">Keterangan (opsional)</label><textarea id="kgd" data-dv="1" rows="3" maxlength="1000">${esc(dv.kgd||"")}</textarea>
+ <p class="muted" style="margin:-6px 0 12px;font-size:.85rem">Anggota menjawab Ikut / Tidak ikut dari menu Kegiatan &amp; piket. Rekap nama peserta hanya terlihat pengurus.</p>
+ <p class="err" id="kgerr" hidden></p><button class="primary" data-a="kegbuat"${st.busy?" disabled":""}>Simpan kegiatan</button> <button data-a="kegformx">Batal</button></div>`
+ :`<div class="card"><button class="primary" data-a="kegform" style="width:100%;padding:12px">Buat kegiatan baru</button><p class="muted" style="margin-top:10px">Kegiatan dengan RSVP ikut/tidak ikut. Berbeda dari Agenda biasa yang hanya pengumuman jadwal. Bila kegiatan yang sudah dibuat tidak muncul, aturan Firestore terbaru mungkin belum diterbitkan.</p></div>`;
+ const daftarKeg=`<div class="card"><h2>Kegiatan mendatang</h2>${adm?"":`<p class="muted" style="margin-bottom:4px">Pilih Ikut atau Tidak ikut untuk tiap kegiatan. Jumlah peserta hanya terlihat pengurus; Anda melihat pilihan Anda sendiri.</p>`}${kg.mendatang.length?kg.mendatang.map(k=>kegItem(k,adm)).join(""):`<p class="muted">Belum ada kegiatan mendatang.${adm?" Buat kegiatan pertama dari tombol di atas.":" Kegiatan dari kepengurusan akan muncul di sini."}</p>`}</div>`
+  +(adm&&kg.lewat.length?`<div class="card"><h2>Kegiatan sudah lewat</h2>${kg.lewat.slice(0,15).map(k=>kegItem(k,adm)).join("")}</div>`:"");
+ const anggotaOpsi=[...D.anggota].filter(a=>!a.akunDihapus&&a.kode).sort((a,b)=>String(a.nama||"").localeCompare(String(b.nama||"")));
+ const formPik=!adm?"":st.pikform?`<div class="card"><h2>Tambah jadwal piket UKS</h2>
+ <label for="pktgl">Tanggal piket</label><input id="pktgl" data-dv="1" type="date" min="${t}" value="${esc(dv.pktgl||t)}">
+ <label for="pkang">Anggota petugas</label><select id="pkang" data-dv="1"><option value="">Pilih anggota</option>${anggotaOpsi.map(a=>`<option value="${esc(a.kode)}"${dv.pkang===a.kode?" selected":""}>${esc(a.nama)} (${esc(a.kode)})</option>`).join("")}</select>
+ <label for="pkket">Keterangan (opsional)</label><input id="pkket" data-dv="1" maxlength="200" autocomplete="off" placeholder="Contoh: Piket UKS jam istirahat pertama" value="${esc(dv.pkket||"")}">
+ <p class="err" id="pkerr" hidden></p><button class="primary" data-a="pikbuat"${st.busy?" disabled":""}>Simpan piket</button> <button data-a="pikformx">Batal</button></div>`
+ :`<div class="card"><button class="primary" data-a="pikform" style="width:100%;padding:12px">Tambah jadwal piket UKS</button></div>`;
+ const sayaHtml=!adm&&pk.terdekat?`<div style="padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px"><b>Giliran piket Anda terdekat: ${fmtD(pk.terdekat.tgl)}${pk.selisih===0?" (hari ini)":pk.selisih===1?" (besok)":" ("+pk.selisih+" hari lagi)"}</b>${pk.terdekat.ket?`<div class="muted">${esc(pk.terdekat.ket)}</div>`:""}</div>`:"";
+ const daftarPik=`<div class="card"><h2>Jadwal piket UKS</h2>${sayaHtml}${pk.mendatang.length?pk.mendatang.slice(0,30).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${fmtD(x.tgl)}</b> · ${esc(x.nama)}${!adm&&x.kode===st.me?' <span class="pill">Anda</span>':""}${x.ket?`<div class="muted">${esc(x.ket)}</div>`:""}</span>${adm?(st.cf==="pik:"+x.id?`<span><button class="primary" data-a="pikhapus" data-v="${esc(x.id)}">Ya, hapus</button> <button data-a="batal">Batal</button></span>`:`<button data-a="pikhapusx" data-v="${esc(x.id)}">Hapus</button>`):""}</div>`).join(""):`<p class="muted">Belum ada jadwal piket mendatang.${adm?" Tambah jadwal dari tombol di atas.":" Jadwal piket dari kepengurusan akan muncul di sini."}</p>`}</div>`;
+ return formKeg+daftarKeg+formPik+daftarPik;
+}
+
+/* ===== Aspirasi anggota =====
+   Anggota mengirim aspirasi (boleh anonim), melihat status dan balasan
+   pengurus untuk aspirasinya sendiri; pengurus membaca semua, menandai
+   dibaca/ditindaklanjuti, membalas, dan menghapus.
+   BATAS ANONIM (jujur): bila anonim, nama dan kode tidak disimpan dan
+   tidak ditampilkan ke pengurus di aplikasi (rules mewajibkan keduanya
+   kosong). Namun uid akun tetap tersimpan agar anggota bisa melihat
+   status/balasan miliknya dan rules bisa membatasi bacaan per pemilik;
+   pengurus yang membuka Firestore Console secara teknis bisa melihat
+   uid itu. Jadi ini bukan anonim mutlak, dan batas itu ditulis di UI.
+   Privasi: anggota hanya membaca aspirasi miliknya (rules + query where
+   uid, dan view menyaring lagi uid sendiri); isi aspirasi tidak pernah
+   ditulis ke jejak perubahan. Fungsi aspUrut/aspLabelStatus murni. */
+IC.asp=ic('<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/>');
+const ASP_STATUS={baru:"Baru",dibaca:"Dibaca",ditindaklanjuti:"Ditindaklanjuti"};
+const aspLabelStatus=s=>ASP_STATUS[s]||"Tidak diketahui";
+/* Urut terbaru dulu; filter status opsional ("semua"/baru/dibaca/ditindaklanjuti).
+   Item tanpa waktu (baru terkirim, serverTimestamp belum kembali) di atas. */
+function aspUrut(aspirasi,filter){
+ const L=(aspirasi||[]).filter(a=>a&&typeof a.isi==="string"&&(!filter||filter==="semua"||a.status===filter));
+ return L.sort((a,b)=>(((b.waktu&&b.waktu.seconds)||9e9)-((a.waktu&&a.waktu.seconds)||9e9))||String(b.id||"").localeCompare(String(a.id||"")));
+}
+const aspBaruN=aspirasi=>(aspirasi||[]).filter(a=>a&&a.status==="baru").length;
+const aspPill=a=>`<span class="pill${a.status==="baru"?" sk":a.status==="ditindaklanjuti"?"":" bl"}">${aspLabelStatus(a.status)}</span>`;
+const aspTgl=a=>a.waktu&&a.waktu.seconds?fmtD(iso(new Date(a.waktu.seconds*1000))):"Baru saja";
+/* Pengirim untuk pengurus: anonim TIDAK PERNAH menampilkan nama/kode,
+   walau dokumennya (mis. data lama/utak-atik) kebetulan berisi nama. */
+const aspPengirim=a=>a.anonim?`<b>Anonim</b>`:`<b>${esc(a.nama||"Anggota")}</b>${a.kode?` <span class="muted">(${esc(a.kode)})</span>`:""}`;
+const aspBalasan=a=>a.balasan?`<div style="margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px"><b>Balasan pengurus${a.balasOleh?" · "+esc(a.balasOleh):""}</b><div style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${esc(a.balasan)}</div></div>`:"";
+function aspItemSaya(a){
+ return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span>${aspPill(a)}${a.anonim?' <span class="pill bl">Anonim</span>':""}</span><span class="muted">${aspTgl(a)}</span></div>
+ <div style="white-space:pre-wrap;word-break:break-word;margin-top:8px">${esc(a.isi)}</div>${aspBalasan(a)}
+ ${a.status==="baru"?`<div style="margin-top:10px">${st.cf==="asp:"+a.id?`<button class="primary" data-a="asphapus" data-v="${esc(a.id)}">Ya, tarik aspirasi ini</button> <button data-a="batal">Batal</button>`:`<button data-a="asphapusx" data-v="${esc(a.id)}">Tarik aspirasi</button>`}<span class="muted" style="margin-left:8px;font-size:.85rem">Bisa ditarik selama statusnya masih Baru.</span></div>`:""}
+ </div>`;
+}
+function aspItemPengurus(a){
+ const dv=st.dv||{},kunci="aspb-"+a.id,
+  draf=Object.prototype.hasOwnProperty.call(dv,kunci)?dv[kunci]:(a.balasan||"");
+ return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span>${aspPengirim(a)}</span><span>${aspPill(a)} <span class="muted">${aspTgl(a)}</span></span></div>
+ <div style="white-space:pre-wrap;word-break:break-word;margin-top:8px">${esc(a.isi)}</div>${aspBalasan(a)}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+ ${a.status==="baru"?`<button data-a="aspstatus" data-v="${esc(a.id)}" data-s="dibaca"${st.busy?" disabled":""}>Tandai dibaca</button>`:""}
+ ${a.status!=="ditindaklanjuti"?`<button data-a="aspstatus" data-v="${esc(a.id)}" data-s="ditindaklanjuti"${st.busy?" disabled":""}>Tandai ditindaklanjuti</button>`:""}
+ ${st.cf==="asp:"+a.id?`<button class="primary" data-a="asphapus" data-v="${esc(a.id)}">Ya, hapus aspirasi</button> <button data-a="batal">Batal</button>`:`<button data-a="asphapusx" data-v="${esc(a.id)}">Hapus</button>`}
+ </div>
+ <label for="${esc(kunci)}" style="margin-top:12px">${a.balasan?"Ubah balasan":"Balas aspirasi ini"}</label>
+ <textarea id="${esc(kunci)}" data-dv="1" rows="3" maxlength="1000" placeholder="Balasan terlihat oleh pengirim aspirasi">${esc(draf)}</textarea>
+ <button class="primary" data-a="aspbalas" data-v="${esc(a.id)}"${st.busy?" disabled":""}>Kirim balasan</button>
+ </div>`;
+}
+function aspAnggotaView(){
+ const dv=st.dv||{},L=aspUrut((D.aspirasi||[]).filter(a=>a.uid===st.uid));
+ return `<div class="card"><h2>Kirim aspirasi</h2>
+ <p class="muted" style="margin-bottom:10px">Sampaikan saran, kritik, atau usulan untuk PMR. Kepengurusan membaca dan bisa membalas; status dan balasannya tampil di bawah.</p>
+ <label for="aspisi">Isi aspirasi</label><textarea id="aspisi" data-dv="1" rows="4" maxlength="1000" placeholder="Contoh: Usul latihan pertolongan pertama ditambah praktik membalut luka.">${esc(dv.aspisi||"")}</textarea>
+ <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:4px 0 8px"><input id="aspanonim" data-dv="1" type="checkbox" style="width:auto;margin:4px 0 0"${dv.aspanonim?" checked":""}><span><b>Kirim sebagai anonim</b> — nama dan kode Anda tidak disimpan dan tidak ditampilkan ke pengurus di aplikasi.</span></label>
+ <p class="muted" style="margin-bottom:12px;font-size:.85rem">Catatan jujur: ID akun Anda tetap tersimpan agar Anda bisa melihat status dan balasan aspirasi ini, jadi pengurus yang membuka Firestore Console secara teknis bisa melihat ID itu. Anonim di sini berarti nama tidak ditampilkan di aplikasi, bukan anonim mutlak.</p>
+ <p class="err" id="asperr" hidden></p><button class="primary" data-a="aspkirim"${st.busy?" disabled":""}>Kirim aspirasi</button></div>
+ <div class="card"><h2>Aspirasi saya</h2>${L.length?L.map(aspItemSaya).join(""):`<p class="muted">Belum ada aspirasi terkirim. Aspirasi yang Anda kirim beserta status dan balasan pengurus akan tampil di sini. Bila aspirasi yang sudah dikirim tidak muncul, aturan Firestore terbaru mungkin belum diterbitkan.</p>`}</div>`;
+}
+function aspPengurusView(){
+ const F=st.aspFilter||"semua",semua=aspUrut(D.aspirasi),L=aspUrut(D.aspirasi,F),
+  chip=(k,t)=>`<button class="chip" aria-pressed="${F===k}" data-a="aspfilter" data-v="${k}">${t}</button>`;
+ return `<div class="card"><h2>Aspirasi anggota</h2>
+ <p class="muted" style="margin-bottom:10px">${semua.length} aspirasi · ${aspBaruN(semua)} baru belum ditandai dibaca. Aspirasi anonim tampil tanpa nama dan kode. Catatan jujur: ID akun pengirim tetap tersimpan di dokumen (agar pengirim bisa melihat status/balasan), jadi membuka Firestore Console secara teknis bisa memperlihatkan ID itu — jangan pakai itu untuk menebak pengirim anonim.</p>
+ <div>${chip("semua","Semua")}${chip("baru","Baru")}${chip("dibaca","Dibaca")}${chip("ditindaklanjuti","Ditindaklanjuti")}</div>
+ ${L.length?L.map(aspItemPengurus).join(""):`<p class="muted" style="margin-top:14px">${semua.length?"Tidak ada aspirasi dengan status ini.":"Belum ada aspirasi masuk. Bila anggota sudah mengirim tetapi daftar kosong, aturan Firestore terbaru mungkin belum diterbitkan."}</p>`}</div>`;
+}
+function aspView(){return st.role==="pengurus"?aspPengurusView():aspAnggotaView()}
+
+/* ===== Sertifikat/piagam digital =====
+   Pengurus menerbitkan piagam untuk anggota (judul, kegiatan/pencapaian,
+   tanggal, nomor); anggota melihat piagam aktif miliknya sendiri dan
+   mencetaknya (area cetak khusus, hitam-putih terbaca, landscape).
+   Pencabutan = aktif:false, dokumen/riwayat tetap ada dan hanya terlihat
+   pengurus; anggota tidak melihat piagam dicabut maupun piagam anggota
+   lain (rules: baca pengurus semua, anggota hanya kode miliknya lewat
+   pemilikAnggota(kode); query anggota where kode==st.me; view menyaring
+   lagi aktif + kode sendiri). Fungsi piagamNomor/piagamSaya murni. */
+IC.piagam=ic('<circle cx="12" cy="9" r="5.5"/><path d="m12 6.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2L8.8 8.5 11 8.2z"/><path d="m8.8 13.5-2 7.5 5.2-3 5.2 3-2-7.5"/>');
+/* Saran nomor urut tahun berjalan: PMR/<tahun>/<urut 3 digit>.
+   jumlah = banyak piagam yang sudah ada pada tahun itu. */
+function piagamNomor(tahun,jumlah){
+ const t=/^\d{4}$/.test(String(tahun||""))?String(tahun):String(new Date().getFullYear()),
+  n=Math.max(0,Math.floor(+jumlah||0))+1;
+ return "PMR/"+t+"/"+String(n).padStart(3,"0");
+}
+const piagamTahunIni=(list,tahun)=>(list||[]).filter(x=>x&&String(x.tgl||"").slice(0,4)===String(tahun)).length;
+/* Saran nomor yang benar-benar bebas: mulai dari jumlah piagam tahun itu,
+   naik terus bila nomornya sudah dipakai (mis. nomor lama loncat/dicabut). */
+function piagamSaran(list,tahun){
+ const dipakai=new Set((list||[]).map(x=>x&&x.nomor));let n=piagamTahunIni(list,tahun),no;
+ do{no=piagamNomor(tahun,n);n++}while(dipakai.has(no));
+ return no;
+}
+const pgUrut=(a,b)=>String(b.tgl||"").localeCompare(String(a.tgl||""))
+ ||(((b.waktu&&b.waktu.seconds)||0)-((a.waktu&&a.waktu.seconds)||0))
+ ||String(b.id||"").localeCompare(String(a.id||""));
+/* Piagam aktif milik satu anggota saja, terbaru dulu. Piagam dicabut dan
+   piagam anggota lain tidak pernah lolos saringan ini. */
+function piagamSaya(list,kode){
+ if(!kode)return [];
+ return (list||[]).filter(x=>x&&x.kode===kode&&x.aktif===true).sort(pgUrut);
+}
+const pgTglPanjang=t=>/^\d{4}-\d{2}-\d{2}$/.test(t||"")
+ ?new Date(t+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):String(t||"-");
+/* Isi lembar piagam (pratinjau di layar dan cetakan memakai isi yang sama). */
+function piagamSheetHtml(p){
+ return `<div class="pg-sheet"><svg class="pg-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg>`
+ +`<p class="pg-org">Palang Merah Remaja</p>`
+ +`<h2 class="pg-judul">${esc(p.judul||"Piagam Penghargaan")}</h2>`
+ +`<p class="pg-nomor">Nomor: ${esc(p.nomor||"-")}</p>`
+ +`<p class="pg-untuk">Diberikan kepada</p>`
+ +`<p class="pg-nama">${esc(p.nama||"Anggota")}</p>`
+ +`<p class="pg-isi">atas ${esc(p.kegiatan||"partisipasi dan pengabdiannya dalam kegiatan PMR")}.</p>`
+ +`<p class="pg-tgl">Diterbitkan oleh Kepengurusan PMR${p.oleh?" ("+esc(p.oleh)+")":""}<br>pada ${esc(pgTglPanjang(p.tgl))}</p>`
+ +`<div class="pg-ttd"><div><p>Ketua PMR</p><div class="pg-garis"></div><p>( ............................ )</p></div>`
+ +`<div><p>Pembina PMR</p><div class="pg-garis"></div><p>( ............................ )</p></div></div></div>`;
+}
+const piagamCetakHtml=p=>piagamSheetHtml(p);
+function pgItemSaya(p){
+ const lihat=st.pgLihat===p.id;
+ return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(p.judul||"Piagam")}</b><span class="muted">${fmtD(p.tgl)}</span></div>
+ <div style="margin-top:6px">${esc(p.kegiatan||"")}</div>
+ <p class="muted" style="margin-top:4px">Nomor ${esc(p.nomor||"-")}${p.oleh?" · Diterbitkan oleh "+esc(p.oleh):""}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button data-a="pglihat" data-v="${esc(p.id)}" aria-expanded="${lihat}">${lihat?"Tutup piagam":"Lihat piagam"}</button><button class="primary" data-a="pgcetak" data-v="${esc(p.id)}">Cetak / PDF</button></div>
+ ${lihat?piagamSheetHtml(p)+`<p class="muted" style="margin-top:10px;font-size:.85rem">Tekan Cetak / PDF, lalu pilih printer atau "Simpan sebagai PDF". Garis tanda tangan Ketua dan Pembina diisi tanda tangan basah setelah dicetak.</p>`:""}
+ </div>`;
+}
+function pgAnggotaView(){
+ const L=piagamSaya(D.piagam,st.me);
+ return `<div class="card"><h2>Piagam saya</h2>
+ <p class="muted" style="margin-bottom:6px">Piagam penghargaan yang diterbitkan kepengurusan untuk Anda. Hanya piagam Anda sendiri yang tampil di sini.</p>
+ ${L.length?L.map(pgItemSaya).join(""):`<p class="muted" style="margin-top:10px">Belum ada piagam untuk Anda. Piagam dari kepengurusan akan tampil di sini dan bisa dicetak atau disimpan sebagai PDF. Bila pengurus sudah menerbitkan tetapi daftar kosong, aturan Firestore terbaru mungkin belum diterbitkan.</p>`}</div>`;
+}
+function pgItemPengurus(p){
+ const lihat=st.pgLihat===p.id;
+ return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span><b>${esc(p.nama||"Anggota")}</b>${p.kode?` <span class="muted">(${esc(p.kode)})</span>`:""}</span><span class="pill${p.aktif?"":" al"}">${p.aktif?"Aktif":"Dicabut"}</span></div>
+ <div style="margin-top:6px"><b>${esc(p.judul||"Piagam")}</b> — ${esc(p.kegiatan||"")}</div>
+ <p class="muted" style="margin-top:4px">Nomor ${esc(p.nomor||"-")} · ${fmtD(p.tgl)}${p.oleh?" · Oleh "+esc(p.oleh):""}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+ <button data-a="pglihat" data-v="${esc(p.id)}" aria-expanded="${lihat}">${lihat?"Tutup":"Lihat"}</button>
+ <button data-a="pgcetak" data-v="${esc(p.id)}">Cetak / PDF</button>
+ ${p.aktif?(st.cf==="pgc:"+p.id?`<button class="primary" data-a="pgcabut" data-v="${esc(p.id)}"${st.busy?" disabled":""}>Ya, cabut piagam</button> <button data-a="batal">Batal</button>`:`<button data-a="pgcabutx" data-v="${esc(p.id)}">Cabut</button>`)
+ :`<button data-a="pgaktifkan" data-v="${esc(p.id)}"${st.busy?" disabled":""}>Aktifkan lagi</button>`}
+ ${st.cf==="pg:"+p.id?`<button class="primary" data-a="pghapus" data-v="${esc(p.id)}"${st.busy?" disabled":""}>Ya, hapus permanen</button> <button data-a="batal">Batal</button>`:`<button data-a="pghapusx" data-v="${esc(p.id)}">Hapus</button>`}
+ </div>
+ ${p.aktif?"":`<p class="muted" style="margin-top:8px;font-size:.85rem">Piagam dicabut tidak tampil ke anggota; riwayatnya tetap di daftar ini sampai dihapus permanen.</p>`}
+ ${lihat?piagamSheetHtml(p):""}
+ </div>`;
+}
+function pgPengurusView(){
+ const dv=st.dv||{},t=today(),tahun=t.slice(0,4),
+  saran=piagamSaran(D.piagam,tahun),
+  anggotaOpsi=[...D.anggota].filter(a=>!a.akunDihapus&&a.kode).sort((a,b)=>String(a.nama||"").localeCompare(String(b.nama||""))),
+  L=[...(D.piagam||[])].filter(x=>x&&x.kode).sort(pgUrut),
+  nAktif=L.filter(x=>x.aktif).length;
+ const form=st.pgform?`<div class="card"><h2>Terbitkan piagam</h2>
+ <label for="pgkode">Anggota penerima</label><select id="pgkode" data-dv="1"><option value="">Pilih anggota</option>${anggotaOpsi.map(a=>`<option value="${esc(a.kode)}"${dv.pgkode===a.kode?" selected":""}>${esc(a.nama)} (${esc(a.kode)})</option>`).join("")}</select>
+ <label for="pgjudul">Judul piagam</label><input id="pgjudul" data-dv="1" maxlength="120" autocomplete="off" placeholder="Contoh: Piagam Penghargaan" value="${esc(dv.pgjudul||"Piagam Penghargaan")}">
+ <label for="pgkeg">Kegiatan / pencapaian</label><textarea id="pgkeg" data-dv="1" rows="3" maxlength="160" placeholder="Contoh: partisipasi aktif sebagai petugas P3K pada kegiatan donor darah">${esc(dv.pgkeg||"")}</textarea>
+ <label for="pgtgl">Tanggal piagam</label><input id="pgtgl" data-dv="1" type="date" value="${esc(dv.pgtgl||t)}">
+ <label for="pgno">Nomor piagam</label><input id="pgno" data-dv="1" maxlength="40" autocomplete="off" value="${esc(dv.pgno||saran)}">
+ <p class="muted" style="margin:-6px 0 12px;font-size:.85rem">Nomor terisi saran urut tahun ini (${esc(saran)}) dan bisa diubah. Kosongkan untuk memakai saran sesuai tahun tanggal piagam. Piagam langsung tampil ke anggota penerima dan bisa dicetaknya.</p>
+ <p class="err" id="pgerr" hidden></p><button class="primary" data-a="pgbuat"${st.busy?" disabled":""}>Terbitkan piagam</button> <button data-a="pgformx">Batal</button></div>`
+ :`<div class="card"><button class="primary" data-a="pgform" style="width:100%;padding:12px">Terbitkan piagam baru</button><p class="muted" style="margin-top:10px">Piagam digital untuk anggota: anggota melihat piagamnya sendiri, lalu mencetak atau menyimpannya sebagai PDF. Bila piagam yang sudah diterbitkan tidak muncul, aturan Firestore terbaru mungkin belum diterbitkan.</p></div>`;
+ return form+`<div class="card"><h2>Piagam terbit</h2>
+ <p class="muted" style="margin-bottom:6px">${L.length} piagam · ${nAktif} aktif · ${L.length-nAktif} dicabut. Mencabut menyembunyikan piagam dari anggota tanpa menghapus riwayatnya.</p>
+ ${L.length?L.map(pgItemPengurus).join(""):`<p class="muted" style="margin-top:10px">Belum ada piagam diterbitkan.</p>`}</div>`;
+}
+function piagamView(){return st.role==="pengurus"?pgPengurusView():pgAnggotaView()}
+
 function tutupLama(){D.sesi.filter(s=>s.buka&&s.tgl<today()).forEach(s=>setDoc(doc(db,"sesi",s.id),{tgl:s.tgl,buka:false}).catch(()=>{}))}
 async function tandai(kode,v,tgl){const a=D.anggota.find(x=>x.kode===kode);if(!a||!tgl)return;
  const id=tgl+"_"+kode,ada=D.absensi.find(l=>l.id===id);
@@ -1252,7 +1537,7 @@ async function buatAkun(n,pin){for(let v=1;v<10;v++){const email=`agt${n}${v>1?"
 
 /* Auth & realtime */
 async function loadLogin(){try{const s=await getDocs(collection(db,"anggota"));loginList=s.docs.map(d=>d.data()).filter(x=>!x.akunDihapus&&!x.tanpaAkun).sort((a,b)=>a.kode.localeCompare(b.kode));loginErr=""}catch(e){loginList=[];loginErr=e.code||e.message||"error"}}
-onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[]};
+onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[],aspirasi:[],piagam:[]};
  if(!u){MENU_Q="";st.daftar=false;st.akt=false;st.aok=false;st.lib=false;st.msg="";st.prof=false;st.hapus=false;st.role=null;st.me=null;if(st.hapusOk){st.hapusOk=false;st.err="Akun Anda sudah dihapus."}render();loadLogin().then(()=>{const a=document.activeElement;if(!st.role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render(false)});return}
  const m=u.email.match(/^agt(\d+)(?:v\d+)?@anggota-pmr\.com$/);
  let hib=false;if(m){try{hib=(await getDoc(doc(db,"pengurus",u.uid))).exists()}catch(e){}}
@@ -1278,6 +1563,15 @@ onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>
  const subDiam=(q,k)=>unsub.push(onSnapshot(q,s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{D[k]=[];refresh()}));
  subDiam(collection(db,"kuis"),"kuis");
  subDiam(st.role==="pengurus"?collection(db,"kuishasil"):query(collection(db,"kuishasil"),where("uid","==",st.uid)),"kuishasil");
+ /* Kegiatan/RSVP/piket: langganan diam yang sama. RSVP anggota hanya
+    miliknya sendiri; pengurus membaca semua untuk rekap. */
+ subDiam(collection(db,"kegiatan"),"kegiatan");
+ subDiam(st.role==="pengurus"?collection(db,"rsvp"):query(collection(db,"rsvp"),where("uid","==",st.uid)),"rsvp");
+ subDiam(collection(db,"piket"),"piket");
+ /* Aspirasi: pengurus membaca semua; anggota hanya miliknya sendiri. */
+ subDiam(st.role==="pengurus"?collection(db,"aspirasi"):query(collection(db,"aspirasi"),where("uid","==",st.uid)),"aspirasi");
+ /* Piagam: pengurus membaca semua; anggota hanya kode miliknya sendiri. */
+ subDiam(st.role==="pengurus"?collection(db,"piagam"):query(collection(db,"piagam"),where("kode","==",st.me)),"piagam");
  render();menuAwal();antreKirim();sosAntreKirim()});
 const busyEl=()=>{const e=document.activeElement;return e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&app.contains(e)};
 let uiSibuk=false,uiT=0;
@@ -1767,6 +2061,9 @@ function fiturView(){const pg=st.role==="pengurus",F=[
  ["users","Struktur","Lihat susunan kepengurusan PMR."],
  ["lib","Perpustakaan","Materi dan berkas yang dibagikan pengurus."],
  ["kuis","Kuis & badge","Kerjakan kuis materi, lihat pembahasan, kumpulkan badge."],
+ ["keg","Kegiatan & piket","RSVP ikut/tidak ikut kegiatan dan jadwal piket UKS."],
+ ["asp","Aspirasi","Kirim aspirasi (boleh anonim), lihat status dan balasan pengurus."],
+ ["piagam","Piagam","Lihat dan cetak piagam penghargaan Anda."],
  ["pdf",pg?"Tanda tangan digital":"Verifikasi dokumen",pg?"Ajukan dokumen, tanda tangan, dan beri kode verifikasi.":"Periksa keaslian dokumen dengan kode verifikasi."],
  ["bell","SOS dan notifikasi","Kirim sinyal darurat dan terima pemberitahuan."],
  ["user","Profil","Atur foto dan data diri kamu."]];
@@ -1781,8 +2078,8 @@ function menuDraw(){const o=document.getElementById("menuov");if(!o)return;const
 function menuKlik(e){const b=e.target.closest("[data-m]");if(!b)return;menuGo(b.dataset.m)}
 function menuKeluar(){const o=document.getElementById("menuov"),b=o&&o.querySelector('[data-m="out"]');if(st.keluar)return;if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return A.out();b.classList.add("go");st.keluar=true;setTimeout(()=>{st.keluar=false;A.out()},620)}
 function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;
- st.scr=null;st.about=false;st.prof=false;st.lib=false;st.pform=false;st.aform=false;st.kform=false;
- if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
+ st.scr=null;st.about=false;st.prof=false;st.lib=false;st.pform=false;st.aform=false;st.kform=false;st.kegform=false;st.pikform=false;st.pgform=false;
+ if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"||k==="keg"||k==="asp"||k==="piagam"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
  else if(k==="pem"){st.scr="pem";st.pemFrom="";st.pemform=false;st.cd=null;render()}
  else if(k==="lib"){if(st.role==="pengurus")st.tab="lib";else st.lib=true;render()}
  else if(k==="prof"){st.prof=true;render()}
@@ -1792,8 +2089,8 @@ function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")retur
  else if(k==="out"){A.out()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menuTutup()});
 
-function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",kuis:"Kuis & badge",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi"}[k],m=st.msg;st.msg="";
- return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,kuis:kuisView,ttd:ttdView,fitur:fiturView,notif:notifView}[k])()}
+function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",kuis:"Kuis & badge",keg:"Kegiatan & piket",asp:"Aspirasi",piagam:"Piagam",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi"}[k],m=st.msg;st.msg="";
+ return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,kuis:kuisView,keg:kegView,asp:aspView,piagam:piagamView,ttd:ttdView,fitur:fiturView,notif:notifView}[k])()}
 
 const pngItem=(p,adm)=>`<div class="pn${p.kategori==="Pemilihan"?" pnk":""}"${p.kategori==="Pemilihan"?` data-a="pemopen" role="button" tabindex="0"`:""}><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span><span class="pill${p.kategori==="Penting"?" no":""}">${esc(p.kategori||"Umum")}</span>${p.pin?` <span class="pill no">Disematkan</span>`:""}</span><span class="muted">${p.tgl?fmtD(p.tgl):""}</span></div><h2 style="margin:8px 0 4px">${esc(p.judul)}</h2><div style="white-space:pre-wrap;word-break:break-word">${esc(p.isi||"")}</div><p class="muted" style="margin-top:8px">Oleh ${esc(p.oleh||"Pengurus")}</p>${p.kategori==="Pemilihan"?`<button class="primary" data-a="pemopen" style="margin-top:10px;width:100%;padding:11px">Lihat calon dan beri suara ›</button>`:""}${adm?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button data-a="ppin" data-v="${esc(p.id)}">${p.pin?"Lepas sematan":"Sematkan"}</button>${st.cf==="n:"+p.id?`<button class="primary" data-a="pdel" data-v="${esc(p.id)}">Ya, hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="pdelx" data-v="${esc(p.id)}">Hapus</button>`}</div>`:""}</div>`;
 function pngView(){const adm=st.role==="pengurus",F=st.pk||"Semua",L=[...D.png].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||((b.waktu&&b.waktu.seconds)||9e9)-((a.waktu&&a.waktu.seconds)||9e9)).filter(p=>F==="Semua"||p.kategori===F);
@@ -2144,7 +2441,7 @@ function strView(){const u=isUtama(),L=[...D.str].sort((a,b)=>(a.urut||0)-(b.uru
 const maint=()=>`<div class="lg lgfull"><div class="logo"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff"/></svg></div><h1 class="brand" style="font-size:1.4rem">SEDANG PEMELIHARAAN</h1><p class="muted" style="max-width:320px;margin-bottom:16px">${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}</p><button data-a="out">Keluar</button></div>`;
 const maintCard=()=>isUtama()?`<div class="card"><h2>Mode pemeliharaan</h2><p class="muted" style="margin-bottom:12px">Nyalakan sebelum memperbarui aplikasi. Anggota yang sedang membuka aplikasi langsung melihat pemberitahuan dan tidak bisa masuk sampai dimatikan.</p><label for="mpesan">Pesan untuk anggota</label><input id="mpesan" value="${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}" maxlength="120" autocomplete="off"><button class="${M.on?"":"primary"}" data-a="maint">${M.on?"Matikan pemeliharaan":"Nyalakan pemeliharaan"}</button></div>`:"";
 const jejak=(aksi,ket)=>{try{if(st.role!=="pengurus"||!st.email)return;_addDoc(collection(db,"jejak"),{waktu:serverTimestamp(),oleh:st.email,aksi:String(aksi).slice(0,30),ket:String(ket).slice(0,200)}).catch(()=>{})}catch(_){}};
-const JL={tambah_kas:"Tambah kas",hapus_kas:"Hapus kas",ubah_absensi:"Ubah absensi",reset:"Reset data",buat_kuis:"Buat kuis",hapus_kuis:"Hapus kuis"};
+const JL={tambah_kas:"Tambah kas",hapus_kas:"Hapus kas",ubah_absensi:"Ubah absensi",reset:"Reset data",buat_kuis:"Buat kuis",hapus_kuis:"Hapus kuis",buat_kegiatan:"Buat kegiatan",hapus_kegiatan:"Hapus kegiatan",buat_piket:"Tambah piket UKS",hapus_piket:"Hapus piket UKS",tindak_aspirasi:"Tindak aspirasi",balas_aspirasi:"Balas aspirasi",hapus_aspirasi:"Hapus aspirasi",terbit_piagam:"Terbitkan piagam",cabut_piagam:"Cabut piagam",aktifkan_piagam:"Aktifkan piagam",hapus_piagam:"Hapus piagam"};
 const jejakCard=()=>isUtama()?`<div class="card"><h2>Jejak perubahan</h2><p class="muted" style="margin-bottom:10px">100 catatan terakhir tentang kas, absensi manual, dan reset data. Catatan tidak bisa diubah atau dihapus.</p>${D.jejak.length?`<div class="wrap"><table class="fit"><thead><tr><th>Waktu</th><th>Oleh</th><th>Perubahan</th></tr></thead><tbody>${D.jejak.map(j=>`<tr><td>${esc(tWk(j.waktu))}</td><td>${esc(j.oleh)}</td><td><b>${esc(JL[j.aksi]||j.aksi)}</b><div class="muted">${esc(j.ket)}</div></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Belum ada catatan.</p>`}</div>`:"";
 const cadangan=k=>{const t=today(),B={tgl:t,jenis:k};if(k==="hari"){B.absensi=D.absensi.filter(l=>l.tgl===t)}else{if(k==="absen"||k==="semua"){B.absensi=D.absensi;B.sesi=D.sesi;B.izin=D.izin}if(k==="kas"||k==="semua")B.transaksi=D.tx;if(k==="anggota"||k==="semua")B.anggota=D.anggota.map(({wa,...r})=>r)}
  const u=URL.createObjectURL(new Blob([JSON.stringify(B,null,1)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="cadangan-pmr-"+k+"-"+t+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
@@ -2185,12 +2482,13 @@ function homeTiles(){const P=st.role==="pengurus",n=pngBaru(),
  pz=P?D.izin.filter(x=>x.status==="menunggu").length:0,
  pd=P?D.pdf.filter(p=>p.status==="baru").length+D.akt.filter(p=>p.status==="baru").length:0,
  rq=P&&isOwner()?D.req.length:0,
+ ab=P?aspBaruN(D.aspirasi):0,
  G=P?[["Data",[["rekap","rekap","Rekap",0,"nav"],["stat","stat","Statistik",0,"go"],["anggota","anggota","Anggota",0,"nav"]]],
   ["Keanggotaan",[["pdf","pdf","Pendaftar",0,"nav",pd],["pengurus","pengurus","Pengurus",0,"nav",rq],["str","users","Struktur",0,"go"]]],
-  ["Kegiatan",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"]]],
+  ["Kegiatan",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["asp","asp","Aspirasi",0,"go",ab],["piagam","piagam","Piagam",0,"go"]]],
   ["Lainnya",[["lib","lib","Perpustakaan",0,"nav"],["ttd","sign","Tanda tangan",0,"go"],["reset","reset","Sistem",0,"nav"]]]]
  :[["Informasi",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["str","users","Struktur",0,"go"]]],
-  ["Layanan",[["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["ttd","verif","Verifikasi",0,"go"]]]];
+  ["Layanan",[["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["asp","asp","Aspirasi",0,"go"],["piagam","piagam","Piagam",0,"go"],["ttd","verif","Verifikasi",0,"go"]]]];
  return G.map(g=>`<div class="sec">${g[0]}</div><div class="card tgrp"><div class="tiles${g[1].length===2?" n2":""}">${g[1].map(a=>TILE(a[0],a[1],a[2],a[3],a[4],a[5])).join("")}</div></div>`).join("")}
 const izinPengCard=()=>st.role==="pengurus"&&!isKetua()&&myName()?`<div class="card"><h2>Izin ke ketua</h2><p class="muted" style="margin-bottom:10px">Pengurus yang berhalangan hadir wajib izin ke ketua lewat WhatsApp.</p><label for="pjt">Tanggal</label><input id="pjt" type="date" min="${today()}" value="${today()}"><label for="pjj">Jenis</label><select id="pjj"><option value="izin">Izin</option><option value="sakit">Sakit</option></select><label for="pja">Alasan</label><input id="pja" maxlength="100" autocomplete="off" placeholder="Contoh: Acara keluarga">${KT.ketua?`<button class="wabtn" data-a="waizinp" style="width:100%;padding:12px;border:0;cursor:pointer">Kirim izin ke ketua (WhatsApp)</button>`:`<p class="muted" style="font-size:.85rem">Nomor WhatsApp ketua belum diatur. Minta BPH mengisinya di tab Sistem.</p>`}</div>`:"";
 const kontakCard=()=>isUtama()?`<div class="card"><h2>Nomor WhatsApp kontak</h2><p class="muted" style="margin-bottom:10px">Anggota yang mau izin diarahkan ke nomor kepengurusan; pengurus yang mau izin diarahkan ke nomor ketua.</p><label for="kpn">Nomor kepengurusan</label><input id="kpn" type="tel" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" value="${esc(KT.pengurus)}"><label for="kkt">Nomor ketua</label><input id="kkt" type="tel" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" value="${esc(KT.ketua)}"><button class="primary" data-a="skontak">Simpan nomor</button></div>`:"";
@@ -2807,11 +3105,218 @@ Object.assign(A,{
   st.busy=false;render(false);
  }
 });
+/* Aksi kegiatan & RSVP + piket UKS */
+Object.assign(A,{
+ kegform(){st.kegform=true;render(false)},
+ kegformx(){st.kegform=false;render(false)},
+ async kegbuat(){
+  if(st.role!=="pengurus"||st.busy)return;
+  const e=$("kgerr"),bad=m=>{if(e){e.hidden=false;e.textContent=m}else st.msg=m};
+  const judul=(($("kgj")||{}).value||"").trim().slice(0,120),tgl=(($("kgt")||{}).value||"");
+  if(judul.length<3)return bad("Isi nama kegiatan (minimal 3 karakter).");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tgl))return bad("Pilih tanggal kegiatan.");
+  st.busy=true;render(false);
+  try{await addDoc(collection(db,"kegiatan"),{judul,tgl,jam:(($("kgjm")||{}).value||"").trim().slice(0,20),tempat:(($("kgtp")||{}).value||"").trim().slice(0,100),deskripsi:(($("kgd")||{}).value||"").trim().slice(0,1000),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60)});
+   st.kegform=false;st.dv={...(st.dv||{}),kgj:"",kgt:"",kgjm:"",kgtp:"",kgd:""};
+   st.msg="Kegiatan \""+judul+"\" disimpan. Anggota sekarang bisa RSVP.";
+   jejak("buat_kegiatan",judul+" ("+tgl+")");
+  }catch(er){st.msg="Gagal menyimpan kegiatan: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ keghapusx(d){st.cf="keg:"+d.v;render(false)},
+ async keghapus(d){
+  st.cf=null;if(st.role!=="pengurus"||st.busy)return;
+  const k=(D.kegiatan||[]).find(x=>x.id===d.v);
+  st.busy=true;render(false);
+  try{/* RSVP terkait ikut dihapus; kegiatan di batch terakhir. */
+   const refs=[...(D.rsvp||[]).filter(r=>r.kegId===d.v).map(r=>doc(db,"rsvp",r.id)),doc(db,"kegiatan",d.v)];
+   for(let i=0;i<refs.length;i+=400){const b=writeBatch(db);refs.slice(i,i+400).forEach(rf=>b.delete(rf));await b.commit()}
+   st.msg="Kegiatan dan RSVP-nya dihapus.";
+   jejak("hapus_kegiatan",(k&&k.judul)||d.v);
+  }catch(er){st.msg="Gagal menghapus kegiatan: "+em(er)}
+  st.busy=false;render(false);
+ },
+ async rsvp(d){
+  if(st.busy||(d.s!=="ikut"&&d.s!=="tidak"))return;
+  const k=(D.kegiatan||[]).find(x=>x.id===d.v);
+  if(!k){st.msg="Kegiatan ini sudah tidak ada.";return render(false)}
+  if(k.tgl<today()){st.msg="Kegiatan ini sudah lewat, RSVP ditutup.";return render(false)}
+  st.busy=true;render(false);
+  try{await setDoc(doc(db,"rsvp",k.id+"_"+st.uid),{kegId:k.id,uid:st.uid,kode:st.me||"",nama:(myName()||"Anggota").slice(0,60),status:d.s,waktu:serverTimestamp()});
+   st.msg=d.s==="ikut"?"RSVP tersimpan: Anda ikut \""+k.judul+"\".":"RSVP tersimpan: Anda tidak ikut \""+k.judul+"\".";
+  }catch(er){st.msg="RSVP gagal disimpan: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ pikform(){st.pikform=true;render(false)},
+ pikformx(){st.pikform=false;render(false)},
+ async pikbuat(){
+  if(st.role!=="pengurus"||st.busy)return;
+  const e=$("pkerr"),bad=m=>{if(e){e.hidden=false;e.textContent=m}else st.msg=m};
+  const tgl=(($("pktgl")||{}).value||""),kode=(($("pkang")||{}).value||"");
+  const a=D.anggota.find(x=>x.kode===kode&&!x.akunDihapus);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tgl))return bad("Pilih tanggal piket.");
+  if(!a)return bad("Pilih anggota petugas piket.");
+  st.busy=true;render(false);
+  try{await addDoc(collection(db,"piket"),{tgl,kode:a.kode,nama:String(a.nama||"").slice(0,60),ket:(($("pkket")||{}).value||"").trim().slice(0,200),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60)});
+   st.pikform=false;st.dv={...(st.dv||{}),pktgl:"",pkang:"",pkket:""};
+   st.msg="Piket UKS "+a.nama+" pada "+fmtD(tgl)+" disimpan.";
+   jejak("buat_piket",a.nama+" ("+a.kode+"), "+tgl);
+  }catch(er){st.msg="Gagal menyimpan piket: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ pikhapusx(d){st.cf="pik:"+d.v;render(false)},
+ async pikhapus(d){
+  st.cf=null;if(st.role!=="pengurus"||st.busy)return;
+  const x=(D.piket||[]).find(z=>z.id===d.v);
+  st.busy=true;render(false);
+  try{await deleteDoc(doc(db,"piket",d.v));st.msg="Jadwal piket dihapus.";
+   jejak("hapus_piket",x?(x.nama+" ("+x.kode+"), "+x.tgl):d.v);
+  }catch(er){st.msg="Gagal menghapus piket: "+em(er)}
+  st.busy=false;render(false);
+ }
+});
+/* Aksi aspirasi anggota. Jejak pengurus tidak pernah memuat isi aspirasi,
+   nama, atau kode pengirim (privasi, terutama untuk yang anonim). */
+Object.assign(A,{
+ aspfilter(d){st.aspFilter=["semua","baru","dibaca","ditindaklanjuti"].includes(d.v)?d.v:"semua";render(false)},
+ async aspkirim(){
+  if(st.role!=="anggota"||st.busy)return;
+  const e=$("asperr"),bad=m=>{if(e){e.hidden=false;e.textContent=m}else st.msg=m};
+  const isi=(($("aspisi")||{}).value||"").trim().slice(0,1000),
+   anonim=!!($("aspanonim")&&$("aspanonim").checked);
+  if(isi.length<3)return bad("Isi aspirasi dulu (minimal 3 karakter).");
+  if(!anonim&&!st.me)return bad("Kode anggota Anda belum terbaca. Muat ulang aplikasi, atau kirim sebagai anonim.");
+  st.busy=true;render(false);
+  try{await addDoc(collection(db,"aspirasi"),{isi,anonim,uid:st.uid,
+    kode:anonim?"":st.me,nama:anonim?"":(myName()||"Anggota").slice(0,60),
+    status:"baru",balasan:"",balasOleh:"",waktu:serverTimestamp()});
+   st.dv={...(st.dv||{}),aspisi:"",aspanonim:false};
+   st.msg=anonim?"Aspirasi anonim terkirim. Nama dan kode Anda tidak disimpan; status dan balasan pengurus tampil di Aspirasi saya."
+    :"Aspirasi terkirim. Status dan balasan pengurus tampil di Aspirasi saya.";
+  }catch(er){st.msg="Aspirasi gagal terkirim: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ async aspstatus(d){
+  if(st.role!=="pengurus"||st.busy||(d.s!=="dibaca"&&d.s!=="ditindaklanjuti"))return;
+  const a=(D.aspirasi||[]).find(x=>x.id===d.v);if(!a)return;
+  st.busy=true;render(false);
+  try{await updateDoc(doc(db,"aspirasi",a.id),{status:d.s});
+   st.msg="Aspirasi ditandai "+aspLabelStatus(d.s).toLowerCase()+".";
+   jejak("tindak_aspirasi","Aspirasi "+(a.anonim?"anonim":"bernama")+" ditandai "+aspLabelStatus(d.s).toLowerCase());
+  }catch(er){st.msg="Gagal menandai aspirasi: "+em(er)}
+  st.busy=false;render(false);
+ },
+ async aspbalas(d){
+  if(st.role!=="pengurus"||st.busy)return;
+  const a=(D.aspirasi||[]).find(x=>x.id===d.v);if(!a)return;
+  const balasan=(($("aspb-"+a.id)||{}).value||"").trim().slice(0,1000);
+  if(!balasan){st.msg="Isi balasan dulu sebelum mengirim.";return render(false)}
+  st.busy=true;render(false);
+  try{/* Membalas aspirasi yang masih baru sekalian menandainya dibaca. */
+   await updateDoc(doc(db,"aspirasi",a.id),{balasan,balasOleh:(myName()||"Pengurus").slice(0,60),
+    ...(a.status==="baru"?{status:"dibaca"}:{})});
+   st.dv={...(st.dv||{}),["aspb-"+a.id]:balasan};
+   st.msg="Balasan terkirim. Pengirim bisa melihatnya di menu Aspirasi.";
+   jejak("balas_aspirasi","Membalas aspirasi "+(a.anonim?"anonim":"bernama"));
+  }catch(er){st.msg="Balasan gagal terkirim: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ asphapusx(d){st.cf="asp:"+d.v;render(false)},
+ async asphapus(d){
+  st.cf=null;if(st.busy)return;
+  const a=(D.aspirasi||[]).find(x=>x.id===d.v);if(!a)return render(false);
+  const boleh=st.role==="pengurus"||(a.uid===st.uid&&a.status==="baru");
+  if(!boleh){st.msg="Aspirasi ini tidak bisa ditarik lagi karena statusnya sudah berubah.";return render(false)}
+  st.busy=true;render(false);
+  try{await deleteDoc(doc(db,"aspirasi",a.id));
+   st.msg=st.role==="pengurus"?"Aspirasi dihapus.":"Aspirasi Anda ditarik dan dihapus.";
+   if(st.role==="pengurus")jejak("hapus_aspirasi","Menghapus aspirasi "+(a.anonim?"anonim":"bernama")+" (status "+aspLabelStatus(a.status).toLowerCase()+")");
+  }catch(er){st.msg="Gagal menghapus aspirasi: "+em(er)}
+  st.busy=false;render(false);
+ }
+});
+/* Aksi piagam digital. Terbit/cabut/aktifkan/hapus hanya pengurus;
+   anggota hanya melihat dan mencetak piagam aktif miliknya sendiri. */
+Object.assign(A,{
+ pgform(){st.pgform=true;render(false)},
+ pgformx(){st.pgform=false;render(false)},
+ async pgbuat(){
+  if(st.role!=="pengurus"||st.busy)return;
+  const e=$("pgerr"),bad=m=>{if(e){e.hidden=false;e.textContent=m}else st.msg=m};
+  const kode=(($("pgkode")||{}).value||""),a=D.anggota.find(x=>x.kode===kode&&!x.akunDihapus);
+  if(!a)return bad("Pilih anggota penerima piagam.");
+  const judul=(($("pgjudul")||{}).value||"").trim().slice(0,120),
+   kegiatan=(($("pgkeg")||{}).value||"").trim().slice(0,160),
+   tgl=(($("pgtgl")||{}).value||"");
+  if(judul.length<3)return bad("Isi judul piagam (minimal 3 karakter), misalnya Piagam Penghargaan.");
+  if(kegiatan.length<3)return bad("Isi kegiatan atau pencapaian penerima (minimal 3 karakter).");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tgl))return bad("Pilih tanggal piagam.");
+  let nomor=(($("pgno")||{}).value||"").trim().slice(0,40);
+  if(!nomor)nomor=piagamSaran(D.piagam,tgl.slice(0,4));
+  if((D.piagam||[]).some(x=>x.nomor===nomor))return bad("Nomor "+nomor+" sudah dipakai piagam lain. Ubah nomornya.");
+  st.busy=true;render(false);
+  try{await addDoc(collection(db,"piagam"),{kode:a.kode,nama:String(a.nama||"").slice(0,60),
+    judul,kegiatan,tgl,nomor,oleh:(myName()||"Pengurus").slice(0,60),aktif:true,waktu:serverTimestamp()});
+   st.pgform=false;st.dv={...(st.dv||{}),pgkode:"",pgjudul:"Piagam Penghargaan",pgkeg:"",pgtgl:"",pgno:""};
+   st.msg="Piagam "+nomor+" untuk "+a.nama+" diterbitkan. Anggota bisa melihat dan mencetaknya dari menu Piagam.";
+   jejak("terbit_piagam",a.nama+" ("+a.kode+"), "+nomor+": "+judul);
+  }catch(er){st.msg="Gagal menerbitkan piagam: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ pglihat(d){st.pgLihat=st.pgLihat===d.v?null:d.v;render(false)},
+ pgcetak(d){
+  const p=(D.piagam||[]).find(x=>x.id===d.v);if(!p)return;
+  if(st.role!=="pengurus"&&!(p.kode===st.me&&p.aktif===true)){
+   st.msg="Piagam ini tidak bisa dicetak dari akun Anda.";return render(false)}
+  let el=document.getElementById("pgprint");
+  if(!el){el=document.createElement("div");el.id="pgprint";document.body.appendChild(el)}
+  el.innerHTML=piagamCetakHtml(p);document.body.classList.add("pgcetak");
+  const bersih=()=>{document.body.classList.remove("pgcetak");removeEventListener("afterprint",bersih)};
+  addEventListener("afterprint",bersih);
+  setTimeout(()=>{try{window.print()}catch(e){bersih()}setTimeout(bersih,1000)},50);
+ },
+ pgcabutx(d){st.cf="pgc:"+d.v;render(false)},
+ async pgcabut(d){
+  st.cf=null;if(st.role!=="pengurus"||st.busy)return;
+  const p=(D.piagam||[]).find(x=>x.id===d.v);if(!p||!p.aktif)return render(false);
+  st.busy=true;render(false);
+  try{await updateDoc(doc(db,"piagam",p.id),{aktif:false,waktu:serverTimestamp()});
+   if(st.pgLihat===p.id)st.pgLihat=null;
+   st.msg="Piagam "+p.nomor+" untuk "+p.nama+" dicabut. Piagam tidak tampil lagi ke anggota; riwayatnya tetap di daftar pengurus.";
+   jejak("cabut_piagam",p.nama+" ("+p.kode+"), "+p.nomor);
+  }catch(er){st.msg="Gagal mencabut piagam: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ async pgaktifkan(d){
+  if(st.role!=="pengurus"||st.busy)return;
+  const p=(D.piagam||[]).find(x=>x.id===d.v);if(!p||p.aktif)return render(false);
+  st.busy=true;render(false);
+  try{await updateDoc(doc(db,"piagam",p.id),{aktif:true,waktu:serverTimestamp()});
+   st.msg="Piagam "+p.nomor+" untuk "+p.nama+" diaktifkan lagi dan tampil kembali ke anggota.";
+   jejak("aktifkan_piagam",p.nama+" ("+p.kode+"), "+p.nomor);
+  }catch(er){st.msg="Gagal mengaktifkan piagam: "+em(er)}
+  st.busy=false;render(false);
+ },
+ pghapusx(d){st.cf="pg:"+d.v;render(false)},
+ async pghapus(d){
+  st.cf=null;if(st.role!=="pengurus"||st.busy)return;
+  const p=(D.piagam||[]).find(x=>x.id===d.v);
+  st.busy=true;render(false);
+  try{await deleteDoc(doc(db,"piagam",d.v));
+   if(st.pgLihat===d.v)st.pgLihat=null;
+   st.msg="Piagam dihapus permanen.";
+   jejak("hapus_piagam",p?(p.nama+" ("+p.kode+"), "+p.nomor):d.v);
+  }catch(er){st.msg="Gagal menghapus piagam: "+em(er)}
+  st.busy=false;render(false);
+ }
+});
 /* Jawaban kuis disimpan di state agar render ulang (data realtime) tidak
    menghapus pilihan radio yang sudah ditandai anggota. */
 app.addEventListener("change",e=>{const t=e.target;
  if(t&&t.name&&/^kq\d+$/.test(t.name)){st.kjawab=st.kjawab||{};st.kjawab[+t.name.slice(2)]=+t.value}
- if(t&&t.id==="kmat"){st.dv=st.dv||{};st.dv.kmat=t.value}});
+ if(t&&t.id==="kmat"){st.dv=st.dv||{};st.dv.kmat=t.value}
+ if(t&&t.id==="pkang"){st.dv=st.dv||{};st.dv.pkang=t.value}
+ if(t&&t.id==="pgkode"){st.dv=st.dv||{};st.dv.pgkode=t.value}});
 let _mo=false,_pass=false;
 app.addEventListener("click",e=>{if(_pass)return;const b=e.target.closest('[data-a="mode"],[data-a="daftar"],[data-a="akt"]'),c=app.querySelector(".gcard");
  if(_mo&&c){e.stopImmediatePropagation();e.preventDefault();return}

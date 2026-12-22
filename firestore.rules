@@ -411,6 +411,150 @@ service cloud.firestore {
       allow delete: if pengurus();
     }
 
+    // Kegiatan & RSVP + jadwal piket UKS.
+    // - kegiatan: dibaca semua yang login; dibuat/diubah/dihapus pengurus.
+    //   Terpisah dari agenda lama karena ada RSVP per anggota.
+    // - rsvp: satu dokumen per anggota per kegiatan (id = kegId_uid).
+    //   Anggota hanya membaca/menulis RSVP miliknya sendiri, jadi jumlah
+    //   dan nama peserta hanya terlihat pengurus (untuk rekap). Pengurus
+    //   boleh menghapus (mis. saat kegiatan dihapus beserta RSVP-nya).
+    // - piket: jadwal piket UKS internal organisasi; dibaca semua yang
+    //   login (tanggal + nama petugas), ditulis pengurus.
+    function kegiatanOk() {
+      return request.resource.data.keys().hasOnly(['judul','tgl','jam','tempat','deskripsi','waktu','oleh'])
+        && request.resource.data.keys().hasAll(['judul','tgl','jam','tempat','deskripsi','waktu','oleh'])
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 120
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.jam is string && request.resource.data.jam.size() <= 20
+        && request.resource.data.tempat is string && request.resource.data.tempat.size() <= 100
+        && request.resource.data.deskripsi is string && request.resource.data.deskripsi.size() <= 1000
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.waktu == request.time;
+    }
+    match /kegiatan/{id} {
+      allow read: if login();
+      allow create, update: if pengurus() && kegiatanOk();
+      allow delete: if pengurus();
+    }
+    function rsvpOk(id) {
+      return login()
+        && request.resource.data.keys().hasOnly(['kegId','uid','kode','nama','status','waktu'])
+        && request.resource.data.keys().hasAll(['kegId','uid','kode','nama','status','waktu'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.kegId + '_' + request.auth.uid
+        && request.resource.data.kegId is string
+        && request.resource.data.kegId.size() > 0 && request.resource.data.kegId.size() <= 100
+        && exists(/databases/$(database)/documents/kegiatan/$(request.resource.data.kegId))
+        && request.resource.data.kode is string && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.status in ['ikut','tidak']
+        && request.resource.data.waktu == request.time;
+    }
+    match /rsvp/{id} {
+      allow read: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+      allow create, update: if rsvpOk(id);
+      allow delete: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+    }
+    function piketOk() {
+      return request.resource.data.keys().hasOnly(['tgl','kode','nama','ket','waktu','oleh'])
+        && request.resource.data.keys().hasAll(['tgl','kode','nama','ket','waktu','oleh'])
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.kode is string
+        && request.resource.data.kode.size() > 0 && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.ket is string && request.resource.data.ket.size() <= 200
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.waktu == request.time;
+    }
+    match /piket/{id} {
+      allow read: if login();
+      allow create, update: if pengurus() && piketOk();
+      allow delete: if pengurus();
+    }
+
+    // Aspirasi anggota.
+    // - Dibuat hanya oleh pemiliknya (uid == request.auth.uid), status awal
+    //   'baru', balasan/balasOleh kosong, waktu == request.time.
+    // - Anonim: nama dan kode WAJIB kosong (ditegakkan di sini, bukan hanya
+    //   di aplikasi). Tidak anonim: nama/kode wajib terisi dengan batas wajar.
+    //   BATAS JUJUR: uid tetap tersimpan agar anggota bisa membaca status/
+    //   balasan miliknya dan rules bisa membatasi bacaan per pemilik, jadi
+    //   pengurus yang membuka Firestore Console secara teknis bisa melihat
+    //   uid pengirim anonim. Ini bukan anonim mutlak.
+    // - Baca: pengurus semua; anggota hanya aspirasi miliknya sendiri.
+    // - Ubah: hanya pengurus, dan hanya status (baru/dibaca/ditindaklanjuti),
+    //   balasan (<=1000), balasOleh. Anggota tidak bisa mengubah apa pun.
+    // - Hapus: pengurus, atau pemilik bila status masih 'baru' (menarik
+    //   aspirasinya sebelum ditindak).
+    function aspirasiOk() {
+      return request.resource.data.keys().hasOnly(['isi','anonim','uid','kode','nama','status','balasan','balasOleh','waktu'])
+        && request.resource.data.keys().hasAll(['isi','anonim','uid','kode','nama','status','balasan','balasOleh','waktu'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.isi is string
+        && request.resource.data.isi.size() >= 3 && request.resource.data.isi.size() <= 1000
+        && request.resource.data.anonim is bool
+        && request.resource.data.nama is string
+        && request.resource.data.kode is string
+        && ((request.resource.data.anonim == true
+              && request.resource.data.nama == '' && request.resource.data.kode == '')
+            || (request.resource.data.anonim == false
+              && request.resource.data.nama.size() >= 1 && request.resource.data.nama.size() <= 60
+              && request.resource.data.kode.size() >= 1 && request.resource.data.kode.size() <= 20))
+        && request.resource.data.status == 'baru'
+        && request.resource.data.balasan == ''
+        && request.resource.data.balasOleh == ''
+        && request.resource.data.waktu == request.time;
+    }
+    match /aspirasi/{id} {
+      allow read: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+      allow create: if login() && aspirasiOk();
+      allow update: if pengurus()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','balasan','balasOleh'])
+        && request.resource.data.status in ['baru','dibaca','ditindaklanjuti']
+        && request.resource.data.balasan is string && request.resource.data.balasan.size() <= 1000
+        && request.resource.data.balasOleh is string && request.resource.data.balasOleh.size() <= 60;
+      allow delete: if pengurus()
+        || (login() && resource.data.uid == request.auth.uid && resource.data.status == 'baru');
+    }
+
+    // Sertifikat/piagam digital.
+    // - Dibuat/diubah/dihapus hanya pengurus, whitelist field, batas
+    //   judul <=120, kegiatan <=160, nomor <=40, tgl 10 karakter,
+    //   aktif bool, waktu == request.time (cabut/aktifkan lagi juga
+    //   memperbarui waktu, jadi tetap lolos piagamOk).
+    // - Baca: pengurus semua; anggota hanya piagam dengan kode miliknya
+    //   sendiri (pemilikAnggota memeriksa dokumen anggota/{kode} yang
+    //   uid-nya sama dengan akun login). Query anggota dibatasi
+    //   where kode == kode sendiri. Piagam dicabut (aktif false) tetap
+    //   terbaca pemiliknya lewat query, tetapi aplikasi tidak
+    //   menampilkannya ke anggota; riwayatnya untuk pengurus.
+    function piagamOk() {
+      return request.resource.data.keys().hasOnly(['kode','nama','judul','kegiatan','tgl','nomor','oleh','aktif','waktu'])
+        && request.resource.data.keys().hasAll(['kode','nama','judul','kegiatan','tgl','nomor','oleh','aktif','waktu'])
+        && request.resource.data.kode is string
+        && request.resource.data.kode.size() > 0 && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 120
+        && request.resource.data.kegiatan is string
+        && request.resource.data.kegiatan.size() > 0 && request.resource.data.kegiatan.size() <= 160
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.nomor is string
+        && request.resource.data.nomor.size() > 0 && request.resource.data.nomor.size() <= 40
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.aktif is bool
+        && request.resource.data.waktu == request.time;
+    }
+    match /piagam/{id} {
+      allow read: if pengurus() || pemilikAnggota(resource.data.kode);
+      allow create, update: if pengurus() && piagamOk();
+      allow delete: if pengurus();
+    }
+
     // Pemilihan ketua dan wakil ketua.
     // - pemilihan: dibaca semua yang login; dibuat pengurus; status/hasil diubah pengurus utama.
     // - calon: dibaca semua yang login; diubah pengurus hanya saat pemilihan masih berstatus draft.
