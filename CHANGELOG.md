@@ -4,6 +4,13 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.63.0]
+
+### Ditambahkan
+- **Menu 4 template piagam**: piagam kini punya daftar/galeri template dengan pratinjau mini berlabel, dan keempatnya bisa digunakan semua — **Batik Sulur** (motif sulur daun ciri khas PMR Delta, bawaan), **Biru Modern** (geometris biru, judul tegas, nama emas), **Navy Emas** (sudut garis emas, aksen navy), dan **Pita Marun** (pita marun dengan segel bintang). Tiga template baru adalah desain orisinal terinspirasi gaya umum contoh yang diberikan pemilik, bukan salinan. Semua tetap berkepala Palang Merah Remaja / PMR Delta / SMAN 8 Kabupaten Tangerang (tanpa simbol segitiga), lengkap nomor, nama penerima, keterangan, tanggal, dan garis tanda tangan Pembina serta Ketua, rapi dan simetris, pratinjau HP dan cetak A4 landscape fluid yang tidak kepotong berlaku untuk semua template.
+- Pengurus memilih template saat menerbitkan piagam (dari galeri atau pilihan di formulir) dan pilihan itu tersimpan di dokumen piagam (field `templat`); anggota melihat dan mencetak sesuai template terpilih. Piagam lama tanpa field `templat` otomatis tampil Batik Sulur. Anggota maupun pengurus juga bisa mengganti template tampilan pratinjau/cetakan piagam yang sedang dibuka dari galeri atau baris pilihan template — itu hanya tampilan lokal di perangkatnya, data piagam tidak berubah.
+- Aturan Firestore diperbarui: field `templat` masuk whitelist piagam dengan nilai hanya `sulur`/`biru`/`navy`/`pita` (boleh tidak ada untuk piagam lama). **Pemilik perlu menerbitkan ulang rules dari Firebase Console** (ganti placeholder email pemilik dengan email asli saat menempel) agar pilihan template tersimpan; sebelum rules baru diterbitkan, penerbitan piagam tetap berhasil tanpa field template (tampil Batik Sulur) dan aplikasi memberi catatan, jadi tidak gagal total. Salinan repo tetap memakai placeholder email pemilik.
+
 ## [2.62.0]
 
 ### Diubah
