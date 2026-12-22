@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.66.0]
+
+### Diubah
+- **Animasi masuk Siaga Delta hidup seperti sulur tumbuh**: layar masuk kini menampilkan batang sulur/akar yang tumbuh merambat dari bawah dua sisi membentuk lingkaran, daun marun-emas bermunculan berurutan mengikuti pertumbuhan, bunga mekar di puncak, lalu palang merah muncul membesar dengan cahaya berdenyut dan tulisan SIAGA DELTA serta PMR DELTA · SMAN 8 KABUPATEN TANGERANG muncul, total sekitar 2,5 detik lalu hilang halus. Simetris, ringan, `prefers-reduced-motion` menampilkan splash tenang, tidak menghalangi login/SOS, tersembunyi saat cetak, dan hanya sekali per membuka aplikasi. Aturan Firestore tidak berubah.
+
 ## [2.65.0]
 
 ### Ditambahkan
