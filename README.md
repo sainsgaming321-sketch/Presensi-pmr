@@ -2,7 +2,7 @@
 
 Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota bisa absen sendiri, kepengurusan memantau kehadiran, merekap, dan mengelola kas. Bisa dipasang ke layar utama seperti aplikasi (PWA) dan dibungkus menjadi aplikasi Android.
 
-> Versi saat dokumen ini ditulis: **2.62.0**. Nomor versi yang berlaku ada di `public/version.json`.
+> Versi saat dokumen ini ditulis: **2.64.0**. Nomor versi yang berlaku ada di `public/version.json`.
 
 ---
 
@@ -36,7 +36,8 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 
 **Umum**
 - Suara konfirmasi "Berhasil absen untuk hari ini"
-- Menu bawah dan layar masuk bergaya kaca
+- Menu bawah kaca yang selalu menempel (sticky) saat digulir, header ringkas di atas, dan smooth scrolling di semua tempat (halaman, pindah menu, modal, dan daftar)
+- Layar masuk bergaya kaca
 - Tema terang/gelap dengan toggle matahari dan bulan sabit (matahari bersinar saat terang, bulan sabit bersinar saat gelap) atau mengikuti pengaturan HP
 - Mode offline: aplikasi tetap terbuka tanpa internet dan absensi/SOS yang tertunda terkirim otomatis saat online lagi
 - Pembaruan otomatis: aplikasi memeriksa `version.json` dan memuat ulang bila ada versi baru

@@ -972,6 +972,22 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 .aiq-q{font-weight:700;margin-bottom:6px}.aiq-a{white-space:pre-wrap;line-height:1.55}.aiq-s{margin-top:8px;font-size:.85rem}
 .aiq-load{display:flex;align-items:center;gap:10px;margin-top:10px}.aiq-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:aiqP 1s ease-in-out infinite alternate}
 @keyframes aiqP{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+
+/* Paket 18: menu bawah sticky + smooth scrolling di semua tempat */
+html{scroll-behavior:smooth;scroll-padding-top:calc(78px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+.mp,.tvsc,.wrap,.tabs,.rg-ag,.trwrap,.tvrow,.modal-panel,#sosform,#sosov,.idov,.crop-ov,.padov{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+#bnav{position:fixed!important;z-index:60;transform:translateZ(0);will-change:transform}
+#bnav[hidden],#cbar[hidden]{display:none!important}
+#cbar{position:fixed;z-index:55;transform:translate3d(0,-110%,0);will-change:transform,opacity}
+html.collapsed #cbar{transform:translate3d(0,0,0)}
+#bnav .bn.on .bl{font-weight:800}
+#bnav .bn.on .dt{box-shadow:0 0 8px var(--teal)}
+body.hasnav main{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+body.hasnav #sosfab{bottom:calc(106px + env(safe-area-inset-bottom,0px));z-index:80}
+body.navlift main{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+body.navlift #sosfab{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){html,.mp,.tvsc,.wrap,.tabs,.rg-ag,.trwrap,.tvrow,.modal-panel,#sosform,#sosov,.idov,.crop-ov,.padov{scroll-behavior:auto!important}#bnav,#cbar{will-change:auto}}
+@media print{#bnav,#cbar,#sosfab{display:none!important}}
 </style>
 </head>
 <body>
@@ -981,7 +997,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.63.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.64.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1126,7 +1142,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.63.0",PEMBUAT="Rannsky";
+const VERSI="2.64.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2276,6 +2292,7 @@ function fiturView(){const pg=st.role==="pengurus",F=[
  ["pdf",pg?"Tanda tangan digital":"Verifikasi dokumen",pg?"Ajukan dokumen, tanda tangan, dan beri kode verifikasi.":"Periksa keaslian dokumen dengan kode verifikasi."],
  ["bell","SOS dan notifikasi","Kirim sinyal darurat — tersimpan dan terkirim otomatis saat internet kembali bila sedang offline — dan terima pemberitahuan."],
  ["user","Profil","Atur foto dan data diri kamu."],
+ ["home","Navigasi sticky & gulir mulus","Menu bawah selalu menempel terlihat saat digulir, header ringkas muncul di atas, dan semua guliran berpindah dengan halus."],
  ["info","Tema terang & gelap","Toggle matahari dan bulan sabit di Tentang aplikasi: matahari bersinar saat terang, bulan sabit bersinar saat gelap, atau ikuti pengaturan HP."]];
  return `<div class="fgrid">${F.map(f=>`<div class="card fc"><span class="fic">${IC[f[0]]||IC.info}</span><div class="ft">${esc(f[1])}</div><div class="muted fd">${esc(f[2])}</div></div>`).join("")}</div>`}
 function menuBuka(){if(document.getElementById("menuov"))return;const o=document.createElement("div");o.id="menuov";document.body.appendChild(o);o.addEventListener("click",menuKlik);menuDraw();const c=o.querySelector("[data-m=x].mx");if(c)c.focus()}
@@ -2287,14 +2304,14 @@ function menuDraw(){const o=document.getElementById("menuov");if(!o)return;const
  <div class="mgl">Akun</div>${it("prof","user","Profil saya")}${it("notif","bell","Notifikasi")}${it("fitur","vote","Fitur aplikasi")}${it("about","info","Tentang aplikasi")}${it("out","out","Keluar","","dg").replace(/<span class="mic">[\s\S]*?<\/span>/,'<span class="exi" aria-hidden="true"><span class="dr"><span class="lf"></span></span><span class="pl"></span></span>')}</nav>`}
 function menuKlik(e){const b=e.target.closest("[data-m]");if(!b)return;menuGo(b.dataset.m)}
 function menuKeluar(){const o=document.getElementById("menuov"),b=o&&o.querySelector('[data-m="out"]');if(st.keluar)return;if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return A.out();b.classList.add("go");st.keluar=true;setTimeout(()=>{st.keluar=false;A.out()},620)}
-function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;
+function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;gulirHalus=true;
  st.scr=null;st.about=false;st.prof=false;st.lib=false;st.pform=false;st.aform=false;st.kform=false;st.kegform=false;st.pikform=false;st.pgform=false;
  if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"||k==="keg"||k==="asp"||k==="piagam"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
  else if(k==="pem"){st.scr="pem";st.pemFrom="";st.pemform=false;st.cd=null;render()}
  else if(k==="lib"){if(st.role==="pengurus")st.tab="lib";else st.lib=true;render()}
  else if(k==="prof"){st.prof=true;render()}
  else if(k==="notif"){st.scr="notif";st.pmsg="";render()}
- else if(k==="fitur"){st.scr="fitur";render()}
+ else if(k==="fitur"){st.scr="fitur";gulirHalus=true;render()}
  else if(k==="about"){st.about=true;st.abm="";render()}
  else if(k==="out"){A.out()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menuTutup()});
@@ -2727,12 +2744,14 @@ function idcPeng(){const k=kodePeng(),a=k&&D.anggota.find(x=>x.kode===k);
  const bApi=berandaHitung({kode:k,uid:st.uid,hariIni:today(),gabung:joinOf(k),sesi:D.sesi,absensi:D.absensi,agenda:[],izin:[]});
  return `<div class="card"><h2>Absensi saya</h2><p class="muted" style="margin-bottom:10px">${esc(a.nama)}</p>${isi}${apiStreakHtml(bApi.streak)}${ganti}</div>`}
 function homeTab(){return sessCard()+idcPeng()+homeHero()+izinPengCard()+homeTiles()}
-function navGo(k){if(k==="menu")return menuBuka();
+let gulirHalus=false;const gerakKurang=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function navGo(k){if(k==="menu")return menuBuka();gulirHalus=true;
  st.scr=null;st.about=false;st.prof=false;st.pform=false;st.aform=false;st.lib=false;
  if(st.role==="pengurus"){st.tab=k;st.cf=null;st.tabHide=false}else if(k==="lib")st.lib=true;else st.mtab=k;
  render()}
 const bnav=document.createElement("nav");bnav.id="bnav";bnav.hidden=true;bnav.setAttribute("aria-label","Navigasi utama");document.body.appendChild(bnav);
 bnav.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)navGo(b.dataset.v)});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(!id)return;const t=document.getElementById(id);if(!t)return;e.preventDefault();t.scrollIntoView({behavior:gerakKurang()?"auto":"smooth",block:"start"})});
 let bnS={cx:0,t:0},bnRaf=0,bnHas=false;
 const bnRM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 function bnavPath(W,H,cx,t){const yb=H-2.6,yt=yb-(yb-4)*t,R=H/2,hw=Math.max(16,Math.min(52,cx-10,W-cx-10)),a=cx-hw,b=cx+hw,x0=Math.min(R*.7,a),x1=Math.max(W-R*.7,b),f=n=>n.toFixed(1);
@@ -2801,7 +2820,7 @@ function cariTerap(){app.querySelectorAll("[data-cari]").forEach(i=>{const q=i.v
 app.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-cari]");if(!i)return;Q[i.dataset.cari]=i.value;cariTerap()});
 function focusRef(){const a=document.activeElement;if(!a||a===document.body||a===app||!app.contains(a))return null;const q=x=>String(x).replace(/["\\]/g,"\\$&");if(a.id)return "#"+CSS.escape(a.id);const da=a.getAttribute("data-a");if(da){const dv=a.getAttribute("data-v");return '[data-a="'+q(da)+'"]'+(dv!=null?'[data-v="'+q(dv)+'"]':"")}for(const at of a.attributes)if(at.name.startsWith("data-")&&at.name!=="data-v")return "["+at.name+'="'+q(at.value)+'"]';return null}
 function focusPulih(r){if(!r)return;try{const e=app.querySelector(r);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}catch(x){}}
-function render0(f=true){const fr=focusRef();if(authReady)splashHide();stopScan();document.body.classList.toggle("authbg",!st.role);const tx=($("tabs")||{}).scrollLeft||0;app.className=f?"fresh":"";app.innerHTML=!st.role?(st.daftar?daftarScreen():st.akt?aktScreen():login()):st.role==="menunggu"?pendScreen():needWa()?waGate():M.on&&st.role==="anggota"?maint():st.scr?scrScreen():st.about?aboutScreen():st.lib&&st.role==="anggota"?libScreen():st.prof?profilScreen():st.role==="anggota"?anggota():pengurus();tabsPulih(tx);focusPulih(fr);cariTerap();bnavDraw();cbarDraw();p17Masuk(f);p17Hitung();setTimeout(bnavCek,60);if(f){scrollTo({top:0,left:0,behavior:"instant"});lastY=0;shownY=0}}
+function render0(f=true){const fr=focusRef();if(authReady)splashHide();stopScan();document.body.classList.toggle("authbg",!st.role);const tx=($("tabs")||{}).scrollLeft||0;app.className=f?"fresh":"";app.innerHTML=!st.role?(st.daftar?daftarScreen():st.akt?aktScreen():login()):st.role==="menunggu"?pendScreen():needWa()?waGate():M.on&&st.role==="anggota"?maint():st.scr?scrScreen():st.about?aboutScreen():st.lib&&st.role==="anggota"?libScreen():st.prof?profilScreen():st.role==="anggota"?anggota():pengurus();tabsPulih(tx);focusPulih(fr);cariTerap();bnavDraw();cbarDraw();p17Masuk(f);p17Hitung();setTimeout(bnavCek,60);if(f){scrollTo({top:0,left:0,behavior:gulirHalus&&!gerakKurang()?"smooth":"instant"});gulirHalus=false;lastY=0;shownY=0}}
 
 /* Scan */
 let stream=null,raf=0,lastC="",lastAt=0;
@@ -2978,7 +2997,7 @@ const A={
   try{await signInWithEmailAndPassword(auth,email,pw)}catch(e){const c=e.code||"";st.err=c==="auth/too-many-requests"?"Terlalu banyak percobaan. Tunggu sebentar.":c==="auth/operation-not-allowed"?"Metode Email/Password belum diaktifkan di Firebase Authentication.":c==="auth/network-request-failed"?"Tidak bisa terhubung ke Firebase. Periksa internet atau coba jaringan lain.":(c==="auth/invalid-api-key"||c==="auth/api-key-not-valid"||c.startsWith("auth/requests-from-referer"))?"API key Firebase ditolak ("+c+"). Periksa pembatasan domain API key di Google Cloud.":["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email","auth/missing-password"].includes(c)?(a?"PIN salah.":"Email atau kata sandi salah. Pastikan akunnya sudah dibuat di Firebase Authentication."):"Gagal masuk ("+(c||e.message)+").";st.busy=false;render(false);return}
   st.busy=false},
 menu:()=>menuBuka(),
- scrback:()=>{st.scr=null;render()},
+ scrback:()=>{st.scr=null;gulirHalus=true;render()},
  idbuka:()=>{st.idk=true;render(false)},idtutup:()=>{st.idk=false;render(false)},idnop:()=>{},
  async idsimpan(){try{await idGambar()}catch(e){st.msg="Gagal menyimpan gambar kartu.";render(false)}},
  pemopen:()=>{st.scr="pem";st.pemFrom="png";st.pemform=false;st.cd=null;render()},
@@ -3027,7 +3046,7 @@ menu:()=>menuBuka(),
  async akirim(){const j=$("aj").value.trim().slice(0,120),t=$("at").value,e=$("aerr");if(!j||!/^\d{4}-\d{2}-\d{2}$/.test(t)){e.hidden=false;e.textContent="Isi nama kegiatan dan tanggal.";return}
   try{const rf=await addDoc(collection(db,"agenda"),{judul:j,tgl:t,jam:$("ajm").value.trim().slice(0,20),tempat:$("atp").value.trim().slice(0,100),deskripsi:$("ad").value.trim().slice(0,1000),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60)});st.aform=false;st.msg="Agenda disimpan.";pushInfo("agenda",rf.id).then(e=>pushGagal("Agenda disimpan",e))}catch(er){st.msg="Gagal menyimpan: "+em(er)}render(false)},
  adelx:d=>{st.cf="g:"+d.v;render(false)},
- ttdscroll(){const e=$("vkcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},
+ ttdscroll(){const e=$("vkcard");if(e)e.scrollIntoView({behavior:gerakKurang()?"auto":"smooth",block:"start"})},
  ttdform(){st.tform=true;render(false)},
  ttdbatal(){st.tform=false;render(false)},
  async ttdkirim(){const j=$("tj").value.trim(),c=$("tc").value.trim().slice(0,200),f=$("tf").files[0],e=$("terr"),bad=m=>{e.hidden=false;e.textContent=m};
