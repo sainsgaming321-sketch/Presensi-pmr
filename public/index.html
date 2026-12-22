@@ -619,19 +619,43 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .pg-motto{margin:26px 0 0;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:#8a755a;text-indent:.24em}
 @media (max-width:520px){.pg-corner{width:44%}.pg-in{padding:24px 11% 18px}.pg-judul{font-size:1.15rem}.pg-nama{font-size:1.4rem}.pg-sealwrap{width:56px}.pg-seal{width:50px;height:50px}.pg-garis{height:36px;margin:0 4px 6px}.pg-org{font-size:.6rem}.pg-sekolah{font-size:.54rem;letter-spacing:.22em;text-indent:.22em}.pg-foot{gap:8px}}
 #pgprint{display:none;page:pgpage}
-@page pgpage{size:A4 landscape;margin:10mm}
+@page pgpage{size:A4 landscape;margin:0}
 @media print{
+ /* Lembar piagam dirancang 297x210mm (A4 landscape), tetapi dialog cetak
+    HP sering mengabaikan orientasi/margin @page dan memakai portrait +
+    skala bawaan. Karena itu ukuran lembar dibuat fluid terhadap halaman
+    cetak yang benar-benar tersedia (vw/vh saat print = ukuran halaman):
+    lebar = min(100vw, 141.428vh) dan tinggi = min(70.707vw, 100vh)
+    menjaga rasio A4 landscape dan selalu muat satu halaman, mengecil
+    proporsional di portrait/Letter. Semua ukuran isi memakai cqw
+    (1cqw = 1% lebar lembar) agar teks/ornamen ikut mengecil sebanding. */
+ html,body{margin:0!important;padding:0!important}
  body.pgcetak>*{display:none!important}
- body.pgcetak>#pgprint{display:block!important;padding:0}
- #pgprint .pg-sheet{margin:0;min-height:168mm;box-sizing:border-box}
- #pgprint .pg-corner{width:68mm}
- #pgprint .pg-in{padding:46px 17% 36px}
- #pgprint .pg-judul{font-size:27pt}
- #pgprint .pg-nama{font-size:31pt}
- #pgprint .pg-isi{font-size:13pt;max-width:720px}
- #pgprint .pg-org{font-size:10pt}#pgprint .pg-delta{font-size:12pt}#pgprint .pg-sekolah{font-size:9pt}
- #pgprint .pg-emblem{width:70px;height:70px}
- #pgprint .pg-seal{width:82px;height:82px}
+ body.pgcetak>#pgprint{display:flex!important;align-items:center;justify-content:center;width:100vw;height:100vh;padding:0;overflow:hidden}
+ #pgprint .pg-sheet{margin:0;width:min(100vw,141.428vh);height:min(70.707vw,100vh);box-sizing:border-box;overflow:hidden;container-type:inline-size;border-radius:0}
+ #pgprint .pg-sheet:before{inset:1.2cqw}
+ #pgprint .pg-sheet:after{inset:1.9cqw}
+ #pgprint .pg-corner{width:22.9cqw}
+ #pgprint .pg-in{padding:4.1cqw 17% 3.2cqw}
+ #pgprint .pg-emblem{width:6.24cqw;height:6.24cqw;margin-bottom:.9cqw}
+ #pgprint .pg-org{font-size:1.19cqw}
+ #pgprint .pg-delta{font-size:1.43cqw;margin-top:.45cqw}
+ #pgprint .pg-sekolah{font-size:1.07cqw;margin-top:.55cqw}
+ #pgprint .pg-rule{width:13.4cqw;margin-top:1.45cqw}
+ #pgprint .pg-judul{font-size:3.21cqw;margin:2cqw 0 .35cqw}
+ #pgprint .pg-nomor{font-size:1.07cqw}
+ #pgprint .pg-untuk{font-size:1.43cqw;margin-top:2.3cqw}
+ #pgprint .pg-nama{font-size:3.68cqw;margin-top:.9cqw}
+ #pgprint .pg-nama-rule{width:16cqw;margin-top:.9cqw}
+ #pgprint .pg-isi{font-size:1.54cqw;max-width:64cqw;margin-top:1.45cqw}
+ #pgprint .pg-tgl{font-size:1.19cqw;margin-top:1.8cqw}
+ #pgprint .pg-foot{gap:1.8cqw;margin-top:2.7cqw}
+ #pgprint .pg-ttd{font-size:1.19cqw}
+ #pgprint .pg-ttd .pg-jabatan{font-size:.95cqw}
+ #pgprint .pg-garis{height:4.3cqw;margin:0 1.25cqw .6cqw}
+ #pgprint .pg-sealwrap{width:7.31cqw}
+ #pgprint .pg-seal{width:7.31cqw;height:7.31cqw}
+ #pgprint .pg-motto{font-size:.85cqw;margin-top:2.3cqw}
 }
 
 /* Paket 1: Liquid glass (variabel + .lg) */
@@ -873,7 +897,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.61.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.61.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1018,7 +1042,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.61.0",PEMBUAT="Rannsky";
+const VERSI="2.61.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1441,7 +1465,7 @@ function pgItemSaya(p){
  <div style="margin-top:6px">${esc(p.kegiatan||"")}</div>
  <p class="muted" style="margin-top:4px">Nomor ${esc(p.nomor||"-")}${p.oleh?" · Diterbitkan oleh "+esc(p.oleh):""}</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button data-a="pglihat" data-v="${esc(p.id)}" aria-expanded="${lihat}">${lihat?"Tutup piagam":"Lihat piagam"}</button><button class="primary" data-a="pgcetak" data-v="${esc(p.id)}">Cetak / PDF</button></div>
- ${lihat?piagamSheetHtml(p)+`<p class="muted" style="margin-top:10px;font-size:.85rem">Tekan Cetak / PDF, lalu pilih printer atau "Simpan sebagai PDF". Garis tanda tangan Ketua dan Pembina diisi tanda tangan basah setelah dicetak.</p>`:""}
+ ${lihat?piagamSheetHtml(p)+`<p class="muted" style="margin-top:10px;font-size:.85rem">Tekan Cetak / PDF, lalu pilih printer atau "Simpan sebagai PDF". Pengaturan terbaik: orientasi <b>Landscape</b>, ukuran <b>A4</b>, skala <b>Fit / Sesuaikan</b>, margin <b>Tidak ada</b>, dan <b>grafis latar</b> aktif agar motif batik tercetak. Garis tanda tangan Ketua dan Pembina diisi tanda tangan basah setelah dicetak.</p>`:""}
  </div>`;
 }
 function pgAnggotaView(){
@@ -1464,7 +1488,7 @@ function pgItemPengurus(p){
  ${st.cf==="pg:"+p.id?`<button class="primary" data-a="pghapus" data-v="${esc(p.id)}"${st.busy?" disabled":""}>Ya, hapus permanen</button> <button data-a="batal">Batal</button>`:`<button data-a="pghapusx" data-v="${esc(p.id)}">Hapus</button>`}
  </div>
  ${p.aktif?"":`<p class="muted" style="margin-top:8px;font-size:.85rem">Piagam dicabut tidak tampil ke anggota; riwayatnya tetap di daftar ini sampai dihapus permanen.</p>`}
- ${lihat?piagamSheetHtml(p):""}
+ ${lihat?piagamSheetHtml(p)+`<p class="muted" style="margin-top:10px;font-size:.85rem">Pengaturan cetak terbaik: orientasi <b>Landscape</b>, ukuran <b>A4</b>, skala <b>Fit / Sesuaikan</b>, margin <b>Tidak ada</b>, dan <b>grafis latar</b> aktif agar motif batik tercetak.</p>`:""}
  </div>`;
 }
 function pgPengurusView(){
