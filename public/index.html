@@ -828,7 +828,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.59.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.59.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -970,7 +970,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.59.0",PEMBUAT="Rannsky";
+const VERSI="2.59.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1006,7 +1006,7 @@ function ringkas(k,m){m=m||mapAbs();const j=joinOf(k),r={hadir:0,izin:0,sakit:0,
  r.n=r.hadir+r.izin+r.sakit+r.alpa;r.p=r.n?Math.round(r.hadir*100/r.n):0;return r}
 /* ===== Beranda personal anggota =====
    Penyeimbang POV anggota: anggota melihat ringkasan miliknya sendiri
-   (bulan ini, agenda terdekat, status pengajuan terakhir, pintasan),
+   (bulan ini, agenda terdekat, status pengajuan terakhir),
    sedangkan kepengurusan tetap mengendalikan semua data. Data memakai
    koleksi yang sudah termuat untuk anggota (absensi/izin memang hanya
    miliknya sendiri dari query), jadi tidak ada query tambahan dan tidak
@@ -1057,15 +1057,7 @@ function berandaSaya(){
  const ingat=[pk.pengingat?`Piket UKS Anda ${fmtD(pk.terdekat.tgl)} (${pk.selisih===0?"hari ini":pk.selisih===1?"besok":pk.selisih+" hari lagi"})`:"",
   ...kg.besokBelum.map(k=>`Kegiatan besok &quot;${esc(k.judul)}&quot; belum Anda RSVP`)].filter(Boolean);
  const ingatHtml=ingat.length?`<p style="margin-top:12px"><b>Pengingat:</b> ${ingat.join(" · ")}.</p>`:"";
- const pintas=[bisaPerpus()?`<button data-a="lib">Perpustakaan &amp; Tanya Materi</button>`:"",
-  `<button data-a="go" data-v="kuis">Kuis &amp; badge</button>`,
-  `<button data-a="go" data-v="keg">Kegiatan &amp; piket</button>`,
-  `<button data-a="go" data-v="asp">Aspirasi</button>`,
-  `<button data-a="go" data-v="piagam">Piagam</button>`,
-  `<button data-a="go" data-v="png">Pengumuman${pngBaru()?" ("+pngBaru()+" baru)":""}</button>`,
-  `<button data-a="nav" data-v="riw">Riwayat &amp; ajukan izin</button>`].filter(Boolean).join(" ");
  return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${badgeHtml}${ingatHtml}${ag}${izHtml}
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${pintas}</div>
  ${offHidup()?"":`<p class="muted" style="margin-top:10px;font-size:.85rem">Anda sedang offline. Yang tampil adalah data terakhir di perangkat ini.</p>`}</div>`}
 /* ===== Kuis materi & badge =====
    Pengurus membuat kuis pilihan ganda (opsional terkait materi perpustakaan),

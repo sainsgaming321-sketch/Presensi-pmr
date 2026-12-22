@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.59.1]
+
+### Diubah
+- **Beranda anggota tidak lagi dobel menu**: chip pintasan di kartu "Bulan ini untuk Anda" (Kuis & badge, Kegiatan & piket, Aspirasi, Piagam, Pengumuman, Riwayat & ajukan izin, Perpustakaan & Tanya Materi) dihapus karena tujuan yang sama sudah ada di menu Informasi/Layanan dan navigasi bawah. Kartu beranda kini fokus ke ringkasan pribadi, badge, pengingat, agenda terdekat, dan status pengajuan terakhir. Aturan Firestore tidak berubah.
+
 ## [2.59.0]
 
 ### Ditambahkan
