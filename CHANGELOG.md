@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.61.1]
+
+### Diperbaiki
+- **Cetak PDF piagam tidak lagi kepotong di HP**: sebelumnya lembar piagam memakai margin halaman 10mm, tinggi minimum tetap, dan ukuran font pt tetap, sehingga dialog cetak HP yang memakai orientasi portrait/skala bawaan membuat sisi piagam terpotong. Sekarang `@page` A4 landscape tanpa margin, dan lembar piagam dibuat fluid proporsional terhadap halaman cetak yang tersedia (rasio A4 landscape dipertahankan, seluruh isi mengecil sebanding memakai satuan `cqw`), sehingga selalu muat satu halaman penuh — termasuk bila dialog cetak HP tetap portrait atau memakai ukuran Letter. Pratinjau piagam kini juga menampilkan petunjuk pengaturan cetak terbaik (Landscape, A4, skala Fit/Sesuaikan, margin Tidak ada, grafis latar aktif). Motif batik sulur dan simetri piagam tidak berubah. Aturan Firestore tidak berubah.
+
 ## [2.61.0]
 
 ### Diubah
