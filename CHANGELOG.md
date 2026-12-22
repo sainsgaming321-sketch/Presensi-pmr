@@ -4,6 +4,12 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.59.0]
+
+### Ditambahkan
+- **Sertifikat/piagam digital**: menu baru **Piagam** untuk anggota dan pengurus. Pengurus menerbitkan piagam (pilih anggota, judul piagam misalnya "Piagam Penghargaan", kegiatan/pencapaian, tanggal, dan nomor dengan saran otomatis `PMR/<tahun>/<urut 3 digit>` yang bisa diubah; nomor yang sudah dipakai ditolak), melihat daftar semua piagam terbit (aktif/dicabut), mencabut piagam (tidak tampil lagi ke anggota, riwayat tetap ada), mengaktifkannya lagi, dan menghapus permanen dengan konfirmasi; penerbitan/pencabutan tercatat di jejak perubahan. Anggota melihat daftar piagam aktif miliknya sendiri, membuka tampilan piagam (nama besar, judul, kegiatan, tanggal, nomor, diterbitkan oleh kepengurusan PMR, garis tanda tangan Ketua/Pembina), dan mencetaknya atau menyimpannya sebagai PDF lewat area cetak khusus (aplikasi, tombol SOS, dan navigasi tidak ikut tercetak; lembar piagam hitam-putih dan landscape). Anggota tidak melihat piagam anggota lain maupun piagam yang dicabut.
+- Aturan Firestore baru untuk koleksi `piagam` (dibaca pengurus semua atau anggota pemilik kode piagam itu; dibuat/diubah/dihapus hanya pengurus dengan whitelist field, judul ≤120 karakter, kegiatan ≤160, nomor ≤40, tanggal 10 karakter, `aktif` boolean, `waktu == request.time`). **Pemilik perlu menerbitkan ulang rules dari Firebase Console** (ganti placeholder email pemilik dengan email asli saat menempel) agar fitur ini berfungsi; sebelum rules diterbitkan aplikasi tetap berjalan normal dan daftar piagam tampil kosong. Salinan repo tetap memakai placeholder email pemilik.
+
 ## [2.58.0]
 
 ### Ditambahkan
