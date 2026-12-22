@@ -4,6 +4,13 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.58.0]
+
+### Ditambahkan
+- **Aspirasi anggota**: menu baru **Aspirasi** untuk anggota dan pengurus. Anggota mengirim aspirasi (isi maksimal 1.000 karakter, boleh **anonim**), melihat daftar aspirasinya sendiri beserta status (**Baru** / **Dibaca** / **Ditindaklanjuti**) dan balasan pengurus, dan bisa menarik aspirasinya selama statusnya masih Baru. Pengurus melihat semua aspirasi (terbaru dulu, bisa disaring per status, dengan lencana jumlah aspirasi baru di tile beranda), menandai dibaca/ditindaklanjuti, membalas per aspirasi (membalas yang masih Baru sekalian menandainya Dibaca), dan menghapus. Isi aspirasi tidak pernah ditulis ke jejak perubahan.
+- **Batas anonim yang jujur**: bila anonim, nama dan kode pengirim tidak disimpan dan tidak ditampilkan ke pengurus di aplikasi — aturan Firestore mewajibkan keduanya kosong. Namun ID akun (uid) tetap tersimpan agar anggota bisa melihat status dan balasan miliknya, jadi pengurus yang membuka Firestore Console secara teknis bisa melihat ID itu. Ini bukan anonim mutlak, dan batas tersebut ditulis di layar Aspirasi. Anggota hanya membaca aspirasi miliknya sendiri; pengurus hanya bisa mengubah status, balasan, dan nama pembalas.
+- Aturan Firestore baru untuk koleksi `aspirasi` (dibuat hanya oleh pemiliknya dengan status awal `baru`; anonim mewajibkan nama/kode kosong; dibaca pengurus atau pemiliknya; diubah hanya pengurus pada status/balasan; dihapus pengurus atau pemilik yang statusnya masih `baru`). **Pemilik perlu menerbitkan ulang rules dari Firebase Console** (ganti placeholder email pemilik dengan email asli saat menempel) agar fitur ini berfungsi; sebelum rules diterbitkan aplikasi tetap berjalan normal dan daftar aspirasi tampil kosong. Salinan repo tetap memakai placeholder email pemilik.
+
 ## [2.57.0]
 
 ### Ditambahkan
