@@ -346,6 +346,135 @@ service cloud.firestore {
       allow write: if utama();
     }
 
+    // Kuis materi & badge.
+    // - kuis: dibaca semua yang login, dibuat/diubah/dihapus pengurus.
+    //   CATATAN JUJUR: soal beserta kunci jawaban (field k di tiap soal)
+    //   ada di dokumen ini, jadi anggota yang teknis bisa mengintip kunci
+    //   lewat konsol Firestore/jaringan. Aplikasi tidak menampilkan kunci
+    //   sebelum jawaban dikumpulkan; kuis ini untuk latihan, bukan ujian
+    //   anti-curang. Isi tiap soal divalidasi aplikasi saat dibuat; rules
+    //   membatasi field, judul, dan jumlah soal (1-20).
+    // - kuishasil: satu dokumen per anggota per kuis (id = kuisId_uid).
+    //   Anggota hanya membaca/menulis hasil miliknya sendiri; pengurus
+    //   membaca semua untuk rekap dan boleh menghapus (mis. saat kuis
+    //   dihapus). Skor dihitung di perangkat anggota; rules membatasi
+    //   bentuk dan rentang nilainya (0-100).
+    function kuisOk() {
+      return request.resource.data.keys().hasOnly(['judul','materiId','materiJudul','soal','aktif','waktu','oleh'])
+        && request.resource.data.keys().hasAll(['judul','materiId','materiJudul','soal','aktif','waktu','oleh'])
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 120
+        && request.resource.data.materiId is string && request.resource.data.materiId.size() <= 100
+        && request.resource.data.materiJudul is string && request.resource.data.materiJudul.size() <= 120
+        && request.resource.data.soal is list
+        && request.resource.data.soal.size() >= 1 && request.resource.data.soal.size() <= 20
+        && request.resource.data.aktif is bool
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.waktu == request.time;
+    }
+    match /kuis/{id} {
+      allow read: if login();
+      allow create: if pengurus() && kuisOk();
+      // Ubah penuh harus lolos kuisOk (waktu diperbarui); saklar aktif/nonaktif
+      // boleh mengubah field aktif saja tanpa menyentuh waktu.
+      allow update: if pengurus() && (kuisOk()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aktif'])
+            && request.resource.data.aktif is bool));
+      allow delete: if pengurus();
+    }
+    function hasilKuisOk(id) {
+      return login()
+        && request.resource.data.keys().hasOnly(['kuisId','uid','kode','nama','skor','benar','total','terbaik','waktu'])
+        && request.resource.data.keys().hasAll(['kuisId','uid','kode','nama','skor','benar','total','terbaik','waktu'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.kuisId + '_' + request.auth.uid
+        && request.resource.data.kuisId is string
+        && request.resource.data.kuisId.size() > 0 && request.resource.data.kuisId.size() <= 100
+        && request.resource.data.kode is string && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.skor is int
+        && request.resource.data.skor >= 0 && request.resource.data.skor <= 100
+        && request.resource.data.terbaik is int
+        && request.resource.data.terbaik >= request.resource.data.skor
+        && request.resource.data.terbaik <= 100
+        && request.resource.data.total is int
+        && request.resource.data.total >= 1 && request.resource.data.total <= 20
+        && request.resource.data.benar is int
+        && request.resource.data.benar >= 0
+        && request.resource.data.benar <= request.resource.data.total
+        && request.resource.data.waktu == request.time;
+    }
+    match /kuishasil/{id} {
+      allow read: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+      allow create, update: if hasilKuisOk(id);
+      allow delete: if pengurus();
+    }
+
+    // Kegiatan & RSVP + jadwal piket UKS.
+    // - kegiatan: dibaca semua yang login; dibuat/diubah/dihapus pengurus.
+    //   Terpisah dari agenda lama karena ada RSVP per anggota.
+    // - rsvp: satu dokumen per anggota per kegiatan (id = kegId_uid).
+    //   Anggota hanya membaca/menulis RSVP miliknya sendiri, jadi jumlah
+    //   dan nama peserta hanya terlihat pengurus (untuk rekap). Pengurus
+    //   boleh menghapus (mis. saat kegiatan dihapus beserta RSVP-nya).
+    // - piket: jadwal piket UKS internal organisasi; dibaca semua yang
+    //   login (tanggal + nama petugas), ditulis pengurus.
+    function kegiatanOk() {
+      return request.resource.data.keys().hasOnly(['judul','tgl','jam','tempat','deskripsi','waktu','oleh'])
+        && request.resource.data.keys().hasAll(['judul','tgl','jam','tempat','deskripsi','waktu','oleh'])
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 120
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.jam is string && request.resource.data.jam.size() <= 20
+        && request.resource.data.tempat is string && request.resource.data.tempat.size() <= 100
+        && request.resource.data.deskripsi is string && request.resource.data.deskripsi.size() <= 1000
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.waktu == request.time;
+    }
+    match /kegiatan/{id} {
+      allow read: if login();
+      allow create, update: if pengurus() && kegiatanOk();
+      allow delete: if pengurus();
+    }
+    function rsvpOk(id) {
+      return login()
+        && request.resource.data.keys().hasOnly(['kegId','uid','kode','nama','status','waktu'])
+        && request.resource.data.keys().hasAll(['kegId','uid','kode','nama','status','waktu'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.kegId + '_' + request.auth.uid
+        && request.resource.data.kegId is string
+        && request.resource.data.kegId.size() > 0 && request.resource.data.kegId.size() <= 100
+        && exists(/databases/$(database)/documents/kegiatan/$(request.resource.data.kegId))
+        && request.resource.data.kode is string && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.status in ['ikut','tidak']
+        && request.resource.data.waktu == request.time;
+    }
+    match /rsvp/{id} {
+      allow read: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+      allow create, update: if rsvpOk(id);
+      allow delete: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+    }
+    function piketOk() {
+      return request.resource.data.keys().hasOnly(['tgl','kode','nama','ket','waktu','oleh'])
+        && request.resource.data.keys().hasAll(['tgl','kode','nama','ket','waktu','oleh'])
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.kode is string
+        && request.resource.data.kode.size() > 0 && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.ket is string && request.resource.data.ket.size() <= 200
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.waktu == request.time;
+    }
+    match /piket/{id} {
+      allow read: if login();
+      allow create, update: if pengurus() && piketOk();
+      allow delete: if pengurus();
+    }
+
     // Pemilihan ketua dan wakil ketua.
     // - pemilihan: dibaca semua yang login; dibuat pengurus; status/hasil diubah pengurus utama.
     // - calon: dibaca semua yang login; diubah pengurus hanya saat pemilihan masih berstatus draft.

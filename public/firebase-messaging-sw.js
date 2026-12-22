@@ -71,7 +71,7 @@ self.addEventListener("notificationclick",e=>{
    Satu-satunya service worker aplikasi. Handler push/notificationclick di atas tidak diubah.
    Nama cache HARUS sama dengan CACHE_APP di skrip awal index.html dan nomor versi aplikasi
    (scripts/bump-version.sh dan scripts/check.py menjaganya). */
-const CACHE = "pmr-v2.55.0";
+const CACHE = "pmr-v2.57.0";
 const SCOPE = self.registration.scope;
 const SHELL = ["index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const CDN = /^(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)$/;

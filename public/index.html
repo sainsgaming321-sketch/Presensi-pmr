@@ -804,7 +804,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.55.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.57.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -946,13 +946,13 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.55.0",PEMBUAT="Rannsky";
+const VERSI="2.57.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
 function splashHide(){if(splashGone)return;splashGone=true;const sp=document.getElementById("splash");if(!sp)return;const w=Math.max(0,1900-(Date.now()-(window.__t0||0)));setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)},w)}
 let P={buka:false},G={ada:false},PD={buka:true},AK={buka:true},KT={pengurus:"",ketua:""},unM=null; let KW={},KWok=false,ANGWA={},migJalan=false,KTada=false,KTjalan=false,KThapus=false;
-let D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[]},unsub=[],loginList=[],loginErr="";
+let D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[]},unsub=[],loginList=[],loginErr="";
 
 /* Data */
 const isOpen=()=>D.sesi.some(s=>s.tgl===today()&&s.buka);
@@ -1027,12 +1027,207 @@ function berandaSaya(){
  :`<p class="muted" style="margin-top:14px">Belum ada agenda mendatang. Kegiatan berikutnya akan tampil di sini.</p>`;
  const iz=b.izinTerakhir,pc=iz&&(iz.status==="disetujui"?"":iz.status==="ditolak"?"al":"sk");
  const izHtml=iz?`<p style="margin-top:10px"><b>Pengajuan terakhir:</b> ${iz.jenis==="sakit"?"Sakit":iz.jenis==="manual"?"Absen manual":"Izin"} ${fmtD(iz.tgl)} <span class="pill ${pc}">${iz.status==="menunggu"?"Menunggu":iz.status==="disetujui"?"Disetujui":"Ditolak"}</span></p>`:"";
+ const badge=badgeHitung({hasil:(D.kuishasil||[]).filter(h=>h.uid===st.uid),streak:b.streak,persenBulan:b.persen,nBulan:b.n});
+ const badgeHtml=badge.length?`<p style="margin-top:12px"><b>Badge Anda:</b><br>${badgeChips(badge)}</p>`:"";
+ const kg=kegHitung(D.kegiatan,D.rsvp,st.uid,today()),pk=piketSaya(D.piket,st.me,today());
+ const ingat=[pk.pengingat?`Piket UKS Anda ${fmtD(pk.terdekat.tgl)} (${pk.selisih===0?"hari ini":pk.selisih===1?"besok":pk.selisih+" hari lagi"})`:"",
+  ...kg.besokBelum.map(k=>`Kegiatan besok &quot;${esc(k.judul)}&quot; belum Anda RSVP`)].filter(Boolean);
+ const ingatHtml=ingat.length?`<p style="margin-top:12px"><b>Pengingat:</b> ${ingat.join(" · ")}.</p>`:"";
  const pintas=[bisaPerpus()?`<button data-a="lib">Perpustakaan &amp; Tanya Materi</button>`:"",
+  `<button data-a="go" data-v="kuis">Kuis &amp; badge</button>`,
+  `<button data-a="go" data-v="keg">Kegiatan &amp; piket</button>`,
   `<button data-a="go" data-v="png">Pengumuman${pngBaru()?" ("+pngBaru()+" baru)":""}</button>`,
   `<button data-a="nav" data-v="riw">Riwayat &amp; ajukan izin</button>`].filter(Boolean).join(" ");
- return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${ag}${izHtml}
+ return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${badgeHtml}${ingatHtml}${ag}${izHtml}
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${pintas}</div>
  ${offHidup()?"":`<p class="muted" style="margin-top:10px;font-size:.85rem">Anda sedang offline. Yang tampil adalah data terakhir di perangkat ini.</p>`}</div>`}
+/* ===== Kuis materi & badge =====
+   Pengurus membuat kuis pilihan ganda (opsional terkait materi perpustakaan),
+   anggota mengerjakan, melihat pembahasan, dan mengumpulkan badge.
+   Batasan jujur: soal beserta kunci (k) tersimpan di dokumen kuis yang
+   terbaca semua pengguna login (aplikasi klien + Firestore tanpa server
+   penilai), jadi kunci tidak ditampilkan di UI sebelum submit, tetapi
+   anggota yang teknis bisa mengintip dokumennya. Ini kuis latihan,
+   bukan ujian anti-curang. Skor juga dihitung di perangkat; rules hanya
+   membatasi bentuk dan rentang nilainya. */
+IC.kuis=ic('<circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7"/>');
+/* Parser murni format soal per baris untuk form pengurus:
+   "Pertanyaan | Pilihan A | B | C | D | nomor kunci 1-4 | penjelasan"
+   Penjelasan boleh kosong/ditiadakan. Mengembalikan {soal:[...]} atau
+   {error:"..."} dengan nomor baris agar mudah diperbaiki. */
+function kuisParse(teks){
+ const baris=String(teks||"").split(/\r?\n/),soal=[];
+ for(let i=0;i<baris.length;i++){
+  const s=baris[i].trim();if(!s)continue;
+  const no=i+1,bag=s.split("|").map(x=>x.trim());
+  if(bag.length<6||bag.length>7)return {error:"Baris "+no+": formatnya harus \"Pertanyaan | Pilihan A | B | C | D | nomor kunci 1-4 | penjelasan\" (7 bagian dipisah tanda |)."};
+  const t=bag[0],p=[bag[1],bag[2],bag[3],bag[4]],kunci=bag[5],jel=bag[6]||"";
+  if(!t)return {error:"Baris "+no+": pertanyaan kosong."};
+  if(t.length>300)return {error:"Baris "+no+": pertanyaan terlalu panjang (maksimal 300 karakter)."};
+  const kosong=p.findIndex(x=>!x);
+  if(kosong>=0)return {error:"Baris "+no+": pilihan "+"ABCD"[kosong]+" kosong."};
+  if(p.some(x=>x.length>150))return {error:"Baris "+no+": pilihan jawaban terlalu panjang (maksimal 150 karakter)."};
+  if(!/^[1-4]$/.test(kunci))return {error:"Baris "+no+": nomor kunci harus 1, 2, 3, atau 4 (sesuai urutan pilihan A-D)."};
+  if(jel.length>500)return {error:"Baris "+no+": penjelasan terlalu panjang (maksimal 500 karakter)."};
+  soal.push({t,p,k:+kunci-1,jel});
+  if(soal.length>20)return {error:"Kuis maksimal 20 soal. Kurangi baris soalnya."};
+ }
+ if(!soal.length)return {error:"Tulis minimal 1 soal, satu soal per baris."};
+ return {soal};
+}
+function kuisNilai(soal,jawaban){
+ const L=Array.isArray(soal)?soal:[],J=Array.isArray(jawaban)?jawaban:[];
+ let benar=0;L.forEach((s,i)=>{if(J[i]===s.k)benar++});
+ const total=L.length;
+ return {benar,total,skor:total?Math.round(benar*100/total):0};
+}
+/* Skor terbaik tidak pernah turun saat kuis diulang. */
+const kuisTerbaik=(lama,skor)=>Math.max(0,+(lama&&lama.terbaik)||0,+(lama&&lama.skor)||0,+skor||0);
+/* Badge murni dari hasil kuis + kehadiran. hasil: [{skor,terbaik}]. */
+function badgeHitung(inp){
+ const o=inp||{},hasil=Array.isArray(o.hasil)?o.hasil:[],L=[];
+ const top=hasil.reduce((m,h)=>Math.max(m,+(h&&h.terbaik)||0,+(h&&h.skor)||0),0);
+ if(top>=100)L.push({nama:"Sempurna",ket:"Pernah meraih skor kuis 100"});
+ if(top>=80)L.push({nama:"Cerdas Materi",ket:"Skor kuis terbaik 80 atau lebih"});
+ if((+o.streak||0)>=4)L.push({nama:"Rajin Beruntun",ket:"Hadir "+(+o.streak)+" latihan berturut-turut"});
+ if((+o.persenBulan||0)>=90&&(+o.nBulan||0)>=3)L.push({nama:"Bintang Bulan Ini",ket:"Kehadiran bulan ini 90% atau lebih"});
+ return L;
+}
+const badgeChips=L=>L.map(x=>`<span class="rg-s rg-b" title="${esc(x.ket)}">${esc(x.nama)}</span>`).join("");
+const kuisHasilSaya=id=>(D.kuishasil||[]).find(h=>h.kuisId===id&&h.uid===st.uid);
+function kuisBadgeSaya(){
+ const b=berandaHitung({kode:st.me,uid:st.uid,hariIni:today(),gabung:joinOf(st.me),sesi:D.sesi,absensi:D.absensi,agenda:[],izin:[]});
+ return badgeHitung({hasil:(D.kuishasil||[]).filter(h=>h.uid===st.uid),streak:b.streak,persenBulan:b.persen,nBulan:b.n});
+}
+function kuisKerjaView(k){
+ const jwb=st.kjawab||{};
+ return `<div class="card"><h2>${esc(k.judul)}</h2>${k.materiJudul?`<p class="muted" style="margin-bottom:6px">Materi terkait: ${esc(k.materiJudul)}</p>`:""}<p class="muted" style="margin-bottom:12px">${k.soal.length} soal pilihan ganda. Jawab semua soal, lalu tekan Kumpulkan jawaban untuk melihat skor dan pembahasan.</p>`+
+ k.soal.map((s,i)=>`<div style="margin:0 0 18px"><p style="margin-bottom:8px"><b>${i+1}. ${esc(s.t)}</b></p>${s.p.map((p,j)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer;font-weight:400"><input type="radio" name="kq${i}" value="${j}"${jwb[i]===j?" checked":""} style="width:auto;margin:3px 0 0"><span>${"ABCD"[j]}. ${esc(p)}</span></label>`).join("")}</div>`).join("")+
+ `<button class="primary" data-a="kuiskirim" data-v="${esc(k.id)}"${st.busy?" disabled":""}>Kumpulkan jawaban</button> <button data-a="kuisbatal">Batal</button></div>`;
+}
+function kuisPembahasanView(){
+ const h=st.hasilKuis;if(!h)return "";
+ const k=(D.kuis||[]).find(x=>x.id===h.kuisId);
+ if(!k)return `<div class="card"><h2>Hasil kuis</h2><p>Skor Anda <b>${h.skor}</b> (${h.benar} dari ${h.total} benar).</p><button data-a="kuisselesai" style="margin-top:10px">Kembali ke daftar kuis</button></div>`;
+ return `<div class="card"><h2>Hasil: ${esc(k.judul)}</h2><div class="stats"><div class="stat">${IC.kuis}<b>${h.skor}</b><span class="muted">Skor</span></div><div class="stat">${IC.check}<b>${h.benar}/${h.total}</b><span class="muted">Jawaban benar</span></div><div class="stat">${IC.info}<b>${h.terbaik}</b><span class="muted">Skor terbaik Anda</span></div></div>`+
+ k.soal.map((s,i)=>{const j=h.jawaban[i],ok=j===s.k;
+  return `<div style="margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)"><p><b>${i+1}. ${esc(s.t)}</b> <span class="pill${ok?"":" al"}">${ok?"Benar":"Salah"}</span></p><p class="muted" style="margin-top:6px">Jawaban Anda: ${j==null?"(kosong)":"ABCD"[j]+". "+esc(s.p[j]||"")}${ok?"":`<br>Kunci: ${"ABCD"[s.k]}. ${esc(s.p[s.k]||"")}`}</p>${s.jel?`<p style="margin-top:6px">${esc(s.jel)}</p>`:""}</div>`}).join("")+
+ `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button class="primary" data-a="kuiskerja" data-v="${esc(k.id)}">Ulangi kuis</button><button data-a="kuisselesai">Kembali ke daftar kuis</button></div></div>`;
+}
+function kuisAnggotaView(){
+ const L=[...(D.kuis||[])].filter(k=>k.aktif&&Array.isArray(k.soal)&&k.soal.length)
+  .sort((a,b)=>((b.waktu&&b.waktu.seconds)||0)-((a.waktu&&a.waktu.seconds)||0));
+ const kerja=st.kerja&&L.find(k=>k.id===st.kerja);
+ if(kerja)return kuisKerjaView(kerja);
+ const badge=kuisBadgeSaya();
+ return (st.hasilKuis?kuisPembahasanView():"")+
+ `<div class="card"><h2>Badge Anda</h2>${badge.length?`<div>${badgeChips(badge)}</div><p class="muted" style="margin-top:10px">${badge.map(x=>esc(x.nama)+": "+esc(x.ket)).join(" · ")}</p>`:`<p class="muted">Belum ada badge. Raih skor kuis 80 atau lebih untuk badge Cerdas Materi, skor 100 untuk Sempurna, hadir 4 latihan berturut-turut untuk Rajin Beruntun, dan kehadiran 90% bulan ini (minimal 3 pertemuan) untuk Bintang Bulan Ini.</p>`}</div>`+
+ `<div class="card"><h2>Kuis materi</h2>${L.length?L.map(k=>{const h=kuisHasilSaya(k.id);
+   return `<div style="padding:14px 0;border-bottom:1px solid var(--line)"><b>${esc(k.judul)}</b>${k.materiJudul?` <span class="pill bl">${esc(k.materiJudul)}</span>`:""}<p class="muted" style="margin:6px 0 10px">${k.soal.length} soal${h?` · Skor terakhir ${esc(h.skor)} · Terbaik ${Math.max(h.terbaik||0,h.skor||0)}`:" · Belum dikerjakan"}</p><button class="primary" data-a="kuiskerja" data-v="${esc(k.id)}">${h?"Ulangi kuis":"Kerjakan kuis"}</button></div>`}).join("")
+  :`<p class="muted">Belum ada kuis aktif. Kuis dari kepengurusan akan muncul di sini.</p>`}</div>`;
+}
+function kuisPengurusView(){
+ const L=[...(D.kuis||[])].sort((a,b)=>((b.waktu&&b.waktu.seconds)||0)-((a.waktu&&a.waktu.seconds)||0));
+ const dv=st.dv||{};
+ const form=st.kform?`<div class="card"><h2>Buat kuis baru</h2>
+ <label for="kj">Judul kuis</label><input id="kj" data-dv="1" maxlength="120" autocomplete="off" placeholder="Contoh: Kuis pertolongan pertama" value="${esc(dv.kj||"")}">
+ <label for="kmat">Materi terkait (opsional)</label><select id="kmat" data-dv="1"><option value="">Tanpa materi terkait</option>${[...D.materi].sort((a,b)=>String(a.judul||"").localeCompare(String(b.judul||""))).map(m=>`<option value="${esc(m.id)}"${dv.kmat===m.id?" selected":""}>${esc(m.judul)}</option>`).join("")}</select>
+ <label for="ksoal">Soal (satu soal per baris)</label><textarea id="ksoal" data-dv="1" rows="8" placeholder="Apa langkah pertama menolong korban pingsan? | Beri minum | Periksa respons dan napas | Pijat kaki | Tinggalkan saja | 2 | Periksa respons dan napas dulu sebelum tindakan lain.">${esc(dv.ksoal||"")}</textarea>
+ <p class="muted" style="margin:-6px 0 12px;font-size:.85rem">Format per baris: Pertanyaan | Pilihan A | B | C | D | nomor kunci 1-4 | penjelasan. Maksimal 20 soal, penjelasan boleh dikosongkan. Kunci tidak ditampilkan ke anggota sebelum mereka mengumpulkan jawaban.</p>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-bottom:14px"><input id="kaktif" data-dv="1" type="checkbox" style="width:auto;margin:0"${dv.kaktif===false?"":" checked"}>Langsung aktif (bisa dikerjakan anggota)</label>
+ <p class="err" id="kerr" hidden></p><button class="primary" data-a="kuisbuat"${st.busy?" disabled":""}>Simpan kuis</button> <button data-a="kuisformx">Batal</button></div>`
+ :`<div class="card"><button class="primary" data-a="kuisform" style="width:100%;padding:12px">Buat kuis baru</button><p class="muted" style="margin-top:10px">Kuis pilihan ganda dari materi PMR. Anggota mengerjakan dari menu Kuis &amp; badge, melihat pembahasan, dan mengumpulkan badge. Bila kuis yang sudah dibuat tidak muncul di daftar, aturan Firestore terbaru mungkin belum diterbitkan.</p></div>`;
+ const daftar=L.length?L.map(k=>{
+   const H=(D.kuishasil||[]).filter(h=>h.kuisId===k.id)
+    .sort((a,b)=>Math.max(b.terbaik||0,b.skor||0)-Math.max(a.terbaik||0,a.skor||0));
+   const rata=H.length?Math.round(H.reduce((s2,h)=>s2+Math.max(h.terbaik||0,h.skor||0),0)/H.length):0;
+   return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(k.judul)}</b><span class="pill${k.aktif?"":" bl"}">${k.aktif?"Aktif":"Nonaktif"}</span></div>
+   <p class="muted" style="margin:8px 0">${Array.isArray(k.soal)?k.soal.length:0} soal${k.materiJudul?" · Materi: "+esc(k.materiJudul):""}${k.oleh?" · Oleh "+esc(k.oleh):""} · ${H.length} anggota sudah mengerjakan${H.length?" · Rata-rata skor terbaik "+rata:""}</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="kuisaktif" data-v="${esc(k.id)}">${k.aktif?"Nonaktifkan":"Aktifkan"}</button>${st.cf==="kuis:"+k.id?`<button class="primary" data-a="kuishapus" data-v="${esc(k.id)}">Ya, hapus kuis &amp; hasilnya</button> <button data-a="batal">Batal</button>`:`<button data-a="kuishapusx" data-v="${esc(k.id)}">Hapus</button>`}</div>
+   ${H.length?`<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--accent);font-weight:500">Rekap skor (${H.length} anggota)</summary><div class="wrap" style="margin-top:10px"><table><thead><tr><th>Nama</th><th>Terakhir</th><th>Terbaik</th><th>Badge kuis</th></tr></thead><tbody>${H.map(h=>`<tr><td>${esc(h.nama||"-")}${h.kode?`<div class="muted">${esc(h.kode)}</div>`:""}</td><td>${esc(h.skor)}</td><td>${Math.max(h.terbaik||0,h.skor||0)}</td><td>${badgeChips(badgeHitung({hasil:[h]}))||'<span class="muted">-</span>'}</td></tr>`).join("")}</tbody></table></div></details>`:`<p class="muted" style="margin-top:12px">Belum ada anggota yang mengerjakan kuis ini.</p>`}
+   </div>`}).join("")
+  :`<div class="card"><p class="muted">Belum ada kuis. Buat kuis pertama dari tombol di atas.</p></div>`;
+ return form+daftar;
+}
+function kuisView(){return st.role==="pengurus"?kuisPengurusView():kuisAnggotaView()}
+/* ===== Kegiatan & RSVP + Jadwal piket UKS =====
+   Terpisah dari Agenda lama (koleksi agenda, layar agd) karena kegiatan
+   ini punya RSVP ikut/tidak ikut per anggota. Privasi: anggota hanya
+   membaca RSVP miliknya sendiri (rules + query where uid), jadi jumlah
+   peserta dan nama peserta hanya tampil untuk pengurus; anggota cukup
+   melihat pilihan RSVP-nya sendiri. Jadwal piket memang internal
+   organisasi: semua pengguna login melihat tanggal + nama petugas.
+   Fungsi kegHitung/piketSaya/rsvpRekap murni agar bisa diuji mock. */
+IC.keg=ic('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>');
+function selisihHari(dari,ke){return Math.round((new Date(ke+"T00:00")-new Date(dari+"T00:00"))/864e5)}
+/* Kegiatan mendatang terurut tanggal/jam + status RSVP saya.
+   RSVP anggota lain diabaikan di sini (dan memang tidak terbaca rules). */
+function kegHitung(kegiatan,rsvp,uid,hariIni){
+ const saya=new Map((rsvp||[]).filter(r=>r&&r.uid===uid&&(r.status==="ikut"||r.status==="tidak")).map(r=>[r.kegId,r.status]));
+ const valid=(kegiatan||[]).filter(k=>k&&/^\d{4}-\d{2}-\d{2}$/.test(k.tgl||""));
+ const urut=(a,b)=>a.tgl.localeCompare(b.tgl)||String(a.jam||"").localeCompare(String(b.jam||""))||String(a.judul||"").localeCompare(String(b.judul||""));
+ const petakan=k=>({...k,statusSaya:saya.get(k.id)||null,selisih:selisihHari(hariIni,k.tgl)});
+ const mendatang=valid.filter(k=>k.tgl>=hariIni).sort(urut).map(petakan);
+ const lewat=valid.filter(k=>k.tgl<hariIni).sort((a,b)=>urut(b,a)).map(petakan);
+ return {mendatang,lewat,besokBelum:mendatang.filter(k=>k.selisih===1&&!k.statusSaya)};
+}
+/* Rekap RSVP satu kegiatan (untuk pengurus yang membaca semua RSVP). */
+function rsvpRekap(rsvp,kegId){
+ const L=(rsvp||[]).filter(r=>r&&r.kegId===kegId&&(r.status==="ikut"||r.status==="tidak"))
+  .sort((a,b)=>String(a.nama||"").localeCompare(String(b.nama||"")));
+ return {ikut:L.filter(r=>r.status==="ikut"),tidak:L.filter(r=>r.status==="tidak")};
+}
+/* Jadwal piket mendatang + giliran saya terdekat.
+   pengingat = giliran saya dalam 7 hari ke depan (termasuk hari ini). */
+function piketSaya(piket,kode,hariIni){
+ const mendatang=(piket||[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.tgl||"")&&x.tgl>=hariIni)
+  .sort((a,b)=>a.tgl.localeCompare(b.tgl)||String(a.nama||"").localeCompare(String(b.nama||"")));
+ const saya=kode?mendatang.filter(x=>x.kode===kode):[];
+ const terdekat=saya[0]||null,selisih=terdekat?selisihHari(hariIni,terdekat.tgl):null;
+ return {mendatang,saya,terdekat,selisih,pengingat:terdekat!==null&&selisih<=7};
+}
+const kegKapan=k=>fmtD(k.tgl)+(k.selisih===0?" · Hari ini":k.selisih===1?" · Besok":k.selisih>1?" · "+k.selisih+" hari lagi":"");
+function kegItem(k,adm){
+ const kepala=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(k.judul)}</b>${adm?"":k.statusSaya?`<span class="pill${k.statusSaya==="tidak"?" al":""}">${k.statusSaya==="ikut"?"Anda ikut":"Anda tidak ikut"}</span>`:`<span class="pill bl">Belum RSVP</span>`}</div>
+ <p class="muted" style="margin:6px 0">${kegKapan(k)}${k.jam?" · "+esc(k.jam):""}${k.tempat?" · "+esc(k.tempat):""}</p>${k.deskripsi?`<p style="white-space:pre-wrap;margin:0 0 8px">${esc(k.deskripsi)}</p>`:""}`;
+ if(adm){
+  const r=rsvpRekap(D.rsvp,k.id),nama=L=>L.length?L.map(x=>esc(x.nama||"-")+(x.kode?` <span class="muted">(${esc(x.kode)})</span>`:"")).join(", "):'<span class="muted">-</span>';
+  return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${kepala}
+  <p class="muted" style="margin:0 0 8px">${r.ikut.length} ikut · ${r.tidak.length} tidak ikut${k.oleh?" · Oleh "+esc(k.oleh):""}</p>
+  <details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--accent);font-weight:500">Rekap RSVP (${r.ikut.length+r.tidak.length} anggota)</summary>
+  <p style="margin-top:8px"><b>Ikut (${r.ikut.length}):</b> ${nama(r.ikut)}<br><b>Tidak ikut (${r.tidak.length}):</b> ${nama(r.tidak)}</p></details>
+  ${st.cf==="keg:"+k.id?`<button class="primary" data-a="keghapus" data-v="${esc(k.id)}">Ya, hapus kegiatan &amp; RSVP-nya</button> <button data-a="batal">Batal</button>`:`<button data-a="keghapusx" data-v="${esc(k.id)}">Hapus kegiatan</button>`}</div>`;
+ }
+ const lewat=k.selisih<0;
+ return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${kepala}
+ ${lewat?`<p class="muted">Kegiatan sudah lewat.</p>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button${k.statusSaya==="ikut"?' class="primary"':""} aria-pressed="${k.statusSaya==="ikut"}" data-a="rsvp" data-v="${esc(k.id)}" data-s="ikut"${st.busy?" disabled":""}>Ikut</button><button${k.statusSaya==="tidak"?' class="primary"':""} aria-pressed="${k.statusSaya==="tidak"}" data-a="rsvp" data-v="${esc(k.id)}" data-s="tidak"${st.busy?" disabled":""}>Tidak ikut</button></div>`}</div>`;
+}
+function kegView(){
+ const adm=st.role==="pengurus",t=today(),dv=st.dv||{};
+ const kg=kegHitung(D.kegiatan,D.rsvp,st.uid,t),pk=piketSaya(D.piket,st.me,t);
+ const formKeg=!adm?"":st.kegform?`<div class="card"><h2>Buat kegiatan baru</h2>
+ <label for="kgj">Nama kegiatan</label><input id="kgj" data-dv="1" maxlength="120" autocomplete="off" placeholder="Contoh: Latihan gabungan &amp; bakti sosial" value="${esc(dv.kgj||"")}">
+ <label for="kgt">Tanggal</label><input id="kgt" data-dv="1" type="date" min="${t}" value="${esc(dv.kgt||t)}">
+ <label for="kgjm">Jam (opsional)</label><input id="kgjm" data-dv="1" maxlength="20" placeholder="Contoh: 15.30 WIB" autocomplete="off" value="${esc(dv.kgjm||"")}">
+ <label for="kgtp">Tempat (opsional)</label><input id="kgtp" data-dv="1" maxlength="100" autocomplete="off" value="${esc(dv.kgtp||"")}">
+ <label for="kgd">Keterangan (opsional)</label><textarea id="kgd" data-dv="1" rows="3" maxlength="1000">${esc(dv.kgd||"")}</textarea>
+ <p class="muted" style="margin:-6px 0 12px;font-size:.85rem">Anggota menjawab Ikut / Tidak ikut dari menu Kegiatan &amp; piket. Rekap nama peserta hanya terlihat pengurus.</p>
+ <p class="err" id="kgerr" hidden></p><button class="primary" data-a="kegbuat"${st.busy?" disabled":""}>Simpan kegiatan</button> <button data-a="kegformx">Batal</button></div>`
+ :`<div class="card"><button class="primary" data-a="kegform" style="width:100%;padding:12px">Buat kegiatan baru</button><p class="muted" style="margin-top:10px">Kegiatan dengan RSVP ikut/tidak ikut. Berbeda dari Agenda biasa yang hanya pengumuman jadwal. Bila kegiatan yang sudah dibuat tidak muncul, aturan Firestore terbaru mungkin belum diterbitkan.</p></div>`;
+ const daftarKeg=`<div class="card"><h2>Kegiatan mendatang</h2>${adm?"":`<p class="muted" style="margin-bottom:4px">Pilih Ikut atau Tidak ikut untuk tiap kegiatan. Jumlah peserta hanya terlihat pengurus; Anda melihat pilihan Anda sendiri.</p>`}${kg.mendatang.length?kg.mendatang.map(k=>kegItem(k,adm)).join(""):`<p class="muted">Belum ada kegiatan mendatang.${adm?" Buat kegiatan pertama dari tombol di atas.":" Kegiatan dari kepengurusan akan muncul di sini."}</p>`}</div>`
+  +(adm&&kg.lewat.length?`<div class="card"><h2>Kegiatan sudah lewat</h2>${kg.lewat.slice(0,15).map(k=>kegItem(k,adm)).join("")}</div>`:"");
+ const anggotaOpsi=[...D.anggota].filter(a=>!a.akunDihapus&&a.kode).sort((a,b)=>String(a.nama||"").localeCompare(String(b.nama||"")));
+ const formPik=!adm?"":st.pikform?`<div class="card"><h2>Tambah jadwal piket UKS</h2>
+ <label for="pktgl">Tanggal piket</label><input id="pktgl" data-dv="1" type="date" min="${t}" value="${esc(dv.pktgl||t)}">
+ <label for="pkang">Anggota petugas</label><select id="pkang" data-dv="1"><option value="">Pilih anggota</option>${anggotaOpsi.map(a=>`<option value="${esc(a.kode)}"${dv.pkang===a.kode?" selected":""}>${esc(a.nama)} (${esc(a.kode)})</option>`).join("")}</select>
+ <label for="pkket">Keterangan (opsional)</label><input id="pkket" data-dv="1" maxlength="200" autocomplete="off" placeholder="Contoh: Piket UKS jam istirahat pertama" value="${esc(dv.pkket||"")}">
+ <p class="err" id="pkerr" hidden></p><button class="primary" data-a="pikbuat"${st.busy?" disabled":""}>Simpan piket</button> <button data-a="pikformx">Batal</button></div>`
+ :`<div class="card"><button class="primary" data-a="pikform" style="width:100%;padding:12px">Tambah jadwal piket UKS</button></div>`;
+ const sayaHtml=!adm&&pk.terdekat?`<div style="padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px"><b>Giliran piket Anda terdekat: ${fmtD(pk.terdekat.tgl)}${pk.selisih===0?" (hari ini)":pk.selisih===1?" (besok)":" ("+pk.selisih+" hari lagi)"}</b>${pk.terdekat.ket?`<div class="muted">${esc(pk.terdekat.ket)}</div>`:""}</div>`:"";
+ const daftarPik=`<div class="card"><h2>Jadwal piket UKS</h2>${sayaHtml}${pk.mendatang.length?pk.mendatang.slice(0,30).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${fmtD(x.tgl)}</b> · ${esc(x.nama)}${!adm&&x.kode===st.me?' <span class="pill">Anda</span>':""}${x.ket?`<div class="muted">${esc(x.ket)}</div>`:""}</span>${adm?(st.cf==="pik:"+x.id?`<span><button class="primary" data-a="pikhapus" data-v="${esc(x.id)}">Ya, hapus</button> <button data-a="batal">Batal</button></span>`:`<button data-a="pikhapusx" data-v="${esc(x.id)}">Hapus</button>`):""}</div>`).join(""):`<p class="muted">Belum ada jadwal piket mendatang.${adm?" Tambah jadwal dari tombol di atas.":" Jadwal piket dari kepengurusan akan muncul di sini."}</p>`}</div>`;
+ return formKeg+daftarKeg+formPik+daftarPik;
+}
+
 function tutupLama(){D.sesi.filter(s=>s.buka&&s.tgl<today()).forEach(s=>setDoc(doc(db,"sesi",s.id),{tgl:s.tgl,buka:false}).catch(()=>{}))}
 async function tandai(kode,v,tgl){const a=D.anggota.find(x=>x.kode===kode);if(!a||!tgl)return;
  const id=tgl+"_"+kode,ada=D.absensi.find(l=>l.id===id);
@@ -1140,7 +1335,7 @@ async function buatAkun(n,pin){for(let v=1;v<10;v++){const email=`agt${n}${v>1?"
 
 /* Auth & realtime */
 async function loadLogin(){try{const s=await getDocs(collection(db,"anggota"));loginList=s.docs.map(d=>d.data()).filter(x=>!x.akunDihapus&&!x.tanpaAkun).sort((a,b)=>a.kode.localeCompare(b.kode));loginErr=""}catch(e){loginList=[];loginErr=e.code||e.message||"error"}}
-onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[]};
+onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[]};
  if(!u){MENU_Q="";st.daftar=false;st.akt=false;st.aok=false;st.lib=false;st.msg="";st.prof=false;st.hapus=false;st.role=null;st.me=null;if(st.hapusOk){st.hapusOk=false;st.err="Akun Anda sudah dihapus."}render();loadLogin().then(()=>{const a=document.activeElement;if(!st.role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render(false)});return}
  const m=u.email.match(/^agt(\d+)(?:v\d+)?@anggota-pmr\.com$/);
  let hib=false;if(m){try{hib=(await getDoc(doc(db,"pengurus",u.uid))).exists()}catch(e){}}
@@ -1160,6 +1355,17 @@ onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>
  unsub.push(onSnapshot(doc(db,"pengaturan","lokasi"),x=>{const o=x.exists()?x.data():{};LOC={lat:typeof o.lat==="number"?o.lat:null,lng:typeof o.lng==="number"?o.lng:null,radius:typeof o.radius==="number"?Math.min(300,Math.max(50,o.radius)):100,aktif:!!o.aktif,ada:x.exists()};refresh()},()=>{}));
  unsub.push(onSnapshot(doc(db,"pengaturan","perpustakaan"),x=>{P={buka:!!(x.exists()&&x.data().buka)};subMateri();refresh()},()=>{}));
  if(st.role==="pengurus"){unsub.push(onSnapshot(query(collection(db,"jejak"),orderBy("waktu","desc"),limit(100)),x=>{D.jejak=x.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));sub(collection(db,"aksesperpus"),"akses");sub(collection(db,"pendaftar"),"pdf");sub(collection(db,"aktivasi"),"akt");sub(collection(db,"rahasia"),"rhs")}else unsub.push(onSnapshot(doc(db,"aksesperpus",st.uid),x=>{G={ada:x.exists()};subMateri();refresh()},()=>{}));
+ /* Kuis: langganan diam. Bila rules produksi belum diterbitkan ulang,
+    koleksi ini ditolak dan aplikasi tetap jalan dengan daftar kosong
+    (tanpa pesan galat), bukan error memuat data. */
+ const subDiam=(q,k)=>unsub.push(onSnapshot(q,s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{D[k]=[];refresh()}));
+ subDiam(collection(db,"kuis"),"kuis");
+ subDiam(st.role==="pengurus"?collection(db,"kuishasil"):query(collection(db,"kuishasil"),where("uid","==",st.uid)),"kuishasil");
+ /* Kegiatan/RSVP/piket: langganan diam yang sama. RSVP anggota hanya
+    miliknya sendiri; pengurus membaca semua untuk rekap. */
+ subDiam(collection(db,"kegiatan"),"kegiatan");
+ subDiam(st.role==="pengurus"?collection(db,"rsvp"):query(collection(db,"rsvp"),where("uid","==",st.uid)),"rsvp");
+ subDiam(collection(db,"piket"),"piket");
  render();menuAwal();antreKirim();sosAntreKirim()});
 const busyEl=()=>{const e=document.activeElement;return e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&app.contains(e)};
 let uiSibuk=false,uiT=0;
@@ -1648,6 +1854,8 @@ function fiturView(){const pg=st.role==="pengurus",F=[
  ["cal","Agenda","Jadwal kegiatan lengkap dengan tanggal dan jam."],
  ["users","Struktur","Lihat susunan kepengurusan PMR."],
  ["lib","Perpustakaan","Materi dan berkas yang dibagikan pengurus."],
+ ["kuis","Kuis & badge","Kerjakan kuis materi, lihat pembahasan, kumpulkan badge."],
+ ["keg","Kegiatan & piket","RSVP ikut/tidak ikut kegiatan dan jadwal piket UKS."],
  ["pdf",pg?"Tanda tangan digital":"Verifikasi dokumen",pg?"Ajukan dokumen, tanda tangan, dan beri kode verifikasi.":"Periksa keaslian dokumen dengan kode verifikasi."],
  ["bell","SOS dan notifikasi","Kirim sinyal darurat dan terima pemberitahuan."],
  ["user","Profil","Atur foto dan data diri kamu."]];
@@ -1662,8 +1870,8 @@ function menuDraw(){const o=document.getElementById("menuov");if(!o)return;const
 function menuKlik(e){const b=e.target.closest("[data-m]");if(!b)return;menuGo(b.dataset.m)}
 function menuKeluar(){const o=document.getElementById("menuov"),b=o&&o.querySelector('[data-m="out"]');if(st.keluar)return;if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return A.out();b.classList.add("go");st.keluar=true;setTimeout(()=>{st.keluar=false;A.out()},620)}
 function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;
- st.scr=null;st.about=false;st.prof=false;st.lib=false;st.pform=false;st.aform=false;
- if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();render()}
+ st.scr=null;st.about=false;st.prof=false;st.lib=false;st.pform=false;st.aform=false;st.kform=false;st.kegform=false;st.pikform=false;
+ if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"||k==="keg"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
  else if(k==="pem"){st.scr="pem";st.pemFrom="";st.pemform=false;st.cd=null;render()}
  else if(k==="lib"){if(st.role==="pengurus")st.tab="lib";else st.lib=true;render()}
  else if(k==="prof"){st.prof=true;render()}
@@ -1673,8 +1881,8 @@ function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")retur
  else if(k==="out"){A.out()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menuTutup()});
 
-function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi"}[k],m=st.msg;st.msg="";
- return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,ttd:ttdView,fitur:fiturView,notif:notifView}[k])()}
+function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",kuis:"Kuis & badge",keg:"Kegiatan & piket",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi"}[k],m=st.msg;st.msg="";
+ return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,kuis:kuisView,keg:kegView,ttd:ttdView,fitur:fiturView,notif:notifView}[k])()}
 
 const pngItem=(p,adm)=>`<div class="pn${p.kategori==="Pemilihan"?" pnk":""}"${p.kategori==="Pemilihan"?` data-a="pemopen" role="button" tabindex="0"`:""}><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span><span class="pill${p.kategori==="Penting"?" no":""}">${esc(p.kategori||"Umum")}</span>${p.pin?` <span class="pill no">Disematkan</span>`:""}</span><span class="muted">${p.tgl?fmtD(p.tgl):""}</span></div><h2 style="margin:8px 0 4px">${esc(p.judul)}</h2><div style="white-space:pre-wrap;word-break:break-word">${esc(p.isi||"")}</div><p class="muted" style="margin-top:8px">Oleh ${esc(p.oleh||"Pengurus")}</p>${p.kategori==="Pemilihan"?`<button class="primary" data-a="pemopen" style="margin-top:10px;width:100%;padding:11px">Lihat calon dan beri suara ›</button>`:""}${adm?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button data-a="ppin" data-v="${esc(p.id)}">${p.pin?"Lepas sematan":"Sematkan"}</button>${st.cf==="n:"+p.id?`<button class="primary" data-a="pdel" data-v="${esc(p.id)}">Ya, hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="pdelx" data-v="${esc(p.id)}">Hapus</button>`}</div>`:""}</div>`;
 function pngView(){const adm=st.role==="pengurus",F=st.pk||"Semua",L=[...D.png].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||((b.waktu&&b.waktu.seconds)||9e9)-((a.waktu&&a.waktu.seconds)||9e9)).filter(p=>F==="Semua"||p.kategori===F);
@@ -2025,7 +2233,7 @@ function strView(){const u=isUtama(),L=[...D.str].sort((a,b)=>(a.urut||0)-(b.uru
 const maint=()=>`<div class="lg lgfull"><div class="logo"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff"/></svg></div><h1 class="brand" style="font-size:1.4rem">SEDANG PEMELIHARAAN</h1><p class="muted" style="max-width:320px;margin-bottom:16px">${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}</p><button data-a="out">Keluar</button></div>`;
 const maintCard=()=>isUtama()?`<div class="card"><h2>Mode pemeliharaan</h2><p class="muted" style="margin-bottom:12px">Nyalakan sebelum memperbarui aplikasi. Anggota yang sedang membuka aplikasi langsung melihat pemberitahuan dan tidak bisa masuk sampai dimatikan.</p><label for="mpesan">Pesan untuk anggota</label><input id="mpesan" value="${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}" maxlength="120" autocomplete="off"><button class="${M.on?"":"primary"}" data-a="maint">${M.on?"Matikan pemeliharaan":"Nyalakan pemeliharaan"}</button></div>`:"";
 const jejak=(aksi,ket)=>{try{if(st.role!=="pengurus"||!st.email)return;_addDoc(collection(db,"jejak"),{waktu:serverTimestamp(),oleh:st.email,aksi:String(aksi).slice(0,30),ket:String(ket).slice(0,200)}).catch(()=>{})}catch(_){}};
-const JL={tambah_kas:"Tambah kas",hapus_kas:"Hapus kas",ubah_absensi:"Ubah absensi",reset:"Reset data"};
+const JL={tambah_kas:"Tambah kas",hapus_kas:"Hapus kas",ubah_absensi:"Ubah absensi",reset:"Reset data",buat_kuis:"Buat kuis",hapus_kuis:"Hapus kuis",buat_kegiatan:"Buat kegiatan",hapus_kegiatan:"Hapus kegiatan",buat_piket:"Tambah piket UKS",hapus_piket:"Hapus piket UKS"};
 const jejakCard=()=>isUtama()?`<div class="card"><h2>Jejak perubahan</h2><p class="muted" style="margin-bottom:10px">100 catatan terakhir tentang kas, absensi manual, dan reset data. Catatan tidak bisa diubah atau dihapus.</p>${D.jejak.length?`<div class="wrap"><table class="fit"><thead><tr><th>Waktu</th><th>Oleh</th><th>Perubahan</th></tr></thead><tbody>${D.jejak.map(j=>`<tr><td>${esc(tWk(j.waktu))}</td><td>${esc(j.oleh)}</td><td><b>${esc(JL[j.aksi]||j.aksi)}</b><div class="muted">${esc(j.ket)}</div></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Belum ada catatan.</p>`}</div>`:"";
 const cadangan=k=>{const t=today(),B={tgl:t,jenis:k};if(k==="hari"){B.absensi=D.absensi.filter(l=>l.tgl===t)}else{if(k==="absen"||k==="semua"){B.absensi=D.absensi;B.sesi=D.sesi;B.izin=D.izin}if(k==="kas"||k==="semua")B.transaksi=D.tx;if(k==="anggota"||k==="semua")B.anggota=D.anggota.map(({wa,...r})=>r)}
  const u=URL.createObjectURL(new Blob([JSON.stringify(B,null,1)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="cadangan-pmr-"+k+"-"+t+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
@@ -2068,10 +2276,10 @@ function homeTiles(){const P=st.role==="pengurus",n=pngBaru(),
  rq=P&&isOwner()?D.req.length:0,
  G=P?[["Data",[["rekap","rekap","Rekap",0,"nav"],["stat","stat","Statistik",0,"go"],["anggota","anggota","Anggota",0,"nav"]]],
   ["Keanggotaan",[["pdf","pdf","Pendaftar",0,"nav",pd],["pengurus","pengurus","Pengurus",0,"nav",rq],["str","users","Struktur",0,"go"]]],
-  ["Kegiatan",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["pem","vote","Pemilihan",0,"go"]]],
+  ["Kegiatan",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"]]],
   ["Lainnya",[["lib","lib","Perpustakaan",0,"nav"],["ttd","sign","Tanda tangan",0,"go"],["reset","reset","Sistem",0,"nav"]]]]
  :[["Informasi",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["str","users","Struktur",0,"go"]]],
-  ["Layanan",[["pem","vote","Pemilihan",0,"go"],["ttd","verif","Verifikasi",0,"go"]]]];
+  ["Layanan",[["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["ttd","verif","Verifikasi",0,"go"]]]];
  return G.map(g=>`<div class="sec">${g[0]}</div><div class="card tgrp"><div class="tiles${g[1].length===2?" n2":""}">${g[1].map(a=>TILE(a[0],a[1],a[2],a[3],a[4],a[5])).join("")}</div></div>`).join("")}
 const izinPengCard=()=>st.role==="pengurus"&&!isKetua()&&myName()?`<div class="card"><h2>Izin ke ketua</h2><p class="muted" style="margin-bottom:10px">Pengurus yang berhalangan hadir wajib izin ke ketua lewat WhatsApp.</p><label for="pjt">Tanggal</label><input id="pjt" type="date" min="${today()}" value="${today()}"><label for="pjj">Jenis</label><select id="pjj"><option value="izin">Izin</option><option value="sakit">Sakit</option></select><label for="pja">Alasan</label><input id="pja" maxlength="100" autocomplete="off" placeholder="Contoh: Acara keluarga">${KT.ketua?`<button class="wabtn" data-a="waizinp" style="width:100%;padding:12px;border:0;cursor:pointer">Kirim izin ke ketua (WhatsApp)</button>`:`<p class="muted" style="font-size:.85rem">Nomor WhatsApp ketua belum diatur. Minta BPH mengisinya di tab Sistem.</p>`}</div>`:"";
 const kontakCard=()=>isUtama()?`<div class="card"><h2>Nomor WhatsApp kontak</h2><p class="muted" style="margin-bottom:10px">Anggota yang mau izin diarahkan ke nomor kepengurusan; pengurus yang mau izin diarahkan ke nomor ketua.</p><label for="kpn">Nomor kepengurusan</label><input id="kpn" type="tel" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" value="${esc(KT.pengurus)}"><label for="kkt">Nomor ketua</label><input id="kkt" type="tel" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" value="${esc(KT.ketua)}"><button class="primary" data-a="skontak">Simpan nomor</button></div>`:"";
@@ -2630,6 +2838,140 @@ menu:()=>menuBuka(),
   [[a,"Absensi"],[rk,"Rekap kehadiran"],[mx,"Matriks kehadiran"],[k,"Kas per anggota"],[b,"Buku kas"]].forEach(([x,n])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(x),n));
   const u=URL.createObjectURL(new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/octet-stream"})),l=document.createElement("a");l.href=u;l.download="presensi-kas-"+today()+".xlsx";l.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 };
+/* Aksi kuis & badge */
+Object.assign(A,{
+ kuisform(){st.kform=true;render(false)},
+ kuisformx(){st.kform=false;render(false)},
+ async kuisbuat(){
+  if(st.role!=="pengurus"||st.busy)return;
+  const e=$("kerr"),bad=m=>{if(e){e.hidden=false;e.textContent=m}else st.msg=m};
+  const judul=(($("kj")||{}).value||"").trim().slice(0,120);
+  if(judul.length<3)return bad("Isi judul kuis (minimal 3 karakter).");
+  const hasil=kuisParse(($("ksoal")||{}).value||"");
+  if(hasil.error)return bad(hasil.error);
+  const matId=(($("kmat")||{}).value||""),mat=D.materi.find(m=>m.id===matId);
+  st.busy=true;render(false);
+  try{await addDoc(collection(db,"kuis"),{judul,materiId:mat?mat.id:"",materiJudul:mat?String(mat.judul||"").slice(0,120):"",soal:hasil.soal,aktif:!!($("kaktif")&&$("kaktif").checked),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60)});
+   st.kform=false;st.dv={...(st.dv||{}),kj:"",kmat:"",ksoal:"",kaktif:true};
+   st.msg="Kuis \""+judul+"\" disimpan ("+hasil.soal.length+" soal).";
+   jejak("buat_kuis",judul+" ("+hasil.soal.length+" soal)");
+  }catch(er){st.msg="Gagal menyimpan kuis: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ async kuisaktif(d){
+  const k=(D.kuis||[]).find(x=>x.id===d.v);if(!k||st.role!=="pengurus")return;
+  try{await updateDoc(doc(db,"kuis",k.id),{aktif:!k.aktif});
+   st.msg="Kuis \""+k.judul+"\" "+(k.aktif?"dinonaktifkan. Anggota tidak bisa mengerjakannya lagi.":"diaktifkan. Anggota sekarang bisa mengerjakannya.")}
+  catch(er){st.msg="Gagal mengubah kuis: "+em(er)}
+  render(false);
+ },
+ kuishapusx(d){st.cf="kuis:"+d.v;render(false)},
+ async kuishapus(d){
+  st.cf=null;if(st.role!=="pengurus")return;
+  const k=(D.kuis||[]).find(x=>x.id===d.v);
+  try{const b=writeBatch(db);b.delete(doc(db,"kuis",d.v));
+   (D.kuishasil||[]).filter(h=>h.kuisId===d.v).forEach(h=>b.delete(doc(db,"kuishasil",h.id)));
+   await b.commit();st.msg="Kuis dan hasil skornya dihapus.";
+   jejak("hapus_kuis",(k&&k.judul)||d.v);
+  }catch(er){st.msg="Gagal menghapus kuis: "+em(er)}
+  render(false);
+ },
+ kuiskerja(d){st.kerja=d.v;st.kjawab={};st.hasilKuis=null;render()},
+ kuisbatal(){st.kerja=null;st.kjawab={};render(false)},
+ kuisselesai(){st.hasilKuis=null;st.kerja=null;st.kjawab={};render(false)},
+ async kuiskirim(d){
+  if(st.busy)return;
+  const k=(D.kuis||[]).find(x=>x.id===d.v&&x.aktif&&Array.isArray(x.soal));
+  if(!k){st.msg="Kuis ini sudah tidak aktif.";st.kerja=null;return render(false)}
+  const jawaban=k.soal.map((s,i)=>{const r=document.querySelector('input[name="kq'+i+'"]:checked');
+   return r?+r.value:(st.kjawab&&st.kjawab[i]!=null?st.kjawab[i]:null)});
+  const kosong=jawaban.filter(j=>j==null).length;
+  if(kosong){st.msg="Jawab semua soal dulu. Masih ada "+kosong+" soal kosong.";return render(false)}
+  const nilai=kuisNilai(k.soal,jawaban),lama=kuisHasilSaya(k.id),terbaik=kuisTerbaik(lama,nilai.skor);
+  st.hasilKuis={kuisId:k.id,skor:nilai.skor,benar:nilai.benar,total:nilai.total,jawaban,terbaik};
+  st.kerja=null;st.kjawab={};st.busy=true;render(false);
+  try{await setDoc(doc(db,"kuishasil",k.id+"_"+st.uid),{kuisId:k.id,uid:st.uid,kode:st.me||"",nama:(myName()||"Anggota").slice(0,60),skor:nilai.skor,benar:nilai.benar,total:nilai.total,terbaik,waktu:serverTimestamp()});
+   st.msg="Jawaban terkumpul. Skor Anda "+nilai.skor+"."}
+  catch(er){st.msg="Pembahasan tetap ditampilkan, tetapi skor gagal disimpan ("+em(er)+"). Coba kerjakan lagi saat internet stabil."}
+  st.busy=false;render(false);
+ }
+});
+/* Aksi kegiatan & RSVP + piket UKS */
+Object.assign(A,{
+ kegform(){st.kegform=true;render(false)},
+ kegformx(){st.kegform=false;render(false)},
+ async kegbuat(){
+  if(st.role!=="pengurus"||st.busy)return;
+  const e=$("kgerr"),bad=m=>{if(e){e.hidden=false;e.textContent=m}else st.msg=m};
+  const judul=(($("kgj")||{}).value||"").trim().slice(0,120),tgl=(($("kgt")||{}).value||"");
+  if(judul.length<3)return bad("Isi nama kegiatan (minimal 3 karakter).");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tgl))return bad("Pilih tanggal kegiatan.");
+  st.busy=true;render(false);
+  try{await addDoc(collection(db,"kegiatan"),{judul,tgl,jam:(($("kgjm")||{}).value||"").trim().slice(0,20),tempat:(($("kgtp")||{}).value||"").trim().slice(0,100),deskripsi:(($("kgd")||{}).value||"").trim().slice(0,1000),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60)});
+   st.kegform=false;st.dv={...(st.dv||{}),kgj:"",kgt:"",kgjm:"",kgtp:"",kgd:""};
+   st.msg="Kegiatan \""+judul+"\" disimpan. Anggota sekarang bisa RSVP.";
+   jejak("buat_kegiatan",judul+" ("+tgl+")");
+  }catch(er){st.msg="Gagal menyimpan kegiatan: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ keghapusx(d){st.cf="keg:"+d.v;render(false)},
+ async keghapus(d){
+  st.cf=null;if(st.role!=="pengurus"||st.busy)return;
+  const k=(D.kegiatan||[]).find(x=>x.id===d.v);
+  st.busy=true;render(false);
+  try{/* RSVP terkait ikut dihapus; kegiatan di batch terakhir. */
+   const refs=[...(D.rsvp||[]).filter(r=>r.kegId===d.v).map(r=>doc(db,"rsvp",r.id)),doc(db,"kegiatan",d.v)];
+   for(let i=0;i<refs.length;i+=400){const b=writeBatch(db);refs.slice(i,i+400).forEach(rf=>b.delete(rf));await b.commit()}
+   st.msg="Kegiatan dan RSVP-nya dihapus.";
+   jejak("hapus_kegiatan",(k&&k.judul)||d.v);
+  }catch(er){st.msg="Gagal menghapus kegiatan: "+em(er)}
+  st.busy=false;render(false);
+ },
+ async rsvp(d){
+  if(st.busy||(d.s!=="ikut"&&d.s!=="tidak"))return;
+  const k=(D.kegiatan||[]).find(x=>x.id===d.v);
+  if(!k){st.msg="Kegiatan ini sudah tidak ada.";return render(false)}
+  if(k.tgl<today()){st.msg="Kegiatan ini sudah lewat, RSVP ditutup.";return render(false)}
+  st.busy=true;render(false);
+  try{await setDoc(doc(db,"rsvp",k.id+"_"+st.uid),{kegId:k.id,uid:st.uid,kode:st.me||"",nama:(myName()||"Anggota").slice(0,60),status:d.s,waktu:serverTimestamp()});
+   st.msg=d.s==="ikut"?"RSVP tersimpan: Anda ikut \""+k.judul+"\".":"RSVP tersimpan: Anda tidak ikut \""+k.judul+"\".";
+  }catch(er){st.msg="RSVP gagal disimpan: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ pikform(){st.pikform=true;render(false)},
+ pikformx(){st.pikform=false;render(false)},
+ async pikbuat(){
+  if(st.role!=="pengurus"||st.busy)return;
+  const e=$("pkerr"),bad=m=>{if(e){e.hidden=false;e.textContent=m}else st.msg=m};
+  const tgl=(($("pktgl")||{}).value||""),kode=(($("pkang")||{}).value||"");
+  const a=D.anggota.find(x=>x.kode===kode&&!x.akunDihapus);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tgl))return bad("Pilih tanggal piket.");
+  if(!a)return bad("Pilih anggota petugas piket.");
+  st.busy=true;render(false);
+  try{await addDoc(collection(db,"piket"),{tgl,kode:a.kode,nama:String(a.nama||"").slice(0,60),ket:(($("pkket")||{}).value||"").trim().slice(0,200),waktu:serverTimestamp(),oleh:(myName()||"Pengurus").slice(0,60)});
+   st.pikform=false;st.dv={...(st.dv||{}),pktgl:"",pkang:"",pkket:""};
+   st.msg="Piket UKS "+a.nama+" pada "+fmtD(tgl)+" disimpan.";
+   jejak("buat_piket",a.nama+" ("+a.kode+"), "+tgl);
+  }catch(er){st.msg="Gagal menyimpan piket: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ pikhapusx(d){st.cf="pik:"+d.v;render(false)},
+ async pikhapus(d){
+  st.cf=null;if(st.role!=="pengurus"||st.busy)return;
+  const x=(D.piket||[]).find(z=>z.id===d.v);
+  st.busy=true;render(false);
+  try{await deleteDoc(doc(db,"piket",d.v));st.msg="Jadwal piket dihapus.";
+   jejak("hapus_piket",x?(x.nama+" ("+x.kode+"), "+x.tgl):d.v);
+  }catch(er){st.msg="Gagal menghapus piket: "+em(er)}
+  st.busy=false;render(false);
+ }
+});
+/* Jawaban kuis disimpan di state agar render ulang (data realtime) tidak
+   menghapus pilihan radio yang sudah ditandai anggota. */
+app.addEventListener("change",e=>{const t=e.target;
+ if(t&&t.name&&/^kq\d+$/.test(t.name)){st.kjawab=st.kjawab||{};st.kjawab[+t.name.slice(2)]=+t.value}
+ if(t&&t.id==="kmat"){st.dv=st.dv||{};st.dv.kmat=t.value}
+ if(t&&t.id==="pkang"){st.dv=st.dv||{};st.dv.pkang=t.value}});
 let _mo=false,_pass=false;
 app.addEventListener("click",e=>{if(_pass)return;const b=e.target.closest('[data-a="mode"],[data-a="daftar"],[data-a="akt"]'),c=app.querySelector(".gcard");
  if(_mo&&c){e.stopImmediatePropagation();e.preventDefault();return}

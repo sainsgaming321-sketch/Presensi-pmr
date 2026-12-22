@@ -4,6 +4,20 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.57.0]
+
+### Ditambahkan
+- **Kegiatan & RSVP + jadwal piket UKS**: menu baru **Kegiatan & piket** untuk anggota dan pengurus, terpisah dari Agenda lama (agenda tetap ada sebagai pengumuman jadwal). Pengurus membuat kegiatan (nama, tanggal, jam, tempat, keterangan), menghapus kegiatan beserta RSVP-nya, dan melihat rekap RSVP per kegiatan (jumlah dan nama yang ikut/tidak ikut). Anggota melihat kegiatan mendatang terurut tanggal dan menjawab **Ikut** / **Tidak ikut**; pilihan bisa diganti selama kegiatan belum lewat. Privasi: anggota hanya membaca RSVP miliknya sendiri, jadi jumlah dan nama peserta hanya terlihat pengurus — anggota cukup melihat pilihan RSVP-nya sendiri.
+- **Jadwal piket UKS**: pengurus menambah jadwal piket (tanggal, pilih anggota petugas, keterangan) dan menghapusnya; semua pengguna login melihat daftar piket mendatang (tanggal + nama petugas, internal organisasi). Anggota melihat giliran piket terdekatnya menonjol di atas daftar, dan kartu beranda anggota menampilkan pengingat bila piketnya dalam 7 hari ke depan atau ada kegiatan besok yang belum di-RSVP, lengkap dengan pintasan ke menu Kegiatan & piket.
+- Aturan Firestore baru untuk koleksi `kegiatan` (dibaca pengguna login; dibuat/diubah/dihapus pengurus, judul ≤120 karakter), `rsvp` (satu dokumen per anggota per kegiatan dengan id `kegId_uid`; anggota hanya membaca/menulis RSVP miliknya sendiri dengan status `ikut`/`tidak`; pengurus membaca semua untuk rekap dan boleh menghapus), dan `piket` (dibaca pengguna login; ditulis pengurus). **Pemilik perlu menerbitkan ulang rules dari Firebase Console** (ganti placeholder email pemilik dengan email asli saat menempel) agar fitur ini berfungsi; sebelum rules diterbitkan aplikasi tetap berjalan normal dan daftar kegiatan/piket tampil kosong. Salinan repo tetap memakai placeholder email pemilik.
+
+## [2.56.0]
+
+### Ditambahkan
+- **Kuis materi & badge**: pengurus bisa membuat kuis pilihan ganda (maksimal 20 soal, satu soal per baris dengan format `Pertanyaan | Pilihan A | B | C | D | nomor kunci 1-4 | penjelasan`, opsional terkait materi perpustakaan), mengaktifkan/menonaktifkan, menghapus kuis beserta hasilnya, dan melihat rekap skor per kuis (skor terakhir, terbaik, rata-rata, badge kuis tiap anggota). Anggota membuka menu **Kuis & badge**, mengerjakan kuis aktif, langsung melihat skor dan pembahasan per soal (benar/salah, kunci, penjelasan), dan boleh mengulang — skor terakhir dan skor terbaiknya tersimpan. Badge **Sempurna** (skor kuis 100), **Cerdas Materi** (skor terbaik 80+), **Rajin Beruntun** (hadir 4 latihan berturut-turut), dan **Bintang Bulan Ini** (kehadiran bulan ini 90%+, minimal 3 pertemuan) tampil di layar kuis dan kartu beranda anggota; anggota hanya melihat data dan badge miliknya sendiri.
+- Aturan Firestore baru untuk koleksi `kuis` (dibaca pengguna login; dibuat/diubah/dihapus pengurus, judul ≤120 karakter, soal 1–20) dan `kuishasil` (anggota hanya membaca/menulis hasil miliknya sendiri dengan skor 0–100; pengurus membaca semua untuk rekap). **Pemilik perlu menerbitkan ulang rules dari Firebase Console** (ganti placeholder email pemilik dengan email asli saat menempel) agar fitur ini berfungsi; sebelum rules diterbitkan aplikasi tetap berjalan normal dan daftar kuis tampil kosong. Salinan repo tetap memakai placeholder email pemilik.
+- Catatan jujur: kunci jawaban tersimpan di dokumen kuis yang terbaca pengguna login (aplikasi tanpa server penilai), jadi kunci tidak ditampilkan sebelum jawaban dikumpulkan, tetapi anggota yang teknis bisa mengintip dokumennya. Kuis ini untuk latihan memahami materi, bukan ujian anti-curang.
+
 ## [2.55.0]
 
 ### Ditambahkan
