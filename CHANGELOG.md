@@ -4,6 +4,13 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.57.0]
+
+### Ditambahkan
+- **Kegiatan & RSVP + jadwal piket UKS**: menu baru **Kegiatan & piket** untuk anggota dan pengurus, terpisah dari Agenda lama (agenda tetap ada sebagai pengumuman jadwal). Pengurus membuat kegiatan (nama, tanggal, jam, tempat, keterangan), menghapus kegiatan beserta RSVP-nya, dan melihat rekap RSVP per kegiatan (jumlah dan nama yang ikut/tidak ikut). Anggota melihat kegiatan mendatang terurut tanggal dan menjawab **Ikut** / **Tidak ikut**; pilihan bisa diganti selama kegiatan belum lewat. Privasi: anggota hanya membaca RSVP miliknya sendiri, jadi jumlah dan nama peserta hanya terlihat pengurus — anggota cukup melihat pilihan RSVP-nya sendiri.
+- **Jadwal piket UKS**: pengurus menambah jadwal piket (tanggal, pilih anggota petugas, keterangan) dan menghapusnya; semua pengguna login melihat daftar piket mendatang (tanggal + nama petugas, internal organisasi). Anggota melihat giliran piket terdekatnya menonjol di atas daftar, dan kartu beranda anggota menampilkan pengingat bila piketnya dalam 7 hari ke depan atau ada kegiatan besok yang belum di-RSVP, lengkap dengan pintasan ke menu Kegiatan & piket.
+- Aturan Firestore baru untuk koleksi `kegiatan` (dibaca pengguna login; dibuat/diubah/dihapus pengurus, judul ≤120 karakter), `rsvp` (satu dokumen per anggota per kegiatan dengan id `kegId_uid`; anggota hanya membaca/menulis RSVP miliknya sendiri dengan status `ikut`/`tidak`; pengurus membaca semua untuk rekap dan boleh menghapus), dan `piket` (dibaca pengguna login; ditulis pengurus). **Pemilik perlu menerbitkan ulang rules dari Firebase Console** (ganti placeholder email pemilik dengan email asli saat menempel) agar fitur ini berfungsi; sebelum rules diterbitkan aplikasi tetap berjalan normal dan daftar kegiatan/piket tampil kosong. Salinan repo tetap memakai placeholder email pemilik.
+
 ## [2.56.0]
 
 ### Ditambahkan

@@ -411,6 +411,70 @@ service cloud.firestore {
       allow delete: if pengurus();
     }
 
+    // Kegiatan & RSVP + jadwal piket UKS.
+    // - kegiatan: dibaca semua yang login; dibuat/diubah/dihapus pengurus.
+    //   Terpisah dari agenda lama karena ada RSVP per anggota.
+    // - rsvp: satu dokumen per anggota per kegiatan (id = kegId_uid).
+    //   Anggota hanya membaca/menulis RSVP miliknya sendiri, jadi jumlah
+    //   dan nama peserta hanya terlihat pengurus (untuk rekap). Pengurus
+    //   boleh menghapus (mis. saat kegiatan dihapus beserta RSVP-nya).
+    // - piket: jadwal piket UKS internal organisasi; dibaca semua yang
+    //   login (tanggal + nama petugas), ditulis pengurus.
+    function kegiatanOk() {
+      return request.resource.data.keys().hasOnly(['judul','tgl','jam','tempat','deskripsi','waktu','oleh'])
+        && request.resource.data.keys().hasAll(['judul','tgl','jam','tempat','deskripsi','waktu','oleh'])
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 120
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.jam is string && request.resource.data.jam.size() <= 20
+        && request.resource.data.tempat is string && request.resource.data.tempat.size() <= 100
+        && request.resource.data.deskripsi is string && request.resource.data.deskripsi.size() <= 1000
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.waktu == request.time;
+    }
+    match /kegiatan/{id} {
+      allow read: if login();
+      allow create, update: if pengurus() && kegiatanOk();
+      allow delete: if pengurus();
+    }
+    function rsvpOk(id) {
+      return login()
+        && request.resource.data.keys().hasOnly(['kegId','uid','kode','nama','status','waktu'])
+        && request.resource.data.keys().hasAll(['kegId','uid','kode','nama','status','waktu'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.kegId + '_' + request.auth.uid
+        && request.resource.data.kegId is string
+        && request.resource.data.kegId.size() > 0 && request.resource.data.kegId.size() <= 100
+        && exists(/databases/$(database)/documents/kegiatan/$(request.resource.data.kegId))
+        && request.resource.data.kode is string && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.status in ['ikut','tidak']
+        && request.resource.data.waktu == request.time;
+    }
+    match /rsvp/{id} {
+      allow read: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+      allow create, update: if rsvpOk(id);
+      allow delete: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+    }
+    function piketOk() {
+      return request.resource.data.keys().hasOnly(['tgl','kode','nama','ket','waktu','oleh'])
+        && request.resource.data.keys().hasAll(['tgl','kode','nama','ket','waktu','oleh'])
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.kode is string
+        && request.resource.data.kode.size() > 0 && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.ket is string && request.resource.data.ket.size() <= 200
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.waktu == request.time;
+    }
+    match /piket/{id} {
+      allow read: if login();
+      allow create, update: if pengurus() && piketOk();
+      allow delete: if pengurus();
+    }
+
     // Pemilihan ketua dan wakil ketua.
     // - pemilihan: dibaca semua yang login; dibuat pengurus; status/hasil diubah pengurus utama.
     // - calon: dibaca semua yang login; diubah pengurus hanya saat pemilihan masih berstatus draft.
