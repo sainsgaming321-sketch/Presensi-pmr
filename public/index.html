@@ -584,8 +584,8 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .pg-emblem{width:54px;height:54px;margin:0 auto 10px;display:block}
 .pg-org{letter-spacing:.38em;text-transform:uppercase;font-size:.72rem;color:#6b5a44;margin:0;text-indent:.38em}
 .pg-delta{letter-spacing:.3em;text-transform:uppercase;font-size:.86rem;font-weight:700;color:#5c1120;margin:5px 0 0;text-indent:.3em}
-.pg-rule{width:112px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,#b08d3e 0 38px,transparent 38px 74px,#b08d3e 74px);position:relative}
-.pg-rule:after{content:"\25B3";position:absolute;left:50%;top:-9px;transform:translateX(-50%);color:#b08d3e;font-size:11px;line-height:1}
+.pg-sekolah{letter-spacing:.3em;text-transform:uppercase;font-size:.66rem;color:#6b5a44;margin:6px 0 0;text-indent:.3em}
+.pg-rule{width:150px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,#b08d3e,transparent)}
 .pg-judul{font-size:1.7rem;font-weight:400;margin:22px 0 4px;text-transform:uppercase;letter-spacing:.22em;text-indent:.22em;color:#5c1120}
 .pg-nomor{margin:0;font-size:.8rem;letter-spacing:.14em;color:#8a755a}
 .pg-untuk{margin:26px 0 0;font-style:italic;color:#6b5a44}
@@ -601,7 +601,7 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .pg-sealwrap{width:76px}
 .pg-seal{width:66px;height:66px;margin:0 auto;display:block}
 .pg-motto{margin:26px 0 0;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:#8a755a;text-indent:.24em}
-@media (max-width:520px){.pg-corner{width:44%}.pg-in{padding:24px 11% 18px}.pg-judul{font-size:1.15rem}.pg-nama{font-size:1.4rem}.pg-sealwrap{width:56px}.pg-seal{width:50px;height:50px}.pg-garis{height:36px;margin:0 4px 6px}.pg-org{font-size:.6rem}.pg-foot{gap:8px}}
+@media (max-width:520px){.pg-corner{width:44%}.pg-in{padding:24px 11% 18px}.pg-judul{font-size:1.15rem}.pg-nama{font-size:1.4rem}.pg-sealwrap{width:56px}.pg-seal{width:50px;height:50px}.pg-garis{height:36px;margin:0 4px 6px}.pg-org{font-size:.6rem}.pg-sekolah{font-size:.54rem;letter-spacing:.22em;text-indent:.22em}.pg-foot{gap:8px}}
 #pgprint{display:none;page:pgpage}
 @page pgpage{size:A4 landscape;margin:10mm}
 @media print{
@@ -613,7 +613,7 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
  #pgprint .pg-judul{font-size:27pt}
  #pgprint .pg-nama{font-size:31pt}
  #pgprint .pg-isi{font-size:13pt;max-width:720px}
- #pgprint .pg-org{font-size:10pt}#pgprint .pg-delta{font-size:12pt}
+ #pgprint .pg-org{font-size:10pt}#pgprint .pg-delta{font-size:12pt}#pgprint .pg-sekolah{font-size:9pt}
  #pgprint .pg-emblem{width:70px;height:70px}
  #pgprint .pg-seal{width:82px;height:82px}
 }
@@ -1398,14 +1398,14 @@ function piagamSheetHtml(p){
  return `<div class="pg-sheet">`
  +`<span class="pg-corner pg-c1">${pgSulur}</span><span class="pg-corner pg-c2">${pgSulur}</span><span class="pg-corner pg-c3">${pgSulur}</span><span class="pg-corner pg-c4">${pgSulur}</span>`
  +`<div class="pg-in">`
- +`<svg class="pg-emblem" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#b08d3e" stroke-width="1.6"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d8c49a" stroke-width=".8"/><path d="M28.8 15h6.4v7.2H42v6.4h-6.8V36h-6.4v-7.4H22v-6.4h6.8z" fill="#9e1b32"/><path d="M32 41l6.5 10h-13z" fill="none" stroke="#b08d3e" stroke-width="1.3"/></svg>`
- +`<p class="pg-org">Palang Merah Remaja</p><p class="pg-delta">PMR \u25B3 Delta</p><div class="pg-rule"></div>`
+ +`<svg class="pg-emblem" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#b08d3e" stroke-width="1.6"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d8c49a" stroke-width=".8"/><path d="M28.8 21h6.4v7.8H43v6.4h-7.8V43h-6.4v-7.8H21v-6.4h7.8z" fill="#9e1b32"/></svg>`
+ +`<p class="pg-org">Palang Merah Remaja</p><p class="pg-delta">PMR Delta</p><p class="pg-sekolah">SMAN 8 Kabupaten Tangerang</p><div class="pg-rule"></div>`
  +`<h2 class="pg-judul">${esc(p.judul||"Piagam Penghargaan")}</h2>`
  +`<p class="pg-nomor">Nomor: ${esc(p.nomor||"-")}</p>`
  +`<p class="pg-untuk">Diberikan kepada</p>`
  +`<p class="pg-nama">${esc(p.nama||"Anggota")}</p><div class="pg-nama-rule"></div>`
  +`<p class="pg-isi">atas ${esc(p.kegiatan||"partisipasi dan pengabdiannya dalam kegiatan PMR")}.</p>`
- +`<p class="pg-tgl">Diterbitkan oleh Kepengurusan PMR Delta${p.oleh?" ("+esc(p.oleh)+")":""}<br>pada ${esc(pgTglPanjang(p.tgl))}</p>`
+ +`<p class="pg-tgl">Diterbitkan oleh Kepengurusan PMR Delta<br>SMAN 8 Kabupaten Tangerang${p.oleh?" ("+esc(p.oleh)+")":""}, pada ${esc(pgTglPanjang(p.tgl))}</p>`
  +`<div class="pg-foot">`
  +`<div class="pg-ttd"><p class="pg-jabatan">Pembina PMR</p><div class="pg-garis"></div><p>( ............................ )</p></div>`
  +`<div class="pg-sealwrap"><svg class="pg-seal" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="#b08d3e" stroke-width="1.4"/><circle cx="40" cy="40" r="32.5" fill="none" stroke="#d8c49a" stroke-width=".7"/><path d="M36.8 20h6.4v7h7v6.4h-7v7h-6.4v-7h-7V27h7z" fill="#9e1b32"/><text x="40" y="58" text-anchor="middle" font-family="Georgia,serif" font-size="7" letter-spacing="1.8" fill="#5c1120">PMR DELTA</text></svg></div>`
