@@ -4,6 +4,12 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.61.0]
+
+### Diubah
+- **Toggle tema matahari dan bulan sabit**: kontrol Tampilan di Tentang aplikasi yang sebelumnya berupa segmen Ikuti HP/Terang/Gelap kini menjadi satu toggle pill matahari dan bulan sabit — saat tema terang mataharinya bersinar keemasan dan bulan redup, saat tema gelap bulan sabitnya bersinar lembut dengan bintang kecil dan matahari redup, knob bergeser halus (menghormati `prefers-reduced-motion`). Pilihan "Ikuti HP" tetap ada sebagai tombol terpisah, logika tema dan penyimpanan (`pmr_tema`) tidak berubah, dan status tema yang aktif ditampilkan di samping toggle.
+- **Info fitur diperbarui**: layar Fitur aplikasi, README, dan changelog kini mencantumkan fitur terbaru secara akurat — beranda personal anggota, kuis & badge, kegiatan/RSVP/piket, aspirasi, piagam digital motif batik sulur PMR Delta SMAN 8 Kabupaten Tangerang, Tanya Materi AI, statistik & laporan, absensi lokasi, antrean SOS offline, dan toggle tema matahari-bulan. Aturan Firestore tidak berubah.
+
 ## [2.60.0]
 
 ### Diubah

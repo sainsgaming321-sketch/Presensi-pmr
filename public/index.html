@@ -65,6 +65,22 @@ thead th{border-bottom-width:2px}tbody tr:last-child td{border-bottom:0}td.r,th.
 .ok{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:12px;padding:14px;margin-top:14px}
 .seg{display:flex;gap:6px;margin-bottom:16px;background:var(--bg);padding:4px;border-radius:14px}.seg button{flex:1;border:0;background:transparent;border-radius:10px}
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:var(--sh);color:var(--accent)}
+.tema-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tema-pill{position:relative;flex:none;width:104px;height:52px;padding:0;border-radius:99px;border:1px solid var(--line);cursor:pointer;overflow:hidden;background:linear-gradient(120deg,#ffe9b8,#ffd98a 55%,#cfe4ff);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 6px 16px rgba(20,33,61,.14);transition:background .45s ease,border-color .3s ease}
+.tema-pill[data-gelap="true"]{background:linear-gradient(120deg,#1b2748,#101a33 60%,#2a2148);border-color:rgba(255,255,255,.18)}
+.tema-knob{position:absolute;top:5px;left:5px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf4,#ffe6a3 70%);box-shadow:0 0 18px 5px rgba(255,190,60,.75),0 3px 8px rgba(20,33,61,.25);transition:transform .45s cubic-bezier(.34,1.4,.64,1),background .45s ease,box-shadow .45s ease}
+.tema-pill[data-gelap="true"] .tema-knob{transform:translateX(52px);background:radial-gradient(circle at 35% 30%,#ffffff,#cfd9f5 72%);box-shadow:0 0 18px 5px rgba(190,205,255,.65),0 3px 8px rgba(0,0,0,.4)}
+.tema-ic{position:absolute;top:50%;width:26px;height:26px;transform:translateY(-50%);z-index:2;transition:opacity .35s ease,filter .35s ease}
+.tema-sun{left:12px;color:#e8930c;filter:drop-shadow(0 0 6px rgba(255,180,40,.95))}
+.tema-moon{right:12px;color:#8fa3c8;opacity:.45}
+.tema-pill[data-gelap="true"] .tema-sun{opacity:.35;filter:none;color:#a8b4cc}
+.tema-pill[data-gelap="true"] .tema-moon{color:#f4e9b8;opacity:1;filter:drop-shadow(0 0 7px rgba(240,225,160,.95))}
+.tema-star{position:absolute;z-index:1;color:#ffeeb0;opacity:0;transition:opacity .45s ease;font-size:9px;line-height:1}
+.tema-pill[data-gelap="true"] .tema-star{opacity:.95}
+.tema-pill:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tema-auto{border-radius:99px;padding:9px 16px}
+.tema-auto[aria-pressed="true"]{background:var(--soft);color:var(--accent);border-color:var(--accent);font-weight:700}
+@media (prefers-reduced-motion:reduce){.tema-pill,.tema-knob,.tema-ic,.tema-star{transition:none!important}}
 .err{color:var(--danger);font-size:.9rem;margin:-6px 0 10px}
 .qr{background:#fff;padding:14px;border-radius:16px;display:inline-block;border:1px solid var(--line)}.qr svg{display:block;width:200px;height:200px}
 video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#000;display:block}
@@ -857,7 +873,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.60.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.61.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -999,7 +1015,10 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.60.0",PEMBUAT="Rannsky";
+const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
+const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
+const VERSI="2.61.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2090,7 +2109,7 @@ function navBack(){const mo=$("menuov");
 addEventListener("popstate",()=>{if(navSkip>0){navSkip--;return}if(navD>0)navD--;navBack();navSync()});
 new MutationObserver(()=>{try{navSync()}catch(e){}}).observe(document.body,{childList:true});
 function fiturView(){const pg=st.role==="pengurus",F=[
- ["presensi","Presensi","Absen kehadiran lewat tombol atau kode saat sesi dibuka."],
+ ["presensi","Presensi & absensi lokasi","Absen saat sesi dibuka; bila diaktifkan pengurus, absen hanya diterima di dalam radius lokasi sekolah, dengan jalur absen manual bila GPS bermasalah."],
  ["scan","Scan QR","Pindai kode QR sesi untuk absen dengan cepat."],
  pg?["clock","Rekap","Lihat rekap kehadiran dan ekspor ke PDF."]:["clock","Riwayat","Lihat riwayat kehadiran kamu."],
  ["kas","Kas","Catat dan pantau pemasukan dan pengeluaran kas."],
@@ -2098,14 +2117,16 @@ function fiturView(){const pg=st.role==="pengurus",F=[
  ["vote","Pemilihan","Pilih ketua dan wakil ketua langsung dari aplikasi."],
  ["cal","Agenda","Jadwal kegiatan lengkap dengan tanggal dan jam."],
  ["users","Struktur","Lihat susunan kepengurusan PMR."],
- ["lib","Perpustakaan","Materi dan berkas yang dibagikan pengurus."],
+ ["lib","Perpustakaan & Tanya Materi AI","Materi dan berkas pengurus, plus tanya-jawab AI yang menjawab hanya dari isi materi PMR."],
+ pg?["rekap","Statistik & laporan","Grafik kehadiran dan kas, anggota paling rajin, ekspor CSV dan cetak laporan."]:["presensi","Beranda personal","Ringkasan kehadiran, streak, iuran, agenda terdekat, dan status izin Anda bulan ini."],
  ["kuis","Kuis & badge","Kerjakan kuis materi, lihat pembahasan, kumpulkan badge."],
  ["keg","Kegiatan & piket","RSVP ikut/tidak ikut kegiatan dan jadwal piket UKS."],
  ["asp","Aspirasi","Kirim aspirasi (boleh anonim), lihat status dan balasan pengurus."],
- ["piagam","Piagam","Lihat dan cetak piagam penghargaan Anda."],
+ ["piagam","Piagam","Lihat dan cetak piagam penghargaan bermotif batik sulur daun, ciri khas PMR Delta SMAN 8 Kabupaten Tangerang."],
  ["pdf",pg?"Tanda tangan digital":"Verifikasi dokumen",pg?"Ajukan dokumen, tanda tangan, dan beri kode verifikasi.":"Periksa keaslian dokumen dengan kode verifikasi."],
- ["bell","SOS dan notifikasi","Kirim sinyal darurat dan terima pemberitahuan."],
- ["user","Profil","Atur foto dan data diri kamu."]];
+ ["bell","SOS dan notifikasi","Kirim sinyal darurat — tersimpan dan terkirim otomatis saat internet kembali bila sedang offline — dan terima pemberitahuan."],
+ ["user","Profil","Atur foto dan data diri kamu."],
+ ["info","Tema terang & gelap","Toggle matahari dan bulan sabit di Tentang aplikasi: matahari bersinar saat terang, bulan sabit bersinar saat gelap, atau ikuti pengaturan HP."]];
  return `<div class="fgrid">${F.map(f=>`<div class="card fc"><span class="fic">${IC[f[0]]||IC.info}</span><div class="ft">${esc(f[1])}</div><div class="muted fd">${esc(f[2])}</div></div>`).join("")}</div>`}
 function menuBuka(){if(document.getElementById("menuov"))return;const o=document.createElement("div");o.id="menuov";document.body.appendChild(o);o.addEventListener("click",menuKlik);menuDraw();const c=o.querySelector("[data-m=x].mx");if(c)c.focus()}
 function menuTutup(){const o=document.getElementById("menuov");if(o){o.classList.add("out");setTimeout(()=>o.remove(),200)}}
@@ -2495,7 +2516,7 @@ function aboutScreen(){const ang=st.role==="anggota",
  return `<div class="top hero"><div class="hl"><div><h1>Tentang aplikasi</h1><p>Presensi PMR</p></div></div><button class="ghost" data-a="closeabout">Kembali</button></div>
  <div class="card" style="text-align:center"><div class="logo" style="margin:0 auto 14px"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff"/></svg></div><h2 style="font-size:1.3rem;margin-bottom:4px">Presensi PMR</h2><p class="muted">Versi ${VERSI}</p><p style="margin-top:10px">Dikembangkan oleh <b>${esc(PEMBUAT)}</b></p></div>
  <div class="card"><h2>Informasi</h2><div class="wrap"><table><tbody>${baris.map(([k,v])=>`<tr><td class="muted">${k}</td><td class="r"><b>${esc(v)}</b></td></tr>`).join("")}</tbody></table></div></div>
- <div class="card"><h2>Tampilan</h2><p class="muted" style="margin-bottom:10px">Pilih terang, gelap, atau ikuti pengaturan HP.</p><div class="seg">${[["","Ikuti HP"],["light","Terang"],["dark","Gelap"]].map(([k,t])=>`<button aria-pressed="${temaNow()===k}" data-a="tema" data-v="${k}">${t}</button>`).join("")}</div></div>
+ <div class="card"><h2>Tampilan</h2><p class="muted" style="margin-bottom:12px">Ketuk matahari atau bulan sabit untuk berganti tema terang dan gelap.</p><div class="tema-row">${temaPill()}<div><b data-tema-status>${temaStatus()}</b><div class="muted" style="font-size:.88rem">Matahari bersinar saat terang, bulan sabit bersinar saat gelap.</div></div><button class="tema-auto" aria-pressed="${temaNow()===""}" data-a="tema" data-v="">Ikuti HP</button></div></div>
  <div class="card"><h2>Kebijakan privasi</h2><p class="muted" style="margin-bottom:10px">Data apa yang disimpan, untuk apa, dan hak Anda atas data tersebut.</p><a href="privasi.html" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;border-radius:12px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--accent)">Buka kebijakan privasi</a></div>
  <div class="card"><h2>Deskripsi</h2><p>Aplikasi untuk mencatat kehadiran dan uang kas kegiatan PMR. Anggota absen sendiri saat pertemuan dibuka, sedangkan kepengurusan memantau kehadiran, merekap, dan mengelola kas.</p></div>
  <div class="card"><h2>Cara pemakaian</h2><p>${ang?"Saat pertemuan dibuka, tekan Absen sekarang dan pilih jumlah kas yang dibayar. Jika berhalangan, kirim pengajuan izin atau sakit sebelum pertemuan. Riwayat kehadiran dan tunggakan Anda ada di halaman utama.":"Buka absensi dari tab Presensi, lalu anggota dapat absen sendiri atau dipindai lewat Scan QR. Izin dan sakit bisa disetujui atau ditandai langsung. Rekap dan ekspor Excel tersedia di tab Rekap dan Kas."}</p></div>
@@ -2902,7 +2923,7 @@ menu:()=>menuBuka(),
  out:async()=>{if(st.keluar)return;st.keluar=true;document.body.classList.add("keluarb");try{await Promise.all([Promise.race([pushLepas().catch(()=>{}),new Promise(r=>setTimeout(r,1000))]),new Promise(r=>setTimeout(r,280))])}catch(e){}st.about=false;st.scr=null;st.keluar=false;menuTutup();signOut(auth).catch(()=>{document.body.classList.remove("keluarb")})},
  about:()=>{st.about=true;st.abm="";render()},
  closeabout:()=>{st.about=false;render()},
- tema:d=>{try{d.v?localStorage.setItem("pmr_tema",d.v):localStorage.removeItem("pmr_tema")}catch(e){}if(d.v)document.documentElement.setAttribute("data-theme",d.v);else document.documentElement.removeAttribute("data-theme");app.querySelectorAll("[data-a=tema]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===d.v))},
+ tema:d=>{try{d.v?localStorage.setItem("pmr_tema",d.v):localStorage.removeItem("pmr_tema")}catch(e){}if(d.v)document.documentElement.setAttribute("data-theme",d.v);else document.documentElement.removeAttribute("data-theme");app.querySelectorAll("[data-a=tema]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===d.v));if(window.temaSync)window.temaSync()},
  async cekupd(){st.abm="Memeriksa…";render(false);try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}),j=await r.json();st.abm=j.v&&j.v!==VERSI?"Versi baru tersedia ("+j.v+"). Aplikasi akan dimuat ulang.":"Anda sudah memakai versi terbaru."}catch(e){st.abm="Tidak bisa memeriksa pembaruan. Periksa koneksi internet."}render(false)},
  tab:d=>{st.tab=d.v;st.cf=null;st.tabHide=false;render()},
  tabshow:()=>{shownY=scrollY;tabsGone(false)},
@@ -3386,8 +3407,10 @@ render();
 <script>
 (function(){var r=document.documentElement,K="pmr_tema";
 function now(){var t=r.getAttribute("data-theme");return t==="dark"||t==="light"?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
-function sync(){var d=now()==="dark",ic=d?"\u2600\uFE0F":"\uD83C\uDF19",lb=d?"Ganti ke tema terang":"Ganti ke tema gelap";
-document.querySelectorAll("#theme-toggle").forEach(function(b){if(b.textContent!==ic)b.textContent=ic;if(b.getAttribute("aria-label")!==lb)b.setAttribute("aria-label",lb)})}
+function sync(){var d=now()==="dark",lb=d?"Ganti ke tema terang":"Ganti ke tema gelap",tersimpan="";try{tersimpan=localStorage.getItem(K)||""}catch(_){}
+document.querySelectorAll("#theme-toggle").forEach(function(b){b.setAttribute("data-gelap",d);b.setAttribute("aria-pressed",d);b.setAttribute("aria-label",lb);b.setAttribute("title",d?"Tema gelap":"Tema terang")});
+document.querySelectorAll("[data-tema-status]").forEach(function(x){x.textContent=(d?"Mode gelap":"Mode terang")+(tersimpan?"":" \u00B7 mengikuti HP")})}
+window.temaSync=sync;
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#theme-toggle");if(!b)return;var n=now()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem(K,n)}catch(_){}
 document.querySelectorAll("[data-a=tema]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.v===n)});sync()});
 var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;sync()})}).observe(document.body,{childList:true,subtree:true});sync()})();

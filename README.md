@@ -2,19 +2,24 @@
 
 Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota bisa absen sendiri, kepengurusan memantau kehadiran, merekap, dan mengelola kas. Bisa dipasang ke layar utama seperti aplikasi (PWA) dan dibungkus menjadi aplikasi Android.
 
-> Versi saat dokumen ini ditulis: **2.46.4**. Nomor versi yang berlaku ada di `public/version.json`.
+> Versi saat dokumen ini ditulis: **2.61.0**. Nomor versi yang berlaku ada di `public/version.json`.
 
 ---
 
 ## Fitur
 
 **Anggota**
-- Absen sendiri saat pertemuan dibuka, lengkap dengan pilihan jumlah kas
+- Absen sendiri saat pertemuan dibuka, lengkap dengan pilihan jumlah kas; absensi lokasi (geofencing) bila diaktifkan pengurus, dengan jalur absen manual bila GPS bermasalah
+- Beranda personal: ringkasan kehadiran bulan ini, persentase, streak rajin, iuran terbayar, agenda terdekat, dan status izin terakhir
 - Kartu anggota berkode QR yang berganti otomatis
 - Riwayat kehadiran, kas yang dibayar, dan tunggakan
 - Pengajuan izin atau sakit
-- Pengumuman, agenda kegiatan, struktur kepengurusan, pemilihan, dan perpustakaan
-- Tombol SOS dan notifikasi, termasuk saat aplikasi tertutup (SOS, pengumuman, agenda baru, dan keputusan izin)
+- Kuis materi dengan pembahasan dan badge (Sempurna, Cerdas Materi, Rajin Beruntun, Bintang Bulan Ini)
+- Kegiatan dengan RSVP ikut/tidak ikut dan jadwal piket UKS
+- Aspirasi ke kepengurusan, bisa anonim, dengan status dan balasan
+- Piagam digital bermotif batik sulur daun, ciri khas PMR Delta SMAN 8 Kabupaten Tangerang, bisa dicetak/disimpan PDF
+- Pengumuman, agenda kegiatan, struktur kepengurusan, pemilihan, dan perpustakaan dengan Tanya Materi AI (menjawab hanya dari isi materi PMR)
+- Tombol SOS dan notifikasi, termasuk saat aplikasi tertutup (SOS, pengumuman, agenda baru, dan keputusan izin); SOS yang ditekan saat offline tersimpan dan terkirim otomatis saat internet kembali
 
 **Kepengurusan**
 - Membuka dan menutup absensi, mencatat hadir lewat scan QR, kode manual, atau tombol
@@ -22,13 +27,18 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 - Buku kas dan ekspor ke Excel
 - Persetujuan izin atau sakit, pendaftar baru, dan akun pengurus
 - Pengumuman, agenda, struktur kepengurusan (bagan pohon), pemilihan, dan perpustakaan
-- Statistik kehadiran dan tanda tangan digital
+- Statistik & laporan: grafik kehadiran per pertemuan dan 6 bulan, anggota paling rajin, rekap kas, ekspor CSV, dan cetak/PDF laporan
+- Membuat kuis materi dan melihat rekap skor, membuat kegiatan dan mengatur piket UKS, membaca/membalas aspirasi, menerbitkan/mencabut piagam digital
+- Mengatur titik dan radius lokasi absensi sekolah, menyetujui absen manual
+- Tanda tangan digital
 - Absensi pengurus sendiri: kartu "Absensi saya" di beranda dengan pilihan kas. Kartu kehadiran pengurus dibuat otomatis (tanpa PIN) dan dihubungkan ke akunnya lewat field `uidPeng`, jadi pengurus tidak perlu mendaftar ulang
 - Mode pemeliharaan
 
 **Umum**
 - Suara konfirmasi "Berhasil absen untuk hari ini"
 - Menu bawah dan layar masuk bergaya kaca
+- Tema terang/gelap dengan toggle matahari dan bulan sabit (matahari bersinar saat terang, bulan sabit bersinar saat gelap) atau mengikuti pengaturan HP
+- Mode offline: aplikasi tetap terbuka tanpa internet dan absensi/SOS yang tertunda terkirim otomatis saat online lagi
 - Pembaruan otomatis: aplikasi memeriksa `version.json` dan memuat ulang bila ada versi baru
 
 ---
