@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import math, os
-ROOT=os.path.expanduser('~/workspace/presensi-langkah3/repo-capacitor')
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAVY=(10,23,48); NAVY2=(18,42,82); RED=(200,16,46); MAROON=(122,16,38); GOLD=(201,150,44); GOLD2=(232,184,92); CREAM=(245,238,220)
 
 def bg(w,h):
