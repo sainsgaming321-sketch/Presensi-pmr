@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.55.0]
+
+### Ditambahkan
+- **Beranda personal anggota**: di beranda anggota kini ada kartu "Bulan ini untuk Anda" berisi ringkasan pribadi bulan berjalan (hadir, izin/sakit, persentase kehadiran, rentetan latihan berturut-turut, iuran yang sudah dibayar bulan ini), agenda terdekat dengan hitung mundur, status pengajuan izin/sakit/absen manual terakhir, dan pintasan ke Perpustakaan & Tanya Materi (bila berhak), Pengumuman, serta Riwayat & ajukan izin. Hanya data anggota itu sendiri yang ditampilkan — tidak ada peringkat atau data anggota lain — dan datanya memakai koleksi yang sudah termuat, jadi tidak ada query Firestore tambahan. Saat offline kartu menampilkan data terakhir di perangkat dengan keterangan. Tampilan dan akses kepengurusan tidak berubah; aturan Firestore tidak berubah.
+
 ## [Belum dirilis]
 
 ### Diperbaiki

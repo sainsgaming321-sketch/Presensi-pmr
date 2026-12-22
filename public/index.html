@@ -804,7 +804,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.54.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.55.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -946,7 +946,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.54.0",PEMBUAT="Rannsky";
+const VERSI="2.55.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -980,6 +980,59 @@ function ringkas(k,m){m=m||mapAbs();const j=joinOf(k),r={hadir:0,izin:0,sakit:0,
   if(!l&&s.buka&&s.tgl>=today())return;
   const v=l?stOf(l):"alpa";r[v]++;r.rows.push({tgl:s.tgl,v,jam:l?l.jam:"-",kas:l?l.kas:0,ket:(l&&l.ket)||""})});
  r.n=r.hadir+r.izin+r.sakit+r.alpa;r.p=r.n?Math.round(r.hadir*100/r.n):0;return r}
+/* ===== Beranda personal anggota =====
+   Penyeimbang POV anggota: anggota melihat ringkasan miliknya sendiri
+   (bulan ini, agenda terdekat, status pengajuan terakhir, pintasan),
+   sedangkan kepengurusan tetap mengendalikan semua data. Data memakai
+   koleksi yang sudah termuat untuk anggota (absensi/izin memang hanya
+   miliknya sendiri dari query), jadi tidak ada query tambahan dan tidak
+   ada data anggota lain yang ditampilkan. Fungsi berandaHitung murni
+   agar bisa diuji terpisah dengan data mock. */
+function berandaHitung(inp){
+ const kode=inp.kode,tglIni=inp.hariIni,bulan=String(tglIni).slice(0,7),gabung=inp.gabung||"",
+  sesi=(inp.sesi||[]).filter(s=>s&&s.tgl),abs=(inp.absensi||[]).filter(l=>l&&l.kode===kode),
+  byTgl=new Map(abs.map(l=>[l.tgl,l]));
+ /* Pertemuan yang sudah lewat/berlangsung sejak bergabung, terbaru dulu.
+    Sesi masa depan dan sesi hari ini yang masih dibuka tanpa catatan
+    tidak dihitung alpa (mengikuti ringkas()). */
+ const lewat=sesi.filter(s=>s.tgl>=gabung&&s.tgl<=tglIni&&!(s.buka&&s.tgl>=tglIni&&!byTgl.has(s.tgl)))
+  .sort((a,b)=>b.tgl.localeCompare(a.tgl));
+ let streak=0;for(const s of lewat){const l=byTgl.get(s.tgl);if(l&&isH(l))streak++;else break}
+ const bln=lewat.filter(s=>s.tgl.slice(0,7)===bulan),
+  r={hadir:0,izin:0,sakit:0,alpa:0};
+ bln.forEach(s=>{const l=byTgl.get(s.tgl);r[l?stOf(l):"alpa"]++});
+ const n=bln.length;
+ const iuranBulan=abs.filter(l=>isH(l)&&String(l.tgl).slice(0,7)===bulan)
+  .reduce((s,l)=>s+(+l.kas||0),0);
+ const agenda=(inp.agenda||[]).filter(a=>a&&a.tgl>=tglIni)
+  .sort((a,b)=>a.tgl.localeCompare(b.tgl)||String(a.jam||"").localeCompare(String(b.jam||"")))[0]||null;
+ let hitungMundur=null;
+ if(agenda){const d=Math.round((new Date(agenda.tgl+"T00:00")-new Date(tglIni+"T00:00"))/864e5);
+  hitungMundur=d<=0?"Hari ini":d===1?"Besok":d+" hari lagi"}
+ const izin=(inp.izin||[]).filter(x=>x&&x.uid===inp.uid)
+  .sort((a,b)=>String(b.tgl).localeCompare(String(a.tgl))||(((b.waktu&&b.waktu.seconds)||0)-((a.waktu&&a.waktu.seconds)||0)))[0]||null;
+ return {bulan,hadir:r.hadir,izin:r.izin,sakit:r.sakit,alpa:r.alpa,n,
+  persen:n?Math.round(r.hadir*100/n):0,streak,iuranBulan,agenda,hitungMundur,izinTerakhir:izin}}
+function berandaSaya(){
+ if(st.role!=="anggota")return "";
+ const b=berandaHitung({kode:st.me,uid:st.uid,hariIni:today(),gabung:joinOf(st.me),
+  sesi:D.sesi,absensi:D.absensi,agenda:D.agd,izin:D.izin});
+ const blnNama=new Date(today()+"T00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+ const stat=(ic,v,lb)=>`<div class="stat">${ic}<b>${v}</b><span class="muted">${lb}</span></div>`;
+ const ringkasBln=b.n?`<div class="stats">${stat(IC.check,b.hadir,"Hadir")}${stat(IC.info,b.izin+b.sakit,"Izin/sakit")}${stat(IC.wallet,rp(b.iuranBulan),"Iuran bulan ini")}</div>
+ <div class="bar"><i style="width:${b.persen}%"></i></div>
+ <p class="muted" style="margin-top:8px">Kehadiran Anda ${b.persen}% dari ${b.n} pertemuan bulan ini${b.alpa?` (alpa ${b.alpa})`:""}${b.streak>=2?` · ${b.streak} latihan berturut-turut hadir`:""}.</p>`
+ :`<p class="muted">Belum ada pertemuan tercatat bulan ini. Ringkasan kehadiran Anda akan muncul di sini setelah pertemuan pertama.</p>`;
+ const ag=b.agenda?`<p style="margin-top:14px"><b>Agenda terdekat:</b> ${esc(b.agenda.judul)}<br><span class="muted">${fmtD(b.agenda.tgl)}${b.agenda.jam?" · "+esc(b.agenda.jam):""}${b.agenda.tempat?" · "+esc(b.agenda.tempat):""} · ${b.hitungMundur}</span></p>`
+ :`<p class="muted" style="margin-top:14px">Belum ada agenda mendatang. Kegiatan berikutnya akan tampil di sini.</p>`;
+ const iz=b.izinTerakhir,pc=iz&&(iz.status==="disetujui"?"":iz.status==="ditolak"?"al":"sk");
+ const izHtml=iz?`<p style="margin-top:10px"><b>Pengajuan terakhir:</b> ${iz.jenis==="sakit"?"Sakit":iz.jenis==="manual"?"Absen manual":"Izin"} ${fmtD(iz.tgl)} <span class="pill ${pc}">${iz.status==="menunggu"?"Menunggu":iz.status==="disetujui"?"Disetujui":"Ditolak"}</span></p>`:"";
+ const pintas=[bisaPerpus()?`<button data-a="lib">Perpustakaan &amp; Tanya Materi</button>`:"",
+  `<button data-a="go" data-v="png">Pengumuman${pngBaru()?" ("+pngBaru()+" baru)":""}</button>`,
+  `<button data-a="nav" data-v="riw">Riwayat &amp; ajukan izin</button>`].filter(Boolean).join(" ");
+ return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${ag}${izHtml}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${pintas}</div>
+ ${offHidup()?"":`<p class="muted" style="margin-top:10px;font-size:.85rem">Anda sedang offline. Yang tampil adalah data terakhir di perangkat ini.</p>`}</div>`}
 function tutupLama(){D.sesi.filter(s=>s.buka&&s.tgl<today()).forEach(s=>setDoc(doc(db,"sesi",s.id),{tgl:s.tgl,buka:false}).catch(()=>{}))}
 async function tandai(kode,v,tgl){const a=D.anggota.find(x=>x.kode===kode);if(!a||!tgl)return;
  const id=tgl+"_"+kode,ada=D.absensi.find(l=>l.id===id);
@@ -1162,7 +1215,7 @@ function anggota(){const me=D.anggota.find(x=>x.kode===st.me);
  if(st.mtab==="riw")return head()+riwayatMember(r)+izinForm();
  return head()+(t?(isH(t)?`<div class="today t-ok"><div class="ti">${IC.check}</div><div class="tx"><h2>Kehadiran tercatat</h2><p>Absen pukul ${esc(t.jam)} · kas ${rp(t.kas)}</p>${mg}</div></div>`:`<div class="today t-iz"><div class="ti">${IC.info}</div><div class="tx"><h2>Tercatat ${lc(t)}</h2><p>Kehadiran hari ini dicatat sebagai ${lc(t)}.${t.ket?" Keterangan: "+esc(t.ket):""}</p>${mg}</div></div>`):
  !isOpen()?`<div class="today"><div class="ti">${IC.clock}</div><div class="tx"><h2>Belum ada absensi</h2><p class="muted">Absensi hari ini belum dibuka oleh kepengurusan.</p>${mg}</div></div>`:
- `<div class="today t-open"><span class="live"><i></i>Absensi dibuka</span><p class="muted" style="margin-top:10px">Kas yang dibayar hari ini</p><p class="amt">${rp(full)}</p><button class="primary big" data-a="absen"${st.absenBusy?" disabled":""}>${st.absenBusy?"Mengambil lokasi…":"Absen sekarang"}</button>${mg}</div>`)+manualCard()+idc+homeHero()+`
+ `<div class="today t-open"><span class="live"><i></i>Absensi dibuka</span><p class="muted" style="margin-top:10px">Kas yang dibayar hari ini</p><p class="amt">${rp(full)}</p><button class="primary big" data-a="absen"${st.absenBusy?" disabled":""}>${st.absenBusy?"Mengambil lokasi…":"Absen sekarang"}</button>${mg}</div>`)+manualCard()+berandaSaya()+idc+homeHero()+`
  ${homeTiles()}`}
 
 function sessCard(){const o=isOpen();return `<div class="card sess${o?" on":""}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0"><span class="dot${o?" on":""}"></span>Absensi hari ini</h2><p class="muted">${o?"Sedang dibuka. Anggota bisa absen.":"Belum dibuka. Anggota belum bisa absen."}</p></div><button class="${o?"":"primary"}" data-a="toggle">${o?"Tutup absensi":"Buka absensi"}</button></div>`}
