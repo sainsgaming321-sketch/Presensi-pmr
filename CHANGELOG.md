@@ -4,6 +4,13 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.56.0]
+
+### Ditambahkan
+- **Kuis materi & badge**: pengurus bisa membuat kuis pilihan ganda (maksimal 20 soal, satu soal per baris dengan format `Pertanyaan | Pilihan A | B | C | D | nomor kunci 1-4 | penjelasan`, opsional terkait materi perpustakaan), mengaktifkan/menonaktifkan, menghapus kuis beserta hasilnya, dan melihat rekap skor per kuis (skor terakhir, terbaik, rata-rata, badge kuis tiap anggota). Anggota membuka menu **Kuis & badge**, mengerjakan kuis aktif, langsung melihat skor dan pembahasan per soal (benar/salah, kunci, penjelasan), dan boleh mengulang — skor terakhir dan skor terbaiknya tersimpan. Badge **Sempurna** (skor kuis 100), **Cerdas Materi** (skor terbaik 80+), **Rajin Beruntun** (hadir 4 latihan berturut-turut), dan **Bintang Bulan Ini** (kehadiran bulan ini 90%+, minimal 3 pertemuan) tampil di layar kuis dan kartu beranda anggota; anggota hanya melihat data dan badge miliknya sendiri.
+- Aturan Firestore baru untuk koleksi `kuis` (dibaca pengguna login; dibuat/diubah/dihapus pengurus, judul ≤120 karakter, soal 1–20) dan `kuishasil` (anggota hanya membaca/menulis hasil miliknya sendiri dengan skor 0–100; pengurus membaca semua untuk rekap). **Pemilik perlu menerbitkan ulang rules dari Firebase Console** (ganti placeholder email pemilik dengan email asli saat menempel) agar fitur ini berfungsi; sebelum rules diterbitkan aplikasi tetap berjalan normal dan daftar kuis tampil kosong. Salinan repo tetap memakai placeholder email pemilik.
+- Catatan jujur: kunci jawaban tersimpan di dokumen kuis yang terbaca pengguna login (aplikasi tanpa server penilai), jadi kunci tidak ditampilkan sebelum jawaban dikumpulkan, tetapi anggota yang teknis bisa mengintip dokumennya. Kuis ini untuk latihan memahami materi, bukan ujian anti-curang.
+
 ## [2.55.0]
 
 ### Ditambahkan
