@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.60.0]
+
+### Diubah
+- **Template piagam berwarna khas PMR Delta**: lembar piagam yang sebelumnya hitam-putih kini memakai desain orisinal marun-emas-navy dengan bingkai ornamen motif segitiga delta (Δ), watermark palang merah + delta, lambang palang merah dalam lingkaran emas, segel emas melingkar bertuliskan PMR DELTA dengan pita merah, dan semboyan Tri Bakti PMR. Pratinjau di layar anggota dan cetakan A4 landscape memakai template yang sama (semua CSS/SVG inline, tanpa gambar eksternal, `print-color-adjust:exact`), tetap terbaca bila dicetak hitam-putih, dan aplikasi/tombol SOS/navigasi tetap tidak ikut tercetak. Nama Ketua PMR pada garis tanda tangan diambil dari data kepengurusan bila ada; garis Pembina tetap kosong untuk tanda tangan basah. Aturan Firestore tidak berubah.
+
 ## [2.59.1]
 
 ### Diubah

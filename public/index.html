@@ -564,29 +564,48 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
  #lapprint td.r,#lapprint th.r{text-align:right}
  #lapprint .muted{color:#444}
 }
-/* v2.59.0 piagam digital: lembar piagam selalu putih-hitam (seperti kertas)
-   agar terbaca di mode gelap dan saat dicetak hitam-putih. */
-.pg-sheet{background:#fff;color:#111;border:3px double #111;border-radius:6px;padding:26px 20px;text-align:center;font-family:Georgia,'Times New Roman',serif;margin-top:12px}
-.pg-sheet .pg-cross{width:40px;height:40px;margin:0 auto 8px;color:#111}
-.pg-sheet .pg-org{letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin:0}
-.pg-sheet .pg-judul{font-size:1.7rem;margin:10px 0 2px;text-transform:uppercase;letter-spacing:.06em}
-.pg-sheet .pg-nomor{margin:0 0 14px;font-size:.9rem}
-.pg-sheet .pg-untuk{margin:0;font-style:italic}
-.pg-sheet .pg-nama{font-size:1.9rem;font-weight:700;margin:8px 0;text-decoration:underline;text-underline-offset:6px;overflow-wrap:anywhere}
-.pg-sheet .pg-isi{margin:0 auto;max-width:560px;line-height:1.6;overflow-wrap:anywhere}
-.pg-sheet .pg-tgl{margin:16px 0 0}
-.pg-sheet .pg-ttd{display:flex;justify-content:space-between;gap:24px;margin-top:34px;text-align:center}
-.pg-sheet .pg-ttd>div{flex:1}
-.pg-sheet .pg-garis{border-bottom:1px solid #111;height:56px;margin:0 8px 6px}
+/* v2.60.0 piagam digital PMR Delta: template berwarna khas (marun, emas,
+   navy) dengan motif segitiga delta dan palang merah, semua CSS/SVG inline
+   agar cetak offline andal. Kontras tetap cukup untuk cetak hitam-putih. */
+.pg-sheet{position:relative;background:linear-gradient(160deg,#fffdf4,#f7ecd2);color:#2a1a12;border:2px solid #b8860b;outline:6px solid #5e1224;outline-offset:-14px;border-radius:4px;padding:34px 26px 26px;text-align:center;font-family:Georgia,'Times New Roman',serif;margin-top:12px;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.pg-sheet:before{content:"";position:absolute;inset:20px;border:1.5px solid #c9a227;pointer-events:none}
+.pg-sheet:after{content:"\25B3  \25B3  \25B3  \25B3  \25B3  \25B3  \25B3  \25B3  \25B3  \25B3";position:absolute;left:0;right:0;bottom:4px;color:#b8860b;font-size:10px;letter-spacing:14px;opacity:.75;pointer-events:none}
+.pg-wm{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(62%,420px);opacity:.055;pointer-events:none}
+.pg-corner{position:absolute;width:44px;height:44px;color:#c9a227;pointer-events:none}
+.pg-corner.tl{left:8px;top:8px}.pg-corner.tr{right:8px;top:8px;transform:scaleX(-1)}
+.pg-corner.bl{left:8px;bottom:8px;transform:scaleY(-1)}.pg-corner.br{right:8px;bottom:8px;transform:scale(-1,-1)}
+.pg-in{position:relative;z-index:1}
+.pg-badge{width:58px;height:58px;margin:0 auto 6px}
+.pg-org{letter-spacing:.22em;text-transform:uppercase;font-size:.82rem;font-weight:700;color:#14213d;margin:0}
+.pg-delta{letter-spacing:.34em;text-transform:uppercase;font-size:.95rem;font-weight:700;color:#7a1226;margin:2px 0 0}
+.pg-rule{width:190px;height:2px;margin:10px auto 4px;background:linear-gradient(90deg,transparent,#c9a227,#7a1226,#c9a227,transparent)}
+.pg-judul{font-size:1.85rem;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.08em;color:#5e1224}
+.pg-nomor{margin:0 0 12px;font-size:.88rem;color:#5a4632}
+.pg-untuk{margin:0;font-style:italic;color:#5a4632}
+.pg-nama{font-size:2rem;font-weight:700;margin:8px auto;color:#14213d;border-bottom:2px solid #c9a227;display:inline-block;padding:0 18px 4px;overflow-wrap:anywhere;max-width:92%}
+.pg-isi{margin:8px auto 0;max-width:600px;line-height:1.65;overflow-wrap:anywhere}
+.pg-tgl{margin:14px 0 0;color:#5a4632}
+.pg-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-top:22px;text-align:center}
+.pg-ttd{flex:1;min-width:0}
+.pg-ttd p{margin:0}
+.pg-garis{border-bottom:1.5px solid #5e1224;height:52px;margin:0 8px 6px}
+.pg-sealwrap{flex:0 0 auto;width:104px}
+.pg-seal{width:88px;height:88px;margin:0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.pg-ribbon{width:64px;height:30px;margin:-12px auto 0}
+.pg-motto{margin:14px 0 2px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#7a1226}
+@media (max-width:520px){.pg-sheet{padding:26px 14px 22px;outline-offset:-10px}.pg-nama{font-size:1.45rem}.pg-judul{font-size:1.3rem}.pg-sealwrap{width:76px}.pg-seal{width:64px;height:64px}.pg-garis{height:40px}}
 #pgprint{display:none;page:pgpage}
-@page pgpage{size:A4 landscape;margin:12mm}
+@page pgpage{size:A4 landscape;margin:10mm}
 @media print{
  body.pgcetak>*{display:none!important}
- body.pgcetak>#pgprint{display:block!important;color:#000;background:#fff;padding:0}
- #pgprint .pg-sheet{border:3px double #000;color:#000;background:#fff;margin:0;padding:36px 44px}
- #pgprint .pg-judul{font-size:26pt}
- #pgprint .pg-nama{font-size:30pt}
- #pgprint .pg-isi{font-size:13pt;max-width:none}
+ body.pgcetak>#pgprint{display:block!important;padding:0}
+ #pgprint .pg-sheet{margin:0;padding:40px 54px 34px;min-height:168mm;box-sizing:border-box}
+ #pgprint .pg-judul{font-size:30pt}
+ #pgprint .pg-nama{font-size:32pt}
+ #pgprint .pg-isi{font-size:13.5pt;max-width:760px}
+ #pgprint .pg-org{font-size:11pt}#pgprint .pg-delta{font-size:13pt}
+ #pgprint .pg-badge{width:72px;height:72px}
+ #pgprint .pg-seal{width:104px;height:104px}
 }
 
 /* Paket 1: Liquid glass (variabel + .lg) */
@@ -828,7 +847,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.59.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.60.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -970,7 +989,7 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.59.1",PEMBUAT="Rannsky";
+const VERSI="2.60.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1354,18 +1373,35 @@ function piagamSaya(list,kode){
 }
 const pgTglPanjang=t=>/^\d{4}-\d{2}-\d{2}$/.test(t||"")
  ?new Date(t+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):String(t||"-");
-/* Isi lembar piagam (pratinjau di layar dan cetakan memakai isi yang sama). */
+/* Isi lembar piagam PMR Delta (pratinjau layar dan cetakan sama).
+   Nama ketua diambil dari data kepengurusan bila ada; pembina tidak
+   disimpan di aplikasi, jadi garisnya kosong untuk tanda tangan basah.
+   Tidak ada nama orang yang dikarang. */
+const pgCorner='<svg class="pg-corner %C" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 40V14Q4 4 14 4h26" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 30 12 12h20z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function piagamSheetHtml(p){
- return `<div class="pg-sheet"><svg class="pg-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg>`
- +`<p class="pg-org">Palang Merah Remaja</p>`
+ const ketua=(typeof D!=="undefined"&&D&&Array.isArray(D.peng)?D.peng:[])
+  .find(x=>x&&String(x.peran||x.role||"").toLowerCase()==="ketua");
+ const namaKetua=ketua&&ketua.nama?esc(ketua.nama):"( ............................ )";
+ return `<div class="pg-sheet">`
+ +`<svg class="pg-wm" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18 182 168H18z" fill="none" stroke="#7a1226" stroke-width="7"/><path d="M88 74h24v22h22v24h-22v22H88v-22H66V96h22z" fill="#c8102e"/></svg>`
+ +pgCorner.replace("%C","tl")+pgCorner.replace("%C","tr")+pgCorner.replace("%C","bl")+pgCorner.replace("%C","br")
+ +`<div class="pg-in">`
+ +`<svg class="pg-badge" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#14213d" stroke="#c9a227" stroke-width="3"/><circle cx="32" cy="32" r="23" fill="none" stroke="#c9a227" stroke-width="1.2"/><path d="M32 15 47 45H17z" fill="none" stroke="#c9a227" stroke-width="2"/><path d="M28.5 26h7v6h6v7h-6v6h-7v-6h-6v-7h6z" fill="#e01e37"/></svg>`
+ +`<p class="pg-org">Palang Merah Remaja</p><p class="pg-delta">PMR \u25B3 Delta</p><div class="pg-rule"></div>`
  +`<h2 class="pg-judul">${esc(p.judul||"Piagam Penghargaan")}</h2>`
  +`<p class="pg-nomor">Nomor: ${esc(p.nomor||"-")}</p>`
  +`<p class="pg-untuk">Diberikan kepada</p>`
  +`<p class="pg-nama">${esc(p.nama||"Anggota")}</p>`
  +`<p class="pg-isi">atas ${esc(p.kegiatan||"partisipasi dan pengabdiannya dalam kegiatan PMR")}.</p>`
- +`<p class="pg-tgl">Diterbitkan oleh Kepengurusan PMR${p.oleh?" ("+esc(p.oleh)+")":""}<br>pada ${esc(pgTglPanjang(p.tgl))}</p>`
- +`<div class="pg-ttd"><div><p>Ketua PMR</p><div class="pg-garis"></div><p>( ............................ )</p></div>`
- +`<div><p>Pembina PMR</p><div class="pg-garis"></div><p>( ............................ )</p></div></div></div>`;
+ +`<p class="pg-tgl">Diterbitkan oleh Kepengurusan PMR Delta${p.oleh?" ("+esc(p.oleh)+")":""}<br>pada ${esc(pgTglPanjang(p.tgl))}</p>`
+ +`<div class="pg-foot">`
+ +`<div class="pg-ttd"><p>Pembina PMR</p><div class="pg-garis"></div><p>( ............................ )</p></div>`
+ +`<div class="pg-sealwrap"><svg class="pg-seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#c9a227" stroke="#8a6d1a" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="#e3c565" stroke="#8a6d1a" stroke-dasharray="3 3"/><path d="M50 24 70 62H30z" fill="none" stroke="#5e1224" stroke-width="2.4"/><path d="M46 40h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#c8102e"/><text x="50" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="bold" fill="#5e1224">PMR DELTA</text></svg>`
+ +`<svg class="pg-ribbon" viewBox="0 0 64 30" aria-hidden="true"><path d="M18 0h12l-4 30-8-7-8 7z" fill="#7a1226"/><path d="M34 0h12l8 30-8-7-8 7z" fill="#a31630"/></svg></div>`
+ +`<div class="pg-ttd"><p>Ketua PMR</p><div class="pg-garis"></div><p>${namaKetua}</p></div>`
+ +`</div>`
+ +`<p class="pg-motto">Tri Bakti PMR \u00B7 Berbakti kepada Masyarakat \u00B7 Berkarya dan Berbakti \u00B7 Mempererat Persahabatan</p>`
+ +`</div></div>`;
 }
 const piagamCetakHtml=p=>piagamSheetHtml(p);
 function pgItemSaya(p){
