@@ -520,6 +520,41 @@ service cloud.firestore {
         || (login() && resource.data.uid == request.auth.uid && resource.data.status == 'baru');
     }
 
+    // Sertifikat/piagam digital.
+    // - Dibuat/diubah/dihapus hanya pengurus, whitelist field, batas
+    //   judul <=120, kegiatan <=160, nomor <=40, tgl 10 karakter,
+    //   aktif bool, waktu == request.time (cabut/aktifkan lagi juga
+    //   memperbarui waktu, jadi tetap lolos piagamOk).
+    // - Baca: pengurus semua; anggota hanya piagam dengan kode miliknya
+    //   sendiri (pemilikAnggota memeriksa dokumen anggota/{kode} yang
+    //   uid-nya sama dengan akun login). Query anggota dibatasi
+    //   where kode == kode sendiri. Piagam dicabut (aktif false) tetap
+    //   terbaca pemiliknya lewat query, tetapi aplikasi tidak
+    //   menampilkannya ke anggota; riwayatnya untuk pengurus.
+    function piagamOk() {
+      return request.resource.data.keys().hasOnly(['kode','nama','judul','kegiatan','tgl','nomor','oleh','aktif','waktu'])
+        && request.resource.data.keys().hasAll(['kode','nama','judul','kegiatan','tgl','nomor','oleh','aktif','waktu'])
+        && request.resource.data.kode is string
+        && request.resource.data.kode.size() > 0 && request.resource.data.kode.size() <= 20
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 120
+        && request.resource.data.kegiatan is string
+        && request.resource.data.kegiatan.size() > 0 && request.resource.data.kegiatan.size() <= 160
+        && request.resource.data.tgl is string && request.resource.data.tgl.size() == 10
+        && request.resource.data.nomor is string
+        && request.resource.data.nomor.size() > 0 && request.resource.data.nomor.size() <= 40
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60
+        && request.resource.data.aktif is bool
+        && request.resource.data.waktu == request.time;
+    }
+    match /piagam/{id} {
+      allow read: if pengurus() || pemilikAnggota(resource.data.kode);
+      allow create, update: if pengurus() && piagamOk();
+      allow delete: if pengurus();
+    }
+
     // Pemilihan ketua dan wakil ketua.
     // - pemilihan: dibaca semua yang login; dibuat pengurus; status/hasil diubah pengurus utama.
     // - calon: dibaca semua yang login; diubah pengurus hanya saat pemilihan masih berstatus draft.
