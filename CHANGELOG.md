@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.62.0]
+
+### Diubah
+- **Ikon streak absensi menjadi kobaran api**: streak kehadiran kini ditampilkan sebagai ikon api SVG orisinal beranimasi (lidah api bergoyang, gradasi oranye-kuning, glow, percikan halus) beserta angka streak-nya, untuk anggota maupun kepengurusan. Api **menyala** berwarna dan bergerak bila streak aktif (hadir pada pertemuan terakhir), dan **padam** abu-abu redup dengan asap kecil tanpa animasi bila streak putus/belum absen, lengkap dengan teks pendukung ("Streak 4x latihan — api menyala, pertahankan!" / "Streak padam, absen lagi untuk menyalakan apinya."). Tampil di kartu "Bulan ini untuk Anda" dan chip kehadiran beranda anggota, kartu Badge pada layar kuis, serta kartu "Absensi saya" kepengurusan (streak milik sendiri). Animasi ringan dan dimatikan oleh `prefers-reduced-motion`; logika hitung streak dan aturan Firestore tidak berubah.
+
 ## [2.61.1]
 
 ### Diperbaiki

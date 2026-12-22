@@ -553,6 +553,25 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 
 /* v2.38.0 statistik, lencana */
 .rg-s{margin:8px 6px 0 0}.rg-s.rg-b{background:var(--line);color:var(--ink)}
+/* Ikon api streak absensi: menyala beranimasi saat streak aktif, padam abu-abu saat putus */
+.api-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--soft)}
+.api-row b{font-size:1.35rem;line-height:1}
+.api-row .api-tx{font-size:.9rem}
+.api-ic{width:34px;height:40px;flex:none;overflow:visible}
+.api-ic .api-luar{fill:#f97316;transform-origin:50% 92%;animation:apiGoyang .9s ease-in-out infinite alternate}
+.api-ic .api-tengah{fill:#fbbf24;transform-origin:50% 92%;animation:apiGoyang .7s ease-in-out infinite alternate-reverse}
+.api-ic .api-inti{fill:#fef3c7;transform-origin:50% 92%;animation:apiGoyang .55s ease-in-out infinite alternate}
+.api-ic .api-percik{fill:#fdba74;opacity:0;animation:apiPercik 1.6s ease-out infinite}
+.api-ic .api-percik.p2{animation-delay:.55s}.api-ic .api-percik.p3{animation-delay:1.1s}
+.api-menyala .api-ic{filter:drop-shadow(0 0 7px rgba(249,115,22,.75))}
+.api-padam .api-ic .api-luar,.api-padam .api-ic .api-tengah,.api-padam .api-ic .api-inti{fill:#9ca3af;animation:none;opacity:.55}
+.api-padam .api-ic .api-percik{display:none}
+.api-ic .api-asap{fill:none;stroke:#9ca3af;stroke-width:1.6;stroke-linecap:round;opacity:.8}
+.api-chip{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
+.api-chip .api-ic{width:17px;height:20px}
+@keyframes apiGoyang{from{transform:scale(1,1) skewX(-2.5deg)}to{transform:scale(.94,1.07) skewX(2.5deg)}}
+@keyframes apiPercik{0%{transform:translateY(0);opacity:0}25%{opacity:.95}100%{transform:translateY(-13px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.api-ic .api-luar,.api-ic .api-tengah,.api-ic .api-inti,.api-ic .api-percik{animation:none!important}.api-ic .api-percik{display:none}}
 .stbar{display:flex;align-items:flex-end;gap:10px;height:170px}
 .stc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.stc b{font-size:.8rem;font-variant-numeric:tabular-nums}
 .stv{flex:1;width:100%;display:flex;align-items:flex-end;background:var(--soft);border-radius:10px;overflow:hidden}.stv i{display:block;width:100%;background:var(--accent);border-radius:10px 10px 0 0;animation:stup .7s cubic-bezier(.2,.7,.2,1) both;transform-origin:bottom}
@@ -897,7 +916,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.61.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.62.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1042,7 +1061,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.61.1",PEMBUAT="Rannsky";
+const VERSI="2.62.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1109,6 +1128,17 @@ function berandaHitung(inp){
   .sort((a,b)=>String(b.tgl).localeCompare(String(a.tgl))||(((b.waktu&&b.waktu.seconds)||0)-((a.waktu&&a.waktu.seconds)||0)))[0]||null;
  return {bulan,hadir:r.hadir,izin:r.izin,sakit:r.sakit,alpa:r.alpa,n,
   persen:n?Math.round(r.hadir*100/n):0,streak,iuranBulan,agenda,hitungMundur,izinTerakhir:izin}}
+/* Ikon api streak: menyala (berwarna + kobaran bergerak) bila streak
+   aktif (hadir pada pertemuan terakhir), padam (abu-abu + asap, diam)
+   bila streak putus/belum absen. Angka dari hitungan streak yang ada. */
+function apiStreakSvg(menyala){
+ return `<svg class="api-ic" viewBox="0 0 34 40" aria-hidden="true"><path class="api-luar" d="M17 1c1 6-6 9-6 15a6 6 0 0 0 12 0c0-2-1-4-2-5 3 2 6 6 6 11a10 10 0 0 1-20 0C7 13 15 8 17 1z"/><path class="api-tengah" d="M17 12c.6 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-4-4.4-6-5-10z"/><path class="api-inti" d="M17 21c.4 2.4-2.4 3.6-2.4 6a2.7 2.7 0 0 0 5.4 0c0-2.4-2.6-3.6-3-6z"/>${menyala?`<circle class="api-percik" cx="9" cy="14" r="1.4"/><circle class="api-percik p2" cx="25" cy="12" r="1.2"/><circle class="api-percik p3" cx="17" cy="8" r="1"/>`:`<path class="api-asap" d="M17 12c-2-2.5 2-3.5 0-6-1.6-2 .6-3 .6-4.6"/>`}</svg>`}
+function apiStreakHtml(n){
+ const s=Math.max(0,+n||0),menyala=s>=1;
+ return `<div class="api-row ${menyala?"api-menyala":"api-padam"}" role="img" aria-label="${menyala?`Streak ${s} kali latihan berturut-turut, api menyala`:"Streak padam, absen lagi untuk menyalakan apinya"}">${apiStreakSvg(menyala)}<b>${s}</b><span class="api-tx">${menyala?`Streak ${s}x latihan — api menyala, pertahankan!`:"Streak padam, absen lagi untuk menyalakan apinya."}</span></div>`}
+function apiStreakChip(n){
+ const s=Math.max(0,+n||0),menyala=s>=1;
+ return `<span class="rg-s api-chip ${menyala?"api-menyala":"api-padam"}" title="${menyala?`Streak ${s} latihan berturut-turut`:"Streak padam"}">${apiStreakSvg(menyala)}${s}x streak</span>`}
 function berandaSaya(){
  if(st.role!=="anggota")return "";
  const b=berandaHitung({kode:st.me,uid:st.uid,hariIni:today(),gabung:joinOf(st.me),
@@ -1117,7 +1147,7 @@ function berandaSaya(){
  const stat=(ic,v,lb)=>`<div class="stat">${ic}<b>${v}</b><span class="muted">${lb}</span></div>`;
  const ringkasBln=b.n?`<div class="stats">${stat(IC.check,b.hadir,"Hadir")}${stat(IC.info,b.izin+b.sakit,"Izin/sakit")}${stat(IC.wallet,rp(b.iuranBulan),"Iuran bulan ini")}</div>
  <div class="bar"><i style="width:${b.persen}%"></i></div>
- <p class="muted" style="margin-top:8px">Kehadiran Anda ${b.persen}% dari ${b.n} pertemuan bulan ini${b.alpa?` (alpa ${b.alpa})`:""}${b.streak>=2?` · ${b.streak} latihan berturut-turut hadir`:""}.</p>`
+ <p class="muted" style="margin-top:8px">Kehadiran Anda ${b.persen}% dari ${b.n} pertemuan bulan ini${b.alpa?` (alpa ${b.alpa})`:""}.</p>`
  :`<p class="muted">Belum ada pertemuan tercatat bulan ini. Ringkasan kehadiran Anda akan muncul di sini setelah pertemuan pertama.</p>`;
  const ag=b.agenda?`<p style="margin-top:14px"><b>Agenda terdekat:</b> ${esc(b.agenda.judul)}<br><span class="muted">${fmtD(b.agenda.tgl)}${b.agenda.jam?" · "+esc(b.agenda.jam):""}${b.agenda.tempat?" · "+esc(b.agenda.tempat):""} · ${b.hitungMundur}</span></p>`
  :`<p class="muted" style="margin-top:14px">Belum ada agenda mendatang. Kegiatan berikutnya akan tampil di sini.</p>`;
@@ -1129,7 +1159,7 @@ function berandaSaya(){
  const ingat=[pk.pengingat?`Piket UKS Anda ${fmtD(pk.terdekat.tgl)} (${pk.selisih===0?"hari ini":pk.selisih===1?"besok":pk.selisih+" hari lagi"})`:"",
   ...kg.besokBelum.map(k=>`Kegiatan besok &quot;${esc(k.judul)}&quot; belum Anda RSVP`)].filter(Boolean);
  const ingatHtml=ingat.length?`<p style="margin-top:12px"><b>Pengingat:</b> ${ingat.join(" · ")}.</p>`:"";
- return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${badgeHtml}${ingatHtml}${ag}${izHtml}
+ return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${apiStreakHtml(b.streak)}${badgeHtml}${ingatHtml}${ag}${izHtml}
  ${offHidup()?"":`<p class="muted" style="margin-top:10px;font-size:.85rem">Anda sedang offline. Yang tampil adalah data terakhir di perangkat ini.</p>`}</div>`}
 /* ===== Kuis materi & badge =====
    Pengurus membuat kuis pilihan ganda (opsional terkait materi perpustakaan),
@@ -1210,8 +1240,9 @@ function kuisAnggotaView(){
  const kerja=st.kerja&&L.find(k=>k.id===st.kerja);
  if(kerja)return kuisKerjaView(kerja);
  const badge=kuisBadgeSaya();
+ const bApi=berandaHitung({kode:st.me,uid:st.uid,hariIni:today(),gabung:joinOf(st.me),sesi:D.sesi,absensi:D.absensi,agenda:[],izin:[]});
  return (st.hasilKuis?kuisPembahasanView():"")+
- `<div class="card"><h2>Badge Anda</h2>${badge.length?`<div>${badgeChips(badge)}</div><p class="muted" style="margin-top:10px">${badge.map(x=>esc(x.nama)+": "+esc(x.ket)).join(" · ")}</p>`:`<p class="muted">Belum ada badge. Raih skor kuis 80 atau lebih untuk badge Cerdas Materi, skor 100 untuk Sempurna, hadir 4 latihan berturut-turut untuk Rajin Beruntun, dan kehadiran 90% bulan ini (minimal 3 pertemuan) untuk Bintang Bulan Ini.</p>`}</div>`+
+ `<div class="card"><h2>Badge Anda</h2>${apiStreakHtml(bApi.streak)}<div style="height:12px"></div>${badge.length?`<div>${badgeChips(badge)}</div><p class="muted" style="margin-top:10px">${badge.map(x=>esc(x.nama)+": "+esc(x.ket)).join(" · ")}</p>`:`<p class="muted">Belum ada badge. Raih skor kuis 80 atau lebih untuk badge Cerdas Materi, skor 100 untuk Sempurna, hadir 4 latihan berturut-turut untuk Rajin Beruntun, dan kehadiran 90% bulan ini (minimal 3 pertemuan) untuk Bintang Bulan Ini.</p>`}</div>`+
  `<div class="card"><h2>Kuis materi</h2>${L.length?L.map(k=>{const h=kuisHasilSaya(k.id);
    return `<div style="padding:14px 0;border-bottom:1px solid var(--line)"><b>${esc(k.judul)}</b>${k.materiJudul?` <span class="pill bl">${esc(k.materiJudul)}</span>`:""}<p class="muted" style="margin:6px 0 10px">${k.soal.length} soal${h?` · Skor terakhir ${esc(h.skor)} · Terbaik ${Math.max(h.terbaik||0,h.skor||0)}`:" · Belum dikerjakan"}</p><button class="primary" data-a="kuiskerja" data-v="${esc(k.id)}">${h?"Ulangi kuis":"Kerjakan kuis"}</button></div>`}).join("")
   :`<p class="muted">Belum ada kuis aktif. Kuis dari kepengurusan akan muncul di sini.</p>`}</div>`;
@@ -2142,7 +2173,7 @@ function fiturView(){const pg=st.role==="pengurus",F=[
  ["cal","Agenda","Jadwal kegiatan lengkap dengan tanggal dan jam."],
  ["users","Struktur","Lihat susunan kepengurusan PMR."],
  ["lib","Perpustakaan & Tanya Materi AI","Materi dan berkas pengurus, plus tanya-jawab AI yang menjawab hanya dari isi materi PMR."],
- pg?["rekap","Statistik & laporan","Grafik kehadiran dan kas, anggota paling rajin, ekspor CSV dan cetak laporan."]:["presensi","Beranda personal","Ringkasan kehadiran, streak, iuran, agenda terdekat, dan status izin Anda bulan ini."],
+ pg?["rekap","Statistik & laporan","Grafik kehadiran dan kas, anggota paling rajin, ekspor CSV dan cetak laporan."]:["presensi","Beranda personal","Ringkasan kehadiran, api streak absensi yang menyala saat rajin dan padam saat putus, iuran, agenda terdekat, dan status izin Anda bulan ini."],
  ["kuis","Kuis & badge","Kerjakan kuis materi, lihat pembahasan, kumpulkan badge."],
  ["keg","Kegiatan & piket","RSVP ikut/tidak ikut kegiatan dan jadwal piket UKS."],
  ["asp","Aspirasi","Kirim aspirasi (boleh anonim), lihat status dan balasan pengurus."],
@@ -2579,7 +2610,7 @@ const kontakCard=()=>isUtama()?`<div class="card"><h2>Nomor WhatsApp kontak</h2>
 function homeHero(){const P=st.role==="pengurus";let pct=0,big="",sub="",chip="";
  if(P){const t=today(),n=D.anggota.length,h=D.absensi.filter(l=>l.tgl===t&&isH(l)).length;pct=n?Math.round(h*100/n):0;big=pct+"%";sub=D.sesi.some(x=>x.tgl===t)?h+" dari "+n+" anggota hadir hari ini":"Belum ada absensi hari ini"}
  else{const r=ringkas(st.me);pct=r.p;big=pct+"%";let k=0;for(const x of r.rows){if(x.v==="hadir")k++;else break}
-  sub=r.n?"Kehadiran "+r.hadir+" dari "+r.n+" pertemuan":"Belum ada pertemuan tercatat";if(k>=2)chip=`<span class="rg-s">${k} latihan berturut-turut</span>`;chip+=LENC(r).map(x=>`<span class="rg-s rg-b" title="${esc(x[1])}">${esc(x[0])}</span>`).join("")}
+  sub=r.n?"Kehadiran "+r.hadir+" dari "+r.n+" pertemuan":"Belum ada pertemuan tercatat";chip=apiStreakChip(k);chip+=LENC(r).map(x=>`<span class="rg-s rg-b" title="${esc(x[1])}">${esc(x[0])}</span>`).join("")}
  const C=2*Math.PI*34,off=(C*(1-pct/100)).toFixed(1),
  ring=`<div class="rg-r" role="img" aria-label="Kehadiran ${pct} persen"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="rg-t" cx="40" cy="40" r="34"/><circle class="rg-v" cx="40" cy="40" r="34" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${off};--from:${C.toFixed(1)}"/></svg><b>${big}</b></div>`,
  t=today(),up=D.agd.filter(a=>a.tgl>=t).sort((a,b)=>a.tgl.localeCompare(b.tgl)||(a.jam||"").localeCompare(b.jam||"")).slice(0,8),
@@ -2598,7 +2629,8 @@ function idcPeng(){const k=kodePeng(),a=k&&D.anggota.find(x=>x.kode===k);
  else if(!isOpen()){isi=`<p class="muted">Absensi belum dibuka. Tombol Absen sekarang muncul setelah absensi dibuka.</p>${sisa>0?`<p class="muted" style="margin-top:6px">Tunggakan kas Anda: ${rp(sisa)}.</p>`:""}`}
  else{const op=[["full","Bayar "+rp(full)+(full>KAS?" (termasuk tunggakan)":"")],full>KAS?["kas","Bayar "+rp(KAS)+" saja"]:null,["tidak","Tidak bayar kas"]].filter(Boolean),kv=m==="tidak"?0:m==="kas"?Math.min(KAS,full):full;
   isi=`<p style="margin-bottom:8px"><b>Kas hari ini</b></p><div class="seg" role="group" aria-label="Pilihan kas" style="flex-wrap:wrap">${op.map(([v,tx])=>`<button aria-pressed="${m===v}" data-a="pkas" data-v="${v}">${esc(tx)}</button>`).join("")}</div><p class="muted" style="margin:8px 0 12px">Tunggakan setelah absen: ${rp(Math.max(0,full-kv))}.</p><button class="primary" data-a="pabsen" style="width:100%;padding:14px">Absen sekarang</button>`}
- return `<div class="card"><h2>Absensi saya</h2><p class="muted" style="margin-bottom:10px">${esc(a.nama)}</p>${isi}${ganti}</div>`}
+ const bApi=berandaHitung({kode:k,uid:st.uid,hariIni:today(),gabung:joinOf(k),sesi:D.sesi,absensi:D.absensi,agenda:[],izin:[]});
+ return `<div class="card"><h2>Absensi saya</h2><p class="muted" style="margin-bottom:10px">${esc(a.nama)}</p>${isi}${apiStreakHtml(bApi.streak)}${ganti}</div>`}
 function homeTab(){return sessCard()+idcPeng()+homeHero()+izinPengCard()+homeTiles()}
 function navGo(k){if(k==="menu")return menuBuka();
  st.scr=null;st.about=false;st.prof=false;st.pform=false;st.aform=false;st.lib=false;
