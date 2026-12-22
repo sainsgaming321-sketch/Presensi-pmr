@@ -1,8 +1,8 @@
-# Presensi PMR
+# Siaga Delta (Presensi PMR)
 
-Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota bisa absen sendiri, kepengurusan memantau kehadiran, merekap, dan mengelola kas. Bisa dipasang ke layar utama seperti aplikasi (PWA) dan dibungkus menjadi aplikasi Android.
+Aplikasi web dan Android untuk mencatat untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota bisa absen sendiri, kepengurusan memantau kehadiran, merekap, dan mengelola kas. Bisa dipasang ke layar utama seperti aplikasi (PWA) dan dibungkus menjadi aplikasi Android.
 
-> Versi saat dokumen ini ditulis: **2.64.0**. Nomor versi yang berlaku ada di `public/version.json`.
+> Versi saat dokumen ini ditulis: **2.65.0**. Nomor versi yang berlaku ada di `public/version.json`.
 
 ---
 
@@ -37,7 +37,7 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 **Umum**
 - Suara konfirmasi "Berhasil absen untuk hari ini"
 - Menu bawah kaca yang selalu menempel (sticky) saat digulir, header ringkas di atas, dan smooth scrolling di semua tempat (halaman, pindah menu, modal, dan daftar)
-- Layar masuk bergaya kaca
+- Layar masuk bergaya kaca, dibuka splash animasi logo Siaga Delta Navy Premium (sulur daun melingkar, palang merah bercahaya)
 - Tema terang/gelap dengan toggle matahari dan bulan sabit (matahari bersinar saat terang, bulan sabit bersinar saat gelap) atau mengikuti pengaturan HP
 - Mode offline: aplikasi tetap terbuka tanpa internet dan absensi/SOS yang tertunda terkirim otomatis saat online lagi
 - Pembaruan otomatis: aplikasi memeriksa `version.json` dan memuat ulang bila ada versi baru
@@ -52,7 +52,7 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 | Data dan login | Firebase Authentication dan Cloud Firestore |
 | Hosting | Cloudflare (aset statis dari folder `public`, diatur lewat `wrangler.jsonc`) |
 | Notifikasi di luar aplikasi | Firebase Cloud Messaging lewat Cloudflare Worker `pmr-sos` (kodenya di folder `worker/`) |
-| Aplikasi Android | Bubblewrap (Trusted Web Activity) |
+| Aplikasi Android | Capacitor (proyek di `android/`, appId `id.sch.delta.siaga`, nama Siaga Delta) |
 
 ---
 
@@ -103,6 +103,24 @@ Situs terhubung ke Cloudflare, jadi **setiap commit ke cabang utama otomatis di-
 5. Buka aplikasi. Pengguna yang masih memakai versi lama akan melihat banner pembaruan.
 
 Kalau mengubah `worker/pmr-sos.js` atau `worker/pmr-ai.js`, kode itu tidak ikut ter-deploy otomatis. Tempel dan deploy manual di dasbor Cloudflare Worker masing-masing.
+
+---
+
+## Membangun aplikasi Android (Siaga Delta)
+
+Isi aplikasi Android adalah folder `public/` yang sama dengan website, dibungkus Capacitor.
+
+Prasyarat: Node.js 20+, JDK 21, Android SDK (platform dan build-tools terbaru sesuai `android/variables.gradle`), atau Android Studio.
+
+```bash
+npm install
+pip install pillow && python3 scripts/generate-logo.py
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+APK debug hasil build ada di `android/app/build/outputs/apk/debug/app-debug.apk` dan bisa langsung diinstal untuk percobaan. Untuk rilis resmi perlu keystore tanda tangan sendiri (jangan pernah commit keystore/kata sandinya ke repo) dan `google-services.json` dari Firebase Console (daftarkan aplikasi Android `id.sch.delta.siaga`) ditaruh di `android/app/` agar notifikasi push native bekerja.
 
 ---
 
