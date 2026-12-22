@@ -564,48 +564,52 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
  #lapprint td.r,#lapprint th.r{text-align:right}
  #lapprint .muted{color:#444}
 }
-/* v2.60.0 piagam digital PMR Delta: template berwarna khas (marun, emas,
-   navy) dengan motif segitiga delta dan palang merah, semua CSS/SVG inline
-   agar cetak offline andal. Kontras tetap cukup untuk cetak hitam-putih. */
-.pg-sheet{position:relative;background:linear-gradient(160deg,#fffdf4,#f7ecd2);color:#2a1a12;border:2px solid #b8860b;outline:6px solid #5e1224;outline-offset:-14px;border-radius:4px;padding:34px 26px 26px;text-align:center;font-family:Georgia,'Times New Roman',serif;margin-top:12px;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.pg-sheet:before{content:"";position:absolute;inset:20px;border:1.5px solid #c9a227;pointer-events:none}
-.pg-sheet:after{content:"\25B3  \25B3  \25B3  \25B3  \25B3  \25B3  \25B3  \25B3  \25B3  \25B3";position:absolute;left:0;right:0;bottom:4px;color:#b8860b;font-size:10px;letter-spacing:14px;opacity:.75;pointer-events:none}
-.pg-wm{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(62%,420px);opacity:.055;pointer-events:none}
-.pg-corner{position:absolute;width:44px;height:44px;color:#c9a227;pointer-events:none}
-.pg-corner.tl{left:8px;top:8px}.pg-corner.tr{right:8px;top:8px;transform:scaleX(-1)}
-.pg-corner.bl{left:8px;bottom:8px;transform:scaleY(-1)}.pg-corner.br{right:8px;bottom:8px;transform:scale(-1,-1)}
-.pg-in{position:relative;z-index:1}
-.pg-badge{width:58px;height:58px;margin:0 auto 6px}
-.pg-org{letter-spacing:.22em;text-transform:uppercase;font-size:.82rem;font-weight:700;color:#14213d;margin:0}
-.pg-delta{letter-spacing:.34em;text-transform:uppercase;font-size:.95rem;font-weight:700;color:#7a1226;margin:2px 0 0}
-.pg-rule{width:190px;height:2px;margin:10px auto 4px;background:linear-gradient(90deg,transparent,#c9a227,#7a1226,#c9a227,transparent)}
-.pg-judul{font-size:1.85rem;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.08em;color:#5e1224}
-.pg-nomor{margin:0 0 12px;font-size:.88rem;color:#5a4632}
-.pg-untuk{margin:0;font-style:italic;color:#5a4632}
-.pg-nama{font-size:2rem;font-weight:700;margin:8px auto;color:#14213d;border-bottom:2px solid #c9a227;display:inline-block;padding:0 18px 4px;overflow-wrap:anywhere;max-width:92%}
-.pg-isi{margin:8px auto 0;max-width:600px;line-height:1.65;overflow-wrap:anywhere}
-.pg-tgl{margin:14px 0 0;color:#5a4632}
-.pg-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-top:22px;text-align:center}
-.pg-ttd{flex:1;min-width:0}
+/* v2.60.0 piagam digital PMR Delta: desain elegan-modern sederhana dengan
+   identitas batik kawung (empat kelopak: kesucian/ketulusan, selaras nilai
+   kemanusiaan) sebagai strip vertikal kiri, aksen delta halus, palet
+   krem-marun dalam-emas muted. Semua CSS/SVG inline, cetak offline andal,
+   kontras cukup untuk cetak hitam-putih. */
+.pg-sheet{position:relative;display:flex;background:#fdfaf2;color:#33261c;border:1px solid #d8c49a;border-radius:3px;margin-top:12px;overflow:hidden;text-align:center;font-family:Georgia,'Times New Roman',serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.pg-batik{flex:0 0 84px;background:#5c1120;position:relative}
+.pg-batik svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pg-batik:after{content:"";position:absolute;top:0;bottom:0;right:5px;width:1px;background:rgba(216,196,154,.65)}
+.pg-in{position:relative;flex:1;min-width:0;padding:38px 40px 28px}
+.pg-in:before{content:"";position:absolute;inset:12px;border:1px solid rgba(176,141,62,.45);pointer-events:none}
+.pg-emblem{width:54px;height:54px;margin:0 auto 10px;display:block}
+.pg-org{letter-spacing:.38em;text-transform:uppercase;font-size:.72rem;color:#6b5a44;margin:0;text-indent:.38em}
+.pg-delta{letter-spacing:.3em;text-transform:uppercase;font-size:.86rem;font-weight:700;color:#5c1120;margin:5px 0 0;text-indent:.3em}
+.pg-rule{width:64px;height:1px;margin:16px auto 0;background:#b08d3e;position:relative}
+.pg-rule:after{content:"\25B3";position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:#fdfaf2;padding:0 6px;color:#b08d3e;font-size:11px;line-height:1}
+.pg-judul{font-size:1.7rem;font-weight:400;margin:22px 0 4px;text-transform:uppercase;letter-spacing:.22em;text-indent:.22em;color:#5c1120}
+.pg-nomor{margin:0;font-size:.8rem;letter-spacing:.14em;color:#8a755a}
+.pg-untuk{margin:26px 0 0;font-style:italic;color:#6b5a44}
+.pg-nama{font-size:2.05rem;font-weight:400;margin:10px auto 0;color:#1b2a4a;overflow-wrap:anywhere;max-width:94%}
+.pg-nama-rule{width:180px;height:1px;background:#b08d3e;margin:10px auto 0}
+.pg-isi{margin:16px auto 0;max-width:560px;line-height:1.75;color:#4a3a2c;overflow-wrap:anywhere}
+.pg-tgl{margin:20px 0 0;font-size:.88rem;color:#6b5a44;line-height:1.6}
+.pg-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:30px}
+.pg-ttd{flex:1;min-width:0;font-size:.88rem}
 .pg-ttd p{margin:0}
-.pg-garis{border-bottom:1.5px solid #5e1224;height:52px;margin:0 8px 6px}
-.pg-sealwrap{flex:0 0 auto;width:104px}
-.pg-seal{width:88px;height:88px;margin:0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.pg-ribbon{width:64px;height:30px;margin:-12px auto 0}
-.pg-motto{margin:14px 0 2px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#7a1226}
-@media (max-width:520px){.pg-sheet{padding:26px 14px 22px;outline-offset:-10px}.pg-nama{font-size:1.45rem}.pg-judul{font-size:1.3rem}.pg-sealwrap{width:76px}.pg-seal{width:64px;height:64px}.pg-garis{height:40px}}
+.pg-ttd .pg-jabatan{letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:#6b5a44}
+.pg-garis{border-bottom:1px solid #8a755a;height:48px;margin:0 14px 7px}
+.pg-sealwrap{flex:0 0 auto;width:76px}
+.pg-seal{width:66px;height:66px;margin:0 auto;display:block}
+.pg-motto{margin:26px 0 0;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:#8a755a}
+@media (max-width:520px){.pg-batik{flex-basis:42px}.pg-in{padding:26px 16px 20px}.pg-judul{font-size:1.15rem}.pg-nama{font-size:1.4rem}.pg-sealwrap{width:56px}.pg-seal{width:50px;height:50px}.pg-garis{height:36px;margin:0 4px 6px}.pg-org{font-size:.6rem}}
 #pgprint{display:none;page:pgpage}
 @page pgpage{size:A4 landscape;margin:10mm}
 @media print{
  body.pgcetak>*{display:none!important}
  body.pgcetak>#pgprint{display:block!important;padding:0}
- #pgprint .pg-sheet{margin:0;padding:40px 54px 34px;min-height:168mm;box-sizing:border-box}
- #pgprint .pg-judul{font-size:30pt}
- #pgprint .pg-nama{font-size:32pt}
- #pgprint .pg-isi{font-size:13.5pt;max-width:760px}
- #pgprint .pg-org{font-size:11pt}#pgprint .pg-delta{font-size:13pt}
- #pgprint .pg-badge{width:72px;height:72px}
- #pgprint .pg-seal{width:104px;height:104px}
+ #pgprint .pg-sheet{margin:0;min-height:168mm;box-sizing:border-box}
+ #pgprint .pg-batik{flex-basis:118px}
+ #pgprint .pg-in{padding:52px 64px 40px}
+ #pgprint .pg-judul{font-size:27pt}
+ #pgprint .pg-nama{font-size:31pt}
+ #pgprint .pg-isi{font-size:13pt;max-width:720px}
+ #pgprint .pg-org{font-size:10pt}#pgprint .pg-delta{font-size:12pt}
+ #pgprint .pg-emblem{width:70px;height:70px}
+ #pgprint .pg-seal{width:82px;height:82px}
 }
 
 /* Paket 1: Liquid glass (variabel + .lg) */
@@ -1377,28 +1381,30 @@ const pgTglPanjang=t=>/^\d{4}-\d{2}-\d{2}$/.test(t||"")
    Nama ketua diambil dari data kepengurusan bila ada; pembina tidak
    disimpan di aplikasi, jadi garisnya kosong untuk tanda tangan basah.
    Tidak ada nama orang yang dikarang. */
-const pgCorner='<svg class="pg-corner %C" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 40V14Q4 4 14 4h26" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 30 12 12h20z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+/* Motif batik kawung: empat kelopak elips mengelilingi titik tengah,
+   digambar sebagai SVG pattern. Strip kiri + segel memakai motif yang sama
+   agar jadi ciri khas konsisten PMR Delta. */
+const pgKawung=(id,bg,garis,isi)=>`<svg viewBox="0 0 84 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="${id}" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="${bg}"/><g fill="${isi}" stroke="${garis}" stroke-width="1.1"><ellipse cx="28" cy="13" rx="9" ry="14"/><ellipse cx="28" cy="43" rx="9" ry="14"/><ellipse cx="13" cy="28" rx="14" ry="9"/><ellipse cx="43" cy="28" rx="14" ry="9"/></g><circle cx="28" cy="28" r="3.2" fill="${garis}"/><g fill="none" stroke="${garis}" stroke-width=".8" opacity=".55"><ellipse cx="0" cy="0" rx="9" ry="14"/><ellipse cx="56" cy="0" rx="9" ry="14"/><ellipse cx="0" cy="56" rx="9" ry="14"/><ellipse cx="56" cy="56" rx="9" ry="14"/></g></pattern></defs><rect width="84" height="600" fill="url(#${id})"/></svg>`;
 function piagamSheetHtml(p){
  const ketua=(typeof D!=="undefined"&&D&&Array.isArray(D.peng)?D.peng:[])
   .find(x=>x&&String(x.peran||x.role||"").toLowerCase()==="ketua");
  const namaKetua=ketua&&ketua.nama?esc(ketua.nama):"( ............................ )";
+ const uid="pgk"+Math.random().toString(36).slice(2,8);
  return `<div class="pg-sheet">`
- +`<svg class="pg-wm" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18 182 168H18z" fill="none" stroke="#7a1226" stroke-width="7"/><path d="M88 74h24v22h22v24h-22v22H88v-22H66V96h22z" fill="#c8102e"/></svg>`
- +pgCorner.replace("%C","tl")+pgCorner.replace("%C","tr")+pgCorner.replace("%C","bl")+pgCorner.replace("%C","br")
+ +`<div class="pg-batik">${pgKawung(uid,"#5c1120","#c9a86a","rgba(253,250,242,.08)")}</div>`
  +`<div class="pg-in">`
- +`<svg class="pg-badge" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#14213d" stroke="#c9a227" stroke-width="3"/><circle cx="32" cy="32" r="23" fill="none" stroke="#c9a227" stroke-width="1.2"/><path d="M32 15 47 45H17z" fill="none" stroke="#c9a227" stroke-width="2"/><path d="M28.5 26h7v6h6v7h-6v6h-7v-6h-6v-7h6z" fill="#e01e37"/></svg>`
+ +`<svg class="pg-emblem" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#b08d3e" stroke-width="1.4"><ellipse cx="32" cy="17" rx="8" ry="13"/><ellipse cx="32" cy="47" rx="8" ry="13"/><ellipse cx="17" cy="32" rx="13" ry="8"/><ellipse cx="47" cy="32" rx="13" ry="8"/></g><path d="M28.8 23h6.4v5.8H41v6.4h-5.8V41h-6.4v-5.8H23v-6.4h5.8z" fill="#9e1b32"/></svg>`
  +`<p class="pg-org">Palang Merah Remaja</p><p class="pg-delta">PMR \u25B3 Delta</p><div class="pg-rule"></div>`
  +`<h2 class="pg-judul">${esc(p.judul||"Piagam Penghargaan")}</h2>`
  +`<p class="pg-nomor">Nomor: ${esc(p.nomor||"-")}</p>`
  +`<p class="pg-untuk">Diberikan kepada</p>`
- +`<p class="pg-nama">${esc(p.nama||"Anggota")}</p>`
+ +`<p class="pg-nama">${esc(p.nama||"Anggota")}</p><div class="pg-nama-rule"></div>`
  +`<p class="pg-isi">atas ${esc(p.kegiatan||"partisipasi dan pengabdiannya dalam kegiatan PMR")}.</p>`
  +`<p class="pg-tgl">Diterbitkan oleh Kepengurusan PMR Delta${p.oleh?" ("+esc(p.oleh)+")":""}<br>pada ${esc(pgTglPanjang(p.tgl))}</p>`
  +`<div class="pg-foot">`
- +`<div class="pg-ttd"><p>Pembina PMR</p><div class="pg-garis"></div><p>( ............................ )</p></div>`
- +`<div class="pg-sealwrap"><svg class="pg-seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#c9a227" stroke="#8a6d1a" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="#e3c565" stroke="#8a6d1a" stroke-dasharray="3 3"/><path d="M50 24 70 62H30z" fill="none" stroke="#5e1224" stroke-width="2.4"/><path d="M46 40h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#c8102e"/><text x="50" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="bold" fill="#5e1224">PMR DELTA</text></svg>`
- +`<svg class="pg-ribbon" viewBox="0 0 64 30" aria-hidden="true"><path d="M18 0h12l-4 30-8-7-8 7z" fill="#7a1226"/><path d="M34 0h12l8 30-8-7-8 7z" fill="#a31630"/></svg></div>`
- +`<div class="pg-ttd"><p>Ketua PMR</p><div class="pg-garis"></div><p>${namaKetua}</p></div>`
+ +`<div class="pg-ttd"><p class="pg-jabatan">Pembina PMR</p><div class="pg-garis"></div><p>( ............................ )</p></div>`
+ +`<div class="pg-sealwrap"><svg class="pg-seal" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="#b08d3e" stroke-width="1.4"/><circle cx="40" cy="40" r="32.5" fill="none" stroke="#b08d3e" stroke-width=".7"/><g fill="none" stroke="#b08d3e" stroke-width="1"><ellipse cx="40" cy="27" rx="6" ry="10"/><ellipse cx="40" cy="53" rx="6" ry="10"/><ellipse cx="27" cy="40" rx="10" ry="6"/><ellipse cx="53" cy="40" rx="10" ry="6"/></g><path d="M37.6 32.5h4.8v4.7h4.7v4.8h-4.7v4.7h-4.8V42h-4.7v-4.8h4.7z" fill="#9e1b32"/><text x="40" y="71" text-anchor="middle" font-family="Georgia,serif" font-size="6.4" letter-spacing="1.6" fill="#5c1120">PMR DELTA</text></svg></div>`
+ +`<div class="pg-ttd"><p class="pg-jabatan">Ketua PMR</p><div class="pg-garis"></div><p>${namaKetua}</p></div>`
  +`</div>`
  +`<p class="pg-motto">Tri Bakti PMR \u00B7 Berbakti kepada Masyarakat \u00B7 Berkarya dan Berbakti \u00B7 Mempererat Persahabatan</p>`
  +`</div></div>`;
