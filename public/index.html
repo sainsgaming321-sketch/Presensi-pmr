@@ -804,7 +804,7 @@ main :is(input,select,textarea):focus,main :is(input,select,textarea):focus-visi
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.57.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.58.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -946,13 +946,13 @@ function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
  return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
-const VERSI="2.57.0",PEMBUAT="Rannsky";
+const VERSI="2.58.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
 function splashHide(){if(splashGone)return;splashGone=true;const sp=document.getElementById("splash");if(!sp)return;const w=Math.max(0,1900-(Date.now()-(window.__t0||0)));setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)},w)}
 let P={buka:false},G={ada:false},PD={buka:true},AK={buka:true},KT={pengurus:"",ketua:""},unM=null; let KW={},KWok=false,ANGWA={},migJalan=false,KTada=false,KTjalan=false,KThapus=false;
-let D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[]},unsub=[],loginList=[],loginErr="";
+let D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[],aspirasi:[]},unsub=[],loginList=[],loginErr="";
 
 /* Data */
 const isOpen=()=>D.sesi.some(s=>s.tgl===today()&&s.buka);
@@ -1036,6 +1036,7 @@ function berandaSaya(){
  const pintas=[bisaPerpus()?`<button data-a="lib">Perpustakaan &amp; Tanya Materi</button>`:"",
   `<button data-a="go" data-v="kuis">Kuis &amp; badge</button>`,
   `<button data-a="go" data-v="keg">Kegiatan &amp; piket</button>`,
+  `<button data-a="go" data-v="asp">Aspirasi</button>`,
   `<button data-a="go" data-v="png">Pengumuman${pngBaru()?" ("+pngBaru()+" baru)":""}</button>`,
   `<button data-a="nav" data-v="riw">Riwayat &amp; ajukan izin</button>`].filter(Boolean).join(" ");
  return `<div class="card"><h2>Bulan ini untuk Anda</h2><p class="muted" style="margin-bottom:12px">${esc(blnNama)} · hanya data Anda sendiri</p>${ringkasBln}${badgeHtml}${ingatHtml}${ag}${izHtml}
@@ -1228,6 +1229,78 @@ function kegView(){
  return formKeg+daftarKeg+formPik+daftarPik;
 }
 
+/* ===== Aspirasi anggota =====
+   Anggota mengirim aspirasi (boleh anonim), melihat status dan balasan
+   pengurus untuk aspirasinya sendiri; pengurus membaca semua, menandai
+   dibaca/ditindaklanjuti, membalas, dan menghapus.
+   BATAS ANONIM (jujur): bila anonim, nama dan kode tidak disimpan dan
+   tidak ditampilkan ke pengurus di aplikasi (rules mewajibkan keduanya
+   kosong). Namun uid akun tetap tersimpan agar anggota bisa melihat
+   status/balasan miliknya dan rules bisa membatasi bacaan per pemilik;
+   pengurus yang membuka Firestore Console secara teknis bisa melihat
+   uid itu. Jadi ini bukan anonim mutlak, dan batas itu ditulis di UI.
+   Privasi: anggota hanya membaca aspirasi miliknya (rules + query where
+   uid, dan view menyaring lagi uid sendiri); isi aspirasi tidak pernah
+   ditulis ke jejak perubahan. Fungsi aspUrut/aspLabelStatus murni. */
+IC.asp=ic('<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/>');
+const ASP_STATUS={baru:"Baru",dibaca:"Dibaca",ditindaklanjuti:"Ditindaklanjuti"};
+const aspLabelStatus=s=>ASP_STATUS[s]||"Tidak diketahui";
+/* Urut terbaru dulu; filter status opsional ("semua"/baru/dibaca/ditindaklanjuti).
+   Item tanpa waktu (baru terkirim, serverTimestamp belum kembali) di atas. */
+function aspUrut(aspirasi,filter){
+ const L=(aspirasi||[]).filter(a=>a&&typeof a.isi==="string"&&(!filter||filter==="semua"||a.status===filter));
+ return L.sort((a,b)=>(((b.waktu&&b.waktu.seconds)||9e9)-((a.waktu&&a.waktu.seconds)||9e9))||String(b.id||"").localeCompare(String(a.id||"")));
+}
+const aspBaruN=aspirasi=>(aspirasi||[]).filter(a=>a&&a.status==="baru").length;
+const aspPill=a=>`<span class="pill${a.status==="baru"?" sk":a.status==="ditindaklanjuti"?"":" bl"}">${aspLabelStatus(a.status)}</span>`;
+const aspTgl=a=>a.waktu&&a.waktu.seconds?fmtD(iso(new Date(a.waktu.seconds*1000))):"Baru saja";
+/* Pengirim untuk pengurus: anonim TIDAK PERNAH menampilkan nama/kode,
+   walau dokumennya (mis. data lama/utak-atik) kebetulan berisi nama. */
+const aspPengirim=a=>a.anonim?`<b>Anonim</b>`:`<b>${esc(a.nama||"Anggota")}</b>${a.kode?` <span class="muted">(${esc(a.kode)})</span>`:""}`;
+const aspBalasan=a=>a.balasan?`<div style="margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px"><b>Balasan pengurus${a.balasOleh?" · "+esc(a.balasOleh):""}</b><div style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${esc(a.balasan)}</div></div>`:"";
+function aspItemSaya(a){
+ return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span>${aspPill(a)}${a.anonim?' <span class="pill bl">Anonim</span>':""}</span><span class="muted">${aspTgl(a)}</span></div>
+ <div style="white-space:pre-wrap;word-break:break-word;margin-top:8px">${esc(a.isi)}</div>${aspBalasan(a)}
+ ${a.status==="baru"?`<div style="margin-top:10px">${st.cf==="asp:"+a.id?`<button class="primary" data-a="asphapus" data-v="${esc(a.id)}">Ya, tarik aspirasi ini</button> <button data-a="batal">Batal</button>`:`<button data-a="asphapusx" data-v="${esc(a.id)}">Tarik aspirasi</button>`}<span class="muted" style="margin-left:8px;font-size:.85rem">Bisa ditarik selama statusnya masih Baru.</span></div>`:""}
+ </div>`;
+}
+function aspItemPengurus(a){
+ const dv=st.dv||{},kunci="aspb-"+a.id,
+  draf=Object.prototype.hasOwnProperty.call(dv,kunci)?dv[kunci]:(a.balasan||"");
+ return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span>${aspPengirim(a)}</span><span>${aspPill(a)} <span class="muted">${aspTgl(a)}</span></span></div>
+ <div style="white-space:pre-wrap;word-break:break-word;margin-top:8px">${esc(a.isi)}</div>${aspBalasan(a)}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+ ${a.status==="baru"?`<button data-a="aspstatus" data-v="${esc(a.id)}" data-s="dibaca"${st.busy?" disabled":""}>Tandai dibaca</button>`:""}
+ ${a.status!=="ditindaklanjuti"?`<button data-a="aspstatus" data-v="${esc(a.id)}" data-s="ditindaklanjuti"${st.busy?" disabled":""}>Tandai ditindaklanjuti</button>`:""}
+ ${st.cf==="asp:"+a.id?`<button class="primary" data-a="asphapus" data-v="${esc(a.id)}">Ya, hapus aspirasi</button> <button data-a="batal">Batal</button>`:`<button data-a="asphapusx" data-v="${esc(a.id)}">Hapus</button>`}
+ </div>
+ <label for="${esc(kunci)}" style="margin-top:12px">${a.balasan?"Ubah balasan":"Balas aspirasi ini"}</label>
+ <textarea id="${esc(kunci)}" data-dv="1" rows="3" maxlength="1000" placeholder="Balasan terlihat oleh pengirim aspirasi">${esc(draf)}</textarea>
+ <button class="primary" data-a="aspbalas" data-v="${esc(a.id)}"${st.busy?" disabled":""}>Kirim balasan</button>
+ </div>`;
+}
+function aspAnggotaView(){
+ const dv=st.dv||{},L=aspUrut((D.aspirasi||[]).filter(a=>a.uid===st.uid));
+ return `<div class="card"><h2>Kirim aspirasi</h2>
+ <p class="muted" style="margin-bottom:10px">Sampaikan saran, kritik, atau usulan untuk PMR. Kepengurusan membaca dan bisa membalas; status dan balasannya tampil di bawah.</p>
+ <label for="aspisi">Isi aspirasi</label><textarea id="aspisi" data-dv="1" rows="4" maxlength="1000" placeholder="Contoh: Usul latihan pertolongan pertama ditambah praktik membalut luka.">${esc(dv.aspisi||"")}</textarea>
+ <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:4px 0 8px"><input id="aspanonim" data-dv="1" type="checkbox" style="width:auto;margin:4px 0 0"${dv.aspanonim?" checked":""}><span><b>Kirim sebagai anonim</b> — nama dan kode Anda tidak disimpan dan tidak ditampilkan ke pengurus di aplikasi.</span></label>
+ <p class="muted" style="margin-bottom:12px;font-size:.85rem">Catatan jujur: ID akun Anda tetap tersimpan agar Anda bisa melihat status dan balasan aspirasi ini, jadi pengurus yang membuka Firestore Console secara teknis bisa melihat ID itu. Anonim di sini berarti nama tidak ditampilkan di aplikasi, bukan anonim mutlak.</p>
+ <p class="err" id="asperr" hidden></p><button class="primary" data-a="aspkirim"${st.busy?" disabled":""}>Kirim aspirasi</button></div>
+ <div class="card"><h2>Aspirasi saya</h2>${L.length?L.map(aspItemSaya).join(""):`<p class="muted">Belum ada aspirasi terkirim. Aspirasi yang Anda kirim beserta status dan balasan pengurus akan tampil di sini. Bila aspirasi yang sudah dikirim tidak muncul, aturan Firestore terbaru mungkin belum diterbitkan.</p>`}</div>`;
+}
+function aspPengurusView(){
+ const F=st.aspFilter||"semua",semua=aspUrut(D.aspirasi),L=aspUrut(D.aspirasi,F),
+  chip=(k,t)=>`<button class="chip" aria-pressed="${F===k}" data-a="aspfilter" data-v="${k}">${t}</button>`;
+ return `<div class="card"><h2>Aspirasi anggota</h2>
+ <p class="muted" style="margin-bottom:10px">${semua.length} aspirasi · ${aspBaruN(semua)} baru belum ditandai dibaca. Aspirasi anonim tampil tanpa nama dan kode. Catatan jujur: ID akun pengirim tetap tersimpan di dokumen (agar pengirim bisa melihat status/balasan), jadi membuka Firestore Console secara teknis bisa memperlihatkan ID itu — jangan pakai itu untuk menebak pengirim anonim.</p>
+ <div>${chip("semua","Semua")}${chip("baru","Baru")}${chip("dibaca","Dibaca")}${chip("ditindaklanjuti","Ditindaklanjuti")}</div>
+ ${L.length?L.map(aspItemPengurus).join(""):`<p class="muted" style="margin-top:14px">${semua.length?"Tidak ada aspirasi dengan status ini.":"Belum ada aspirasi masuk. Bila anggota sudah mengirim tetapi daftar kosong, aturan Firestore terbaru mungkin belum diterbitkan."}</p>`}</div>`;
+}
+function aspView(){return st.role==="pengurus"?aspPengurusView():aspAnggotaView()}
+
 function tutupLama(){D.sesi.filter(s=>s.buka&&s.tgl<today()).forEach(s=>setDoc(doc(db,"sesi",s.id),{tgl:s.tgl,buka:false}).catch(()=>{}))}
 async function tandai(kode,v,tgl){const a=D.anggota.find(x=>x.kode===kode);if(!a||!tgl)return;
  const id=tgl+"_"+kode,ada=D.absensi.find(l=>l.id===id);
@@ -1335,7 +1408,7 @@ async function buatAkun(n,pin){for(let v=1;v<10;v++){const email=`agt${n}${v>1?"
 
 /* Auth & realtime */
 async function loadLogin(){try{const s=await getDocs(collection(db,"anggota"));loginList=s.docs.map(d=>d.data()).filter(x=>!x.akunDihapus&&!x.tanpaAkun).sort((a,b)=>a.kode.localeCompare(b.kode));loginErr=""}catch(e){loginList=[];loginErr=e.code||e.message||"error"}}
-onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[]};
+onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[],aspirasi:[]};
  if(!u){MENU_Q="";st.daftar=false;st.akt=false;st.aok=false;st.lib=false;st.msg="";st.prof=false;st.hapus=false;st.role=null;st.me=null;if(st.hapusOk){st.hapusOk=false;st.err="Akun Anda sudah dihapus."}render();loadLogin().then(()=>{const a=document.activeElement;if(!st.role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render(false)});return}
  const m=u.email.match(/^agt(\d+)(?:v\d+)?@anggota-pmr\.com$/);
  let hib=false;if(m){try{hib=(await getDoc(doc(db,"pengurus",u.uid))).exists()}catch(e){}}
@@ -1366,6 +1439,8 @@ onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>
  subDiam(collection(db,"kegiatan"),"kegiatan");
  subDiam(st.role==="pengurus"?collection(db,"rsvp"):query(collection(db,"rsvp"),where("uid","==",st.uid)),"rsvp");
  subDiam(collection(db,"piket"),"piket");
+ /* Aspirasi: pengurus membaca semua; anggota hanya miliknya sendiri. */
+ subDiam(st.role==="pengurus"?collection(db,"aspirasi"):query(collection(db,"aspirasi"),where("uid","==",st.uid)),"aspirasi");
  render();menuAwal();antreKirim();sosAntreKirim()});
 const busyEl=()=>{const e=document.activeElement;return e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&app.contains(e)};
 let uiSibuk=false,uiT=0;
@@ -1856,6 +1931,7 @@ function fiturView(){const pg=st.role==="pengurus",F=[
  ["lib","Perpustakaan","Materi dan berkas yang dibagikan pengurus."],
  ["kuis","Kuis & badge","Kerjakan kuis materi, lihat pembahasan, kumpulkan badge."],
  ["keg","Kegiatan & piket","RSVP ikut/tidak ikut kegiatan dan jadwal piket UKS."],
+ ["asp","Aspirasi","Kirim aspirasi (boleh anonim), lihat status dan balasan pengurus."],
  ["pdf",pg?"Tanda tangan digital":"Verifikasi dokumen",pg?"Ajukan dokumen, tanda tangan, dan beri kode verifikasi.":"Periksa keaslian dokumen dengan kode verifikasi."],
  ["bell","SOS dan notifikasi","Kirim sinyal darurat dan terima pemberitahuan."],
  ["user","Profil","Atur foto dan data diri kamu."]];
@@ -1871,7 +1947,7 @@ function menuKlik(e){const b=e.target.closest("[data-m]");if(!b)return;menuGo(b.
 function menuKeluar(){const o=document.getElementById("menuov"),b=o&&o.querySelector('[data-m="out"]');if(st.keluar)return;if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return A.out();b.classList.add("go");st.keluar=true;setTimeout(()=>{st.keluar=false;A.out()},620)}
 function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;
  st.scr=null;st.about=false;st.prof=false;st.lib=false;st.pform=false;st.aform=false;st.kform=false;st.kegform=false;st.pikform=false;
- if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"||k==="keg"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
+ if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"||k==="keg"||k==="asp"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
  else if(k==="pem"){st.scr="pem";st.pemFrom="";st.pemform=false;st.cd=null;render()}
  else if(k==="lib"){if(st.role==="pengurus")st.tab="lib";else st.lib=true;render()}
  else if(k==="prof"){st.prof=true;render()}
@@ -1881,8 +1957,8 @@ function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")retur
  else if(k==="out"){A.out()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menuTutup()});
 
-function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",kuis:"Kuis & badge",keg:"Kegiatan & piket",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi"}[k],m=st.msg;st.msg="";
- return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,kuis:kuisView,keg:kegView,ttd:ttdView,fitur:fiturView,notif:notifView}[k])()}
+function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",kuis:"Kuis & badge",keg:"Kegiatan & piket",asp:"Aspirasi",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi"}[k],m=st.msg;st.msg="";
+ return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,kuis:kuisView,keg:kegView,asp:aspView,ttd:ttdView,fitur:fiturView,notif:notifView}[k])()}
 
 const pngItem=(p,adm)=>`<div class="pn${p.kategori==="Pemilihan"?" pnk":""}"${p.kategori==="Pemilihan"?` data-a="pemopen" role="button" tabindex="0"`:""}><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span><span class="pill${p.kategori==="Penting"?" no":""}">${esc(p.kategori||"Umum")}</span>${p.pin?` <span class="pill no">Disematkan</span>`:""}</span><span class="muted">${p.tgl?fmtD(p.tgl):""}</span></div><h2 style="margin:8px 0 4px">${esc(p.judul)}</h2><div style="white-space:pre-wrap;word-break:break-word">${esc(p.isi||"")}</div><p class="muted" style="margin-top:8px">Oleh ${esc(p.oleh||"Pengurus")}</p>${p.kategori==="Pemilihan"?`<button class="primary" data-a="pemopen" style="margin-top:10px;width:100%;padding:11px">Lihat calon dan beri suara ›</button>`:""}${adm?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button data-a="ppin" data-v="${esc(p.id)}">${p.pin?"Lepas sematan":"Sematkan"}</button>${st.cf==="n:"+p.id?`<button class="primary" data-a="pdel" data-v="${esc(p.id)}">Ya, hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="pdelx" data-v="${esc(p.id)}">Hapus</button>`}</div>`:""}</div>`;
 function pngView(){const adm=st.role==="pengurus",F=st.pk||"Semua",L=[...D.png].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||((b.waktu&&b.waktu.seconds)||9e9)-((a.waktu&&a.waktu.seconds)||9e9)).filter(p=>F==="Semua"||p.kategori===F);
@@ -2233,7 +2309,7 @@ function strView(){const u=isUtama(),L=[...D.str].sort((a,b)=>(a.urut||0)-(b.uru
 const maint=()=>`<div class="lg lgfull"><div class="logo"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff"/></svg></div><h1 class="brand" style="font-size:1.4rem">SEDANG PEMELIHARAAN</h1><p class="muted" style="max-width:320px;margin-bottom:16px">${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}</p><button data-a="out">Keluar</button></div>`;
 const maintCard=()=>isUtama()?`<div class="card"><h2>Mode pemeliharaan</h2><p class="muted" style="margin-bottom:12px">Nyalakan sebelum memperbarui aplikasi. Anggota yang sedang membuka aplikasi langsung melihat pemberitahuan dan tidak bisa masuk sampai dimatikan.</p><label for="mpesan">Pesan untuk anggota</label><input id="mpesan" value="${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}" maxlength="120" autocomplete="off"><button class="${M.on?"":"primary"}" data-a="maint">${M.on?"Matikan pemeliharaan":"Nyalakan pemeliharaan"}</button></div>`:"";
 const jejak=(aksi,ket)=>{try{if(st.role!=="pengurus"||!st.email)return;_addDoc(collection(db,"jejak"),{waktu:serverTimestamp(),oleh:st.email,aksi:String(aksi).slice(0,30),ket:String(ket).slice(0,200)}).catch(()=>{})}catch(_){}};
-const JL={tambah_kas:"Tambah kas",hapus_kas:"Hapus kas",ubah_absensi:"Ubah absensi",reset:"Reset data",buat_kuis:"Buat kuis",hapus_kuis:"Hapus kuis",buat_kegiatan:"Buat kegiatan",hapus_kegiatan:"Hapus kegiatan",buat_piket:"Tambah piket UKS",hapus_piket:"Hapus piket UKS"};
+const JL={tambah_kas:"Tambah kas",hapus_kas:"Hapus kas",ubah_absensi:"Ubah absensi",reset:"Reset data",buat_kuis:"Buat kuis",hapus_kuis:"Hapus kuis",buat_kegiatan:"Buat kegiatan",hapus_kegiatan:"Hapus kegiatan",buat_piket:"Tambah piket UKS",hapus_piket:"Hapus piket UKS",tindak_aspirasi:"Tindak aspirasi",balas_aspirasi:"Balas aspirasi",hapus_aspirasi:"Hapus aspirasi"};
 const jejakCard=()=>isUtama()?`<div class="card"><h2>Jejak perubahan</h2><p class="muted" style="margin-bottom:10px">100 catatan terakhir tentang kas, absensi manual, dan reset data. Catatan tidak bisa diubah atau dihapus.</p>${D.jejak.length?`<div class="wrap"><table class="fit"><thead><tr><th>Waktu</th><th>Oleh</th><th>Perubahan</th></tr></thead><tbody>${D.jejak.map(j=>`<tr><td>${esc(tWk(j.waktu))}</td><td>${esc(j.oleh)}</td><td><b>${esc(JL[j.aksi]||j.aksi)}</b><div class="muted">${esc(j.ket)}</div></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Belum ada catatan.</p>`}</div>`:"";
 const cadangan=k=>{const t=today(),B={tgl:t,jenis:k};if(k==="hari"){B.absensi=D.absensi.filter(l=>l.tgl===t)}else{if(k==="absen"||k==="semua"){B.absensi=D.absensi;B.sesi=D.sesi;B.izin=D.izin}if(k==="kas"||k==="semua")B.transaksi=D.tx;if(k==="anggota"||k==="semua")B.anggota=D.anggota.map(({wa,...r})=>r)}
  const u=URL.createObjectURL(new Blob([JSON.stringify(B,null,1)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="cadangan-pmr-"+k+"-"+t+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
@@ -2274,12 +2350,13 @@ function homeTiles(){const P=st.role==="pengurus",n=pngBaru(),
  pz=P?D.izin.filter(x=>x.status==="menunggu").length:0,
  pd=P?D.pdf.filter(p=>p.status==="baru").length+D.akt.filter(p=>p.status==="baru").length:0,
  rq=P&&isOwner()?D.req.length:0,
+ ab=P?aspBaruN(D.aspirasi):0,
  G=P?[["Data",[["rekap","rekap","Rekap",0,"nav"],["stat","stat","Statistik",0,"go"],["anggota","anggota","Anggota",0,"nav"]]],
   ["Keanggotaan",[["pdf","pdf","Pendaftar",0,"nav",pd],["pengurus","pengurus","Pengurus",0,"nav",rq],["str","users","Struktur",0,"go"]]],
-  ["Kegiatan",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"]]],
+  ["Kegiatan",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["asp","asp","Aspirasi",0,"go",ab]]],
   ["Lainnya",[["lib","lib","Perpustakaan",0,"nav"],["ttd","sign","Tanda tangan",0,"go"],["reset","reset","Sistem",0,"nav"]]]]
  :[["Informasi",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["str","users","Struktur",0,"go"]]],
-  ["Layanan",[["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["ttd","verif","Verifikasi",0,"go"]]]];
+  ["Layanan",[["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["asp","asp","Aspirasi",0,"go"],["ttd","verif","Verifikasi",0,"go"]]]];
  return G.map(g=>`<div class="sec">${g[0]}</div><div class="card tgrp"><div class="tiles${g[1].length===2?" n2":""}">${g[1].map(a=>TILE(a[0],a[1],a[2],a[3],a[4],a[5])).join("")}</div></div>`).join("")}
 const izinPengCard=()=>st.role==="pengurus"&&!isKetua()&&myName()?`<div class="card"><h2>Izin ke ketua</h2><p class="muted" style="margin-bottom:10px">Pengurus yang berhalangan hadir wajib izin ke ketua lewat WhatsApp.</p><label for="pjt">Tanggal</label><input id="pjt" type="date" min="${today()}" value="${today()}"><label for="pjj">Jenis</label><select id="pjj"><option value="izin">Izin</option><option value="sakit">Sakit</option></select><label for="pja">Alasan</label><input id="pja" maxlength="100" autocomplete="off" placeholder="Contoh: Acara keluarga">${KT.ketua?`<button class="wabtn" data-a="waizinp" style="width:100%;padding:12px;border:0;cursor:pointer">Kirim izin ke ketua (WhatsApp)</button>`:`<p class="muted" style="font-size:.85rem">Nomor WhatsApp ketua belum diatur. Minta BPH mengisinya di tab Sistem.</p>`}</div>`:"";
 const kontakCard=()=>isUtama()?`<div class="card"><h2>Nomor WhatsApp kontak</h2><p class="muted" style="margin-bottom:10px">Anggota yang mau izin diarahkan ke nomor kepengurusan; pengurus yang mau izin diarahkan ke nomor ketua.</p><label for="kpn">Nomor kepengurusan</label><input id="kpn" type="tel" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" value="${esc(KT.pengurus)}"><label for="kkt">Nomor ketua</label><input id="kkt" type="tel" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" value="${esc(KT.ketua)}"><button class="primary" data-a="skontak">Simpan nomor</button></div>`:"";
@@ -2963,6 +3040,66 @@ Object.assign(A,{
   try{await deleteDoc(doc(db,"piket",d.v));st.msg="Jadwal piket dihapus.";
    jejak("hapus_piket",x?(x.nama+" ("+x.kode+"), "+x.tgl):d.v);
   }catch(er){st.msg="Gagal menghapus piket: "+em(er)}
+  st.busy=false;render(false);
+ }
+});
+/* Aksi aspirasi anggota. Jejak pengurus tidak pernah memuat isi aspirasi,
+   nama, atau kode pengirim (privasi, terutama untuk yang anonim). */
+Object.assign(A,{
+ aspfilter(d){st.aspFilter=["semua","baru","dibaca","ditindaklanjuti"].includes(d.v)?d.v:"semua";render(false)},
+ async aspkirim(){
+  if(st.role!=="anggota"||st.busy)return;
+  const e=$("asperr"),bad=m=>{if(e){e.hidden=false;e.textContent=m}else st.msg=m};
+  const isi=(($("aspisi")||{}).value||"").trim().slice(0,1000),
+   anonim=!!($("aspanonim")&&$("aspanonim").checked);
+  if(isi.length<3)return bad("Isi aspirasi dulu (minimal 3 karakter).");
+  if(!anonim&&!st.me)return bad("Kode anggota Anda belum terbaca. Muat ulang aplikasi, atau kirim sebagai anonim.");
+  st.busy=true;render(false);
+  try{await addDoc(collection(db,"aspirasi"),{isi,anonim,uid:st.uid,
+    kode:anonim?"":st.me,nama:anonim?"":(myName()||"Anggota").slice(0,60),
+    status:"baru",balasan:"",balasOleh:"",waktu:serverTimestamp()});
+   st.dv={...(st.dv||{}),aspisi:"",aspanonim:false};
+   st.msg=anonim?"Aspirasi anonim terkirim. Nama dan kode Anda tidak disimpan; status dan balasan pengurus tampil di Aspirasi saya."
+    :"Aspirasi terkirim. Status dan balasan pengurus tampil di Aspirasi saya.";
+  }catch(er){st.msg="Aspirasi gagal terkirim: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ async aspstatus(d){
+  if(st.role!=="pengurus"||st.busy||(d.s!=="dibaca"&&d.s!=="ditindaklanjuti"))return;
+  const a=(D.aspirasi||[]).find(x=>x.id===d.v);if(!a)return;
+  st.busy=true;render(false);
+  try{await updateDoc(doc(db,"aspirasi",a.id),{status:d.s});
+   st.msg="Aspirasi ditandai "+aspLabelStatus(d.s).toLowerCase()+".";
+   jejak("tindak_aspirasi","Aspirasi "+(a.anonim?"anonim":"bernama")+" ditandai "+aspLabelStatus(d.s).toLowerCase());
+  }catch(er){st.msg="Gagal menandai aspirasi: "+em(er)}
+  st.busy=false;render(false);
+ },
+ async aspbalas(d){
+  if(st.role!=="pengurus"||st.busy)return;
+  const a=(D.aspirasi||[]).find(x=>x.id===d.v);if(!a)return;
+  const balasan=(($("aspb-"+a.id)||{}).value||"").trim().slice(0,1000);
+  if(!balasan){st.msg="Isi balasan dulu sebelum mengirim.";return render(false)}
+  st.busy=true;render(false);
+  try{/* Membalas aspirasi yang masih baru sekalian menandainya dibaca. */
+   await updateDoc(doc(db,"aspirasi",a.id),{balasan,balasOleh:(myName()||"Pengurus").slice(0,60),
+    ...(a.status==="baru"?{status:"dibaca"}:{})});
+   st.dv={...(st.dv||{}),["aspb-"+a.id]:balasan};
+   st.msg="Balasan terkirim. Pengirim bisa melihatnya di menu Aspirasi.";
+   jejak("balas_aspirasi","Membalas aspirasi "+(a.anonim?"anonim":"bernama"));
+  }catch(er){st.msg="Balasan gagal terkirim: "+em(er)+(er&&er.code==="permission-denied"?". Aturan Firestore terbaru mungkin belum diterbitkan.":"")}
+  st.busy=false;render(false);
+ },
+ asphapusx(d){st.cf="asp:"+d.v;render(false)},
+ async asphapus(d){
+  st.cf=null;if(st.busy)return;
+  const a=(D.aspirasi||[]).find(x=>x.id===d.v);if(!a)return render(false);
+  const boleh=st.role==="pengurus"||(a.uid===st.uid&&a.status==="baru");
+  if(!boleh){st.msg="Aspirasi ini tidak bisa ditarik lagi karena statusnya sudah berubah.";return render(false)}
+  st.busy=true;render(false);
+  try{await deleteDoc(doc(db,"aspirasi",a.id));
+   st.msg=st.role==="pengurus"?"Aspirasi dihapus.":"Aspirasi Anda ditarik dan dihapus.";
+   if(st.role==="pengurus")jejak("hapus_aspirasi","Menghapus aspirasi "+(a.anonim?"anonim":"bernama")+" (status "+aspLabelStatus(a.status).toLowerCase()+")");
+  }catch(er){st.msg="Gagal menghapus aspirasi: "+em(er)}
   st.busy=false;render(false);
  }
 });

@@ -475,6 +475,51 @@ service cloud.firestore {
       allow delete: if pengurus();
     }
 
+    // Aspirasi anggota.
+    // - Dibuat hanya oleh pemiliknya (uid == request.auth.uid), status awal
+    //   'baru', balasan/balasOleh kosong, waktu == request.time.
+    // - Anonim: nama dan kode WAJIB kosong (ditegakkan di sini, bukan hanya
+    //   di aplikasi). Tidak anonim: nama/kode wajib terisi dengan batas wajar.
+    //   BATAS JUJUR: uid tetap tersimpan agar anggota bisa membaca status/
+    //   balasan miliknya dan rules bisa membatasi bacaan per pemilik, jadi
+    //   pengurus yang membuka Firestore Console secara teknis bisa melihat
+    //   uid pengirim anonim. Ini bukan anonim mutlak.
+    // - Baca: pengurus semua; anggota hanya aspirasi miliknya sendiri.
+    // - Ubah: hanya pengurus, dan hanya status (baru/dibaca/ditindaklanjuti),
+    //   balasan (<=1000), balasOleh. Anggota tidak bisa mengubah apa pun.
+    // - Hapus: pengurus, atau pemilik bila status masih 'baru' (menarik
+    //   aspirasinya sebelum ditindak).
+    function aspirasiOk() {
+      return request.resource.data.keys().hasOnly(['isi','anonim','uid','kode','nama','status','balasan','balasOleh','waktu'])
+        && request.resource.data.keys().hasAll(['isi','anonim','uid','kode','nama','status','balasan','balasOleh','waktu'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.isi is string
+        && request.resource.data.isi.size() >= 3 && request.resource.data.isi.size() <= 1000
+        && request.resource.data.anonim is bool
+        && request.resource.data.nama is string
+        && request.resource.data.kode is string
+        && ((request.resource.data.anonim == true
+              && request.resource.data.nama == '' && request.resource.data.kode == '')
+            || (request.resource.data.anonim == false
+              && request.resource.data.nama.size() >= 1 && request.resource.data.nama.size() <= 60
+              && request.resource.data.kode.size() >= 1 && request.resource.data.kode.size() <= 20))
+        && request.resource.data.status == 'baru'
+        && request.resource.data.balasan == ''
+        && request.resource.data.balasOleh == ''
+        && request.resource.data.waktu == request.time;
+    }
+    match /aspirasi/{id} {
+      allow read: if pengurus() || (login() && resource.data.uid == request.auth.uid);
+      allow create: if login() && aspirasiOk();
+      allow update: if pengurus()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','balasan','balasOleh'])
+        && request.resource.data.status in ['baru','dibaca','ditindaklanjuti']
+        && request.resource.data.balasan is string && request.resource.data.balasan.size() <= 1000
+        && request.resource.data.balasOleh is string && request.resource.data.balasOleh.size() <= 60;
+      allow delete: if pengurus()
+        || (login() && resource.data.uid == request.auth.uid && resource.data.status == 'baru');
+    }
+
     // Pemilihan ketua dan wakil ketua.
     // - pemilihan: dibaca semua yang login; dibuat pengurus; status/hasil diubah pengurus utama.
     // - calon: dibaca semua yang login; diubah pengurus hanya saat pemilihan masih berstatus draft.
