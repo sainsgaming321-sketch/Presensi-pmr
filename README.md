@@ -2,7 +2,7 @@
 
 Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota bisa absen sendiri, kepengurusan memantau kehadiran, merekap, dan mengelola kas. Bisa dipasang ke layar utama seperti aplikasi (PWA) dan dibungkus menjadi aplikasi Android.
 
-> Versi saat dokumen ini ditulis: **2.61.0**. Nomor versi yang berlaku ada di `public/version.json`.
+> Versi saat dokumen ini ditulis: **2.62.0**. Nomor versi yang berlaku ada di `public/version.json`.
 
 ---
 
@@ -10,7 +10,7 @@ Aplikasi web untuk mencatat **kehadiran** dan **uang kas** kegiatan PMR. Anggota
 
 **Anggota**
 - Absen sendiri saat pertemuan dibuka, lengkap dengan pilihan jumlah kas; absensi lokasi (geofencing) bila diaktifkan pengurus, dengan jalur absen manual bila GPS bermasalah
-- Beranda personal: ringkasan kehadiran bulan ini, persentase, streak rajin, iuran terbayar, agenda terdekat, dan status izin terakhir
+- Beranda personal: ringkasan kehadiran bulan ini, persentase, api streak absensi (menyala saat rajin, padam saat putus; juga tampil untuk kepengurusan), iuran terbayar, agenda terdekat, dan status izin terakhir
 - Kartu anggota berkode QR yang berganti otomatis
 - Riwayat kehadiran, kas yang dibayar, dan tunggakan
 - Pengajuan izin atau sakit
