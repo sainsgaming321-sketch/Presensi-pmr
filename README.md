@@ -114,6 +114,7 @@ Prasyarat: Node.js 20+, JDK 21, Android SDK (platform dan build-tools terbaru se
 
 ```bash
 npm install
+pip install pillow && python3 scripts/generate-logo.py
 npx cap sync android
 cd android
 ./gradlew assembleDebug
