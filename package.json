@@ -1,0 +1,17 @@
+{
+  "name": "siaga-delta",
+  "version": "2.65.0",
+  "private": true,
+  "description": "Siaga Delta — aplikasi Android PMR Delta SMAN 8 Kabupaten Tangerang (Capacitor, isi web di public/)",
+  "scripts": {
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

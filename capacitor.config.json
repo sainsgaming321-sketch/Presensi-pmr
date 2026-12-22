@@ -1,0 +1,9 @@
+{
+  "appId": "id.sch.delta.siaga",
+  "appName": "Siaga Delta",
+  "webDir": "public",
+  "backgroundColor": "#0a1730",
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -4,6 +4,12 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.65.0]
+
+### Ditambahkan
+- **Siaga Delta — aplikasi Android asli (Capacitor, tahap 1)**: proyek Android Capacitor (`id.sch.delta.siaga`, nama **Siaga Delta**) membungkus isi web yang sama di `public/`, lengkap ikon adaptif dan splash navy premium (palang merah, sulur daun melingkar marun-emas), izin internet/lokasi/notifikasi/getar. Website tetap jalan seperti biasa dan data tetap sama; di dalam aplikasi, ajakan memasang PWA disembunyikan. Tahap berikutnya (di luar repo): daftarkan aplikasi Android di Firebase Console dan masukkan `google-services.json` agar push native menyambung.
+- **Logo dan efek masuk baru**: ikon PWA/web diganti logo Siaga Delta varian Navy Premium, dan layar masuk kini splash navy beranimasi — logo membesar halus, cahaya palang berdenyut sekali, tulisan SIAGA DELTA dan PMR DELTA · SMAN 8 KABUPATEN TANGERANG muncul, lalu hilang halus tanpa menghalangi login. Pengaturan `prefers-reduced-motion` menampilkan splash tenang. Aturan Firestore tidak berubah.
+
 ## [2.64.0]
 
 ### Diubah

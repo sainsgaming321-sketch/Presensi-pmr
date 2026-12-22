@@ -1,11 +1,11 @@
 {
- "name": "Presensi PMR",
- "short_name": "PMR",
+ "name": "Siaga Delta",
+ "short_name": "Siaga Delta",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#f5f6f8",
- "theme_color": "#c8102e",
+ "background_color": "#0a1730",
+ "theme_color": "#0a1730",
  "lang": "id",
  "icons": [
   {
