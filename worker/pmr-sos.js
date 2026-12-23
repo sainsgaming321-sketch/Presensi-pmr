@@ -8,7 +8,8 @@
  * Variabel yang perlu diisi di dashboard Cloudflare:
  *   SERVICE_ACCOUNT  (Secret)  isi file JSON kunci akun layanan Firebase
  *   FIREBASE_API_KEY (Text)    apiKey web Firebase (yang ada di index.html)
- *   ALLOWED_ORIGIN   (Text)    alamat situs aplikasi, contoh https://pmr.pages.dev
+ *   ALLOWED_ORIGIN   (Text)    alamat situs web, contoh https://pmr.pages.dev
+ *                              (origin aplikasi Capacitor selalu diizinkan)
  *   SITE_URL         (Text, opsional) alamat situs untuk tautan notifikasi
  *
  * Versi ini menambah batas laju (koleksi pushlimit), jeda SOS per akun,
@@ -53,9 +54,16 @@ function dv(v) { if (!v) return null; if ("stringValue" in v) return v.stringVal
 const dd = d => { const o = {}, f = (d && d.fields) || {}; for (const k in f) o[k] = dv(f[k]); return o };
 const json = (o, s, h) => new Response(JSON.stringify(o), { status: s, headers: { ...h, "Content-Type": "application/json" } });
 
+/* Origin aplikasi Android/iOS (Capacitor) selalu diizinkan: WebView aplikasi
+ * mengirim Origin https://localhost (Android) / capacitor://localhost (iOS),
+ * yang tidak ada di ALLOWED_ORIGIN situs web sehingga preflight-nya ditolak
+ * dan fetch gagal ("Failed to fetch"). Aman karena endpoint tetap wajib
+ * token login Firebase dan origin ini hanya milik aplikasi di perangkat. */
+const ORIGIN_APLIKASI = ["https://localhost", "capacitor://localhost"];
 function corsHeaders(req, env) {
   const o = req.headers.get("Origin") || "", allow = (env.ALLOWED_ORIGIN || "*").split(",").map(s => s.trim()).filter(Boolean), any = allow.includes("*");
-  return { "Access-Control-Allow-Origin": any ? "*" : (allow.includes(o) ? o : allow[0]), "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
+  const diizinkan = any || allow.includes(o) || ORIGIN_APLIKASI.includes(o);
+  return { "Access-Control-Allow-Origin": any ? "*" : (diizinkan ? o : allow[0]), "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
 }
 
 async function verify(idToken, env) {
