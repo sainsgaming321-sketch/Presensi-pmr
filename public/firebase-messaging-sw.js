@@ -1,8 +1,8 @@
 /* Service worker notifikasi PMR (SOS, pendaftar, pengumuman, agenda, izin).
    Menampilkan notifikasi saat aplikasi tertutup atau berada di latar belakang. */
 importScripts(
-  "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
-  "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"
+  "vendor/firebase-app-compat.js",
+  "vendor/firebase-messaging-compat.js"
 );
 firebase.initializeApp({
   apiKey:"AIzaSyDD4owBMO54oBmyz2Fn4_tFU0H3WBg2iY0",
@@ -71,10 +71,9 @@ self.addEventListener("notificationclick",e=>{
    Satu-satunya service worker aplikasi. Handler push/notificationclick di atas tidak diubah.
    Nama cache HARUS sama dengan CACHE_APP di skrip awal index.html dan nomor versi aplikasi
    (scripts/bump-version.sh dan scripts/check.py menjaganya). */
-const CACHE = "pmr-v2.66.2";
+const CACHE = "pmr-v2.67.0";
 const SCOPE = self.registration.scope;
-const SHELL = ["index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
-const CDN = /^(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)$/;
+const SHELL = ["index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "vendor/firebase-app.js", "vendor/firebase-auth.js", "vendor/firebase-firestore.js", "vendor/firebase-messaging.js", "vendor/firebase-app-compat.js", "vendor/firebase-messaging-compat.js", "vendor/qrcode.min.js"];
 const NET_ONLY = /\/(version\.json|push-config\.js)$/;
 const TUNGGU_JARINGAN_MS = 4000;
 
@@ -161,12 +160,8 @@ self.addEventListener("fetch", e => {
     if (NET_ONLY.test(u.pathname)) return e.respondWith(hanyaJaringan(req, u));
     if (req.mode === "navigate") return e.respondWith(navigasi(req, u));
     if (/\/(manifest\.json|icon-[\w-]+\.png)$/.test(u.pathname)) return e.respondWith(segarkan(e, req, false));
+    if (/\/vendor\//.test(u.pathname)) return e.respondWith(cacheDulu(req, false));
     return;
   }
-  /* Pustaka Firebase berversi (modul yang diimpor aplikasi). Bukan permintaan API. */
-  if (u.hostname === "www.gstatic.com" && u.pathname.startsWith("/firebasejs/")) return e.respondWith(cacheDulu(req, false));
-  if (u.hostname === "fonts.googleapis.com") return e.respondWith(segarkan(e, req, true));
-  if (u.hostname === "fonts.gstatic.com") return e.respondWith(cacheDulu(req, false));
-  if (CDN.test(u.hostname)) return e.respondWith(cacheDulu(req, true));
   /* Firestore, Auth, FCM dan semua googleapis.com lain: tidak disentuh service worker. */
 });
