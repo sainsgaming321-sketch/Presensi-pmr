@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon kecil notifikasi: siluet palang putih di latar transparan.
+     Android hanya memakai kanal alfa ikon kecil dan mewarnainya sendiri,
+     jadi ikon launcher berwarna/adaptive tidak boleh dipakai di sini. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M9,3h6v6h6v6h-6v6H9v-6H3V9h6z" />
+</vector>
