@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.68.2 — Token Android benar-benar tersimpan
+- Listener token notifikasi kini selesai terpasang sebelum pendaftaran dimulai, token lokal lama disimpan ulang saat masuk/aktifkan, dan status Aktif hanya tampil setelah token terverifikasi terbaca kembali dari server.
+- Layar Notifikasi menampilkan diagnostik jujur: izin, token perangkat, status tersimpan di server, dan error terakhir, dengan tombol Coba lagi.
+
+
 ## 2.68.1
 - Notifikasi SOS diperkuat: prioritas dan masa simpan FCM lebih panjang, suara/getar/lampu bawaan, kanal berlampu, izin boot, dan panduan baterai/autostart/kunci recent di layar Notifikasi. Android tetap memblokir notifikasi aplikasi yang dipaksa berhenti sampai dibuka lagi.
 

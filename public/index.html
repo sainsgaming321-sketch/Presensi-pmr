@@ -1028,7 +1028,7 @@ html.dalam-app #bnav{will-change:auto}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.68.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.68.2";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1173,7 +1173,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.68.1",PEMBUAT="Rannsky";
+const VERSI="2.68.2",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2160,52 +2160,90 @@ setInterval(liveQR,1000);
 const PUSH_OK=()=>!!(VAPID_KEY&&PUSH_URL),pushDukung=()=>("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
 const pushNative=()=>{try{const C=window.Capacitor;return (C&&(C.isNativePlatform?C.isNativePlatform():C.platform&&C.platform!=="web")&&C.Plugins&&C.Plugins.PushNotifications)?C.Plugins.PushNotifications:null}catch(e){return null}};
 let pushTok=null;try{pushTok=localStorage.getItem("pmr-push-tok")}catch(e){}
-let pushIzinNative=null,pushNativeSiap=false,pushTunggu=null;
+let pushIzinNative=null,pushNativeSiap=false,pushPasangJanji=null,pushDaftarJanji=null,pushTunggu=[];
+let pushDiag={tokenAda:false,tersimpan:false,error:"",waktu:0};
+try{const d=JSON.parse(localStorage.getItem("pmr-push-diag")||"null");if(d&&typeof d==="object")pushDiag={...pushDiag,...d}}catch(e){}
+const pushDiagSimpan=()=>{pushDiag.waktu=Date.now();try{localStorage.setItem("pmr-push-diag",JSON.stringify(pushDiag))}catch(e){}if(st.scr==="notif")render(false)};
 const pushId=t=>st.uid+"_"+t.slice(-24).replace(/[^A-Za-z0-9_-]/g,"");
 const FMURL="./vendor/firebase-messaging.js";
 async function pushAmbilToken(){const FM=await import(FMURL);if(!(await FM.isSupported()))throw new Error("Peramban ini belum mendukung notifikasi.");
  const reg=await navigator.serviceWorker.register("firebase-messaging-sw.js",{scope:"./"});await navigator.serviceWorker.ready;
  const t=await FM.getToken(FM.getMessaging(fb),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});if(!t)throw new Error("Perangkat tidak memberikan token notifikasi.");return t}
-async function pushSimpan(t,platform){const isi={uid:st.uid,token:t,role:st.role||"",ua:navigator.userAgent.slice(0,120),ts:Date.now()};
+async function pushSimpan(t,platform){if(!st.uid)throw new Error("Belum masuk akun, token belum bisa disimpan.");
+ const isi={uid:st.uid,token:t,role:st.role||"",ua:navigator.userAgent.slice(0,120),ts:Date.now()};
+ let tanpaPlatform=false;
  try{await setDoc(doc(db,"pushtoken",pushId(t)),{...isi,platform:platform||"web"})}
- catch(e){if(e&&e.code==="permission-denied")await setDoc(doc(db,"pushtoken",pushId(t)),isi);else throw e}
- pushTok=t;try{localStorage.setItem("pmr-push-tok",t)}catch(e){}}
+ catch(e){if(e&&e.code==="permission-denied"){await setDoc(doc(db,"pushtoken",pushId(t)),isi);tanpaPlatform=true}else throw e}
+ /* Verifikasi baca-balik: "Aktif" hanya bila dokumen benar-benar ada di server. */
+ const cek=await getDoc(doc(db,"pushtoken",pushId(t)));
+ if(!cek.exists()||cek.data().token!==t)throw new Error("Token belum terverifikasi tersimpan di server.");
+ pushTok=t;try{localStorage.setItem("pmr-push-tok",t);localStorage.setItem("pmr-push-platform",platform||"web")}catch(e){}
+ pushDiag.tokenAda=true;pushDiag.tersimpan=!tanpaPlatform||platform!=="android";
+ pushDiag.error=tanpaPlatform&&platform==="android"?"Token tersimpan tanpa penanda Android (aturan Firestore lama). Terbitkan aturan terbaru lalu tekan Coba lagi.":"";
+ pushDiagSimpan();
+ if(tanpaPlatform&&platform==="android")throw new Error(pushDiag.error)}
 async function pushChannel(P){try{await P.createChannel({id:"sos",name:"SOS PMR",description:"Sinyal SOS anggota yang membutuhkan bantuan",importance:5,visibility:1,vibration:true,lights:true,lightColor:"#c8102e",sound:"default"});
  await P.createChannel({id:"info",name:"Info PMR",description:"Pengumuman, agenda, dan keputusan izin",importance:4,visibility:1,vibration:true,lights:true,lightColor:"#c8102e",sound:"default"})}catch(e){}}
-function pushNativePasang(){const P=pushNative();if(!P||pushNativeSiap)return;pushNativeSiap=true;pushChannel(P);
- P.addListener("registration",async tk=>{const t=tk&&tk.value;
-  if(pushTunggu){const w=pushTunggu;pushTunggu=null;w(t);return}
-  if(t&&st.uid){try{await pushSimpan(t,"android")}catch(e){}}});
- P.addListener("registrationError",e=>{if(pushTunggu){pushTunggu(null);pushTunggu=null}
-  st.pmsg="Pendaftaran notifikasi gagal. Periksa koneksi internet, lalu coba lagi.";if(st.scr==="notif")render(false)});
- P.addListener("pushNotificationReceived",n=>{const d=(n&&n.data)||{};
-  if(d.type==="sos"){if(d.sosId&&typeof sosTampil==="function")sosTampil(d.sosId);else{try{getar([500,200,500,200,900])}catch(e){}}}
-  else if(d.judul||n.title){st.pmsg=(d.judul||n.title)+(d.isi?": "+d.isi:"");if(st.scr==="notif")render(false)}});
- P.addListener("pushNotificationActionPerformed",a=>{const d=(a&&a.notification&&a.notification.data)||{};
-  st.scr=null;st.tab="home";render(false);
-  if(d.type==="sos"&&d.sosId&&typeof sosTampil==="function")setTimeout(()=>sosTampil(d.sosId),400)});}
-async function pushNativeDaftar(){const P=pushNative();pushNativePasang();
- const t=await new Promise(res=>{pushTunggu=res;setTimeout(()=>{if(pushTunggu){pushTunggu=null;res(null)}},20000);P.register().catch(()=>{if(pushTunggu){pushTunggu=null;res(null)}})});
- if(!t)throw new Error("Perangkat tidak memberikan token notifikasi. Periksa koneksi internet, lalu coba lagi.");
- await pushSimpan(t,"android")}
+/* Listener WAJIB selesai terpasang sebelum register(): token FCM yang sudah
+   tersimpan di perangkat bisa terkirim sangat cepat, dan event yang datang
+   sebelum listener siap akan hilang (token tidak pernah tersimpan). */
+function pushNativePasang(){const P=pushNative();if(!P)return Promise.resolve(false);
+ if(pushPasangJanji)return pushPasangJanji;
+ pushPasangJanji=(async()=>{await pushChannel(P);
+  await P.addListener("registration",async tk=>{const t=tk&&tk.value;
+   const tunggu=pushTunggu;pushTunggu=[];
+   if(t){pushDiag.tokenAda=true;pushDiag.error="";pushDiagSimpan();
+    if(st.uid){try{await pushSimpan(t,"android")}catch(e){pushDiag.tersimpan=false;pushDiag.error=(e&&e.message)||"Gagal menyimpan token ke server.";pushDiagSimpan()}}}
+   tunggu.forEach(w=>w(t||null))});
+  await P.addListener("registrationError",e=>{const tunggu=pushTunggu;pushTunggu=[];
+   pushDiag.tersimpan=false;pushDiag.error="Pendaftaran token gagal"+(e&&e.error?": "+String(e.error).slice(0,140):". Periksa koneksi internet, lalu coba lagi.");
+   pushDiagSimpan();st.pmsg=pushDiag.error;tunggu.forEach(w=>w(null))});
+  await P.addListener("pushNotificationReceived",n=>{const d=(n&&n.data)||{};
+   if(d.type==="sos"){if(d.sosId&&typeof sosTampil==="function")sosTampil(d.sosId);else{try{getar([500,200,500,200,900])}catch(e){}}}
+   else if(d.judul||n.title){st.pmsg=(d.judul||n.title)+(d.isi?": "+d.isi:"");if(st.scr==="notif")render(false)}});
+  await P.addListener("pushNotificationActionPerformed",a=>{const d=(a&&a.notification&&a.notification.data)||{};
+   st.scr=null;st.tab="home";render(false);
+   if(d.type==="sos"&&d.sosId&&typeof sosTampil==="function")setTimeout(()=>sosTampil(d.sosId),400)});
+  pushNativeSiap=true;return true})().catch(e=>{pushPasangJanji=null;pushDiag.error="Plugin notifikasi gagal disiapkan: "+String((e&&e.message)||e).slice(0,140);pushDiagSimpan();return false});
+ return pushPasangJanji}
+async function pushNativeDaftar(){const P=pushNative();if(!P)throw new Error("Plugin notifikasi Android tidak ditemukan di aplikasi ini.");
+ if(pushDaftarJanji)return pushDaftarJanji;
+ pushDaftarJanji=(async()=>{
+  /* Token lokal lama disimpan ulang dulu: menutup kasus event terlewat atau
+     aturan Firestore baru terbit setelah token pertama didapat. */
+  let platformLokal="";try{platformLokal=localStorage.getItem("pmr-push-platform")||""}catch(e){}
+  if(pushTok&&platformLokal==="android"&&st.uid){try{await pushSimpan(pushTok,"android")}catch(e){}}
+  if(!(await pushNativePasang()))throw new Error(pushDiag.error||"Plugin notifikasi gagal disiapkan.");
+  const t=await new Promise(res=>{const w=v=>res(v);pushTunggu.push(w);
+   setTimeout(()=>{pushTunggu=pushTunggu.filter(x=>x!==w);res(null)},20000);
+   P.register().catch(e=>{pushTunggu=pushTunggu.filter(x=>x!==w);
+    pushDiag.error="Pendaftaran token gagal: "+String((e&&e.message)||e).slice(0,140);pushDiagSimpan();res(null)})});
+  if(!t){if(pushDiag.tersimpan&&pushTok)return;
+   throw new Error(pushDiag.error||"Perangkat tidak memberikan token notifikasi. Periksa koneksi internet, lalu coba lagi.")}
+  await pushSimpan(t,"android")})().finally(()=>{pushDaftarJanji=null});
+ return pushDaftarJanji}
 async function pushAktifkan(){const P=pushNative();
  if(P){let izin=await P.checkPermissions();if(izin.receive!=="granted")izin=await P.requestPermissions();
   pushIzinNative=izin.receive;
-  if(izin.receive!=="granted")throw new Error("Izin notifikasi tidak diberikan. Aktifkan lewat Pengaturan HP, Aplikasi, Siaga Delta, Notifikasi, lalu coba lagi.");
+  if(izin.receive!=="granted"){pushDiag.tersimpan=false;pushDiag.error="Izin notifikasi tidak diberikan.";pushDiagSimpan();
+   throw new Error("Izin notifikasi tidak diberikan. Aktifkan lewat Pengaturan HP, Aplikasi, Siaga Delta, Notifikasi, lalu coba lagi.");}
   await pushNativeDaftar();return}
  if(!PUSH_OK())throw new Error("Fitur ini belum disiapkan oleh pengembang.");if(!pushDukung())throw new Error("Peramban ini belum mendukung notifikasi.");
  const izin=await Notification.requestPermission();if(izin!=="granted")throw new Error("Izin notifikasi tidak diberikan. Aktifkan lewat pengaturan situs di peramban, lalu coba lagi.");
  await pushSimpan(await pushAmbilToken(),"web")}
 async function pushSegarkan(){if(!st.uid)return;const P=pushNative();
- if(P){pushNativePasang();try{const izin=await P.checkPermissions();pushIzinNative=izin.receive;
-  if(izin.receive==="granted")await pushNativeDaftar()}catch(e){}return}
+ if(P){try{await pushNativePasang();const izin=await P.checkPermissions();pushIzinNative=izin.receive;
+  if(izin.receive==="granted")await pushNativeDaftar();
+  else{pushDiag.tersimpan=false;pushDiag.error=izin.receive==="denied"?"Izin notifikasi ditolak di HP ini.":"Izin notifikasi belum diberikan.";pushDiagSimpan()}}
+  catch(e){pushDiag.tersimpan=false;pushDiag.error=(e&&e.message)||"Gagal mendaftarkan token notifikasi.";pushDiagSimpan()}return}
  if(!PUSH_OK()||!pushDukung()||Notification.permission!=="granted")return;try{await pushSimpan(await pushAmbilToken(),"web")}catch(e){}}
 const pushDaftar=(k,id)=>{if(!PUSH_URL||!id)return;try{fetch(PUSH_URL+"/daftar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k,id}),keepalive:true}).catch(()=>{})}catch(e){}};
 async function pushLepas(){const P=pushNative();
  if(pushTok){try{await deleteDoc(doc(db,"pushtoken",pushId(pushTok)))}catch(e){}}
  if(P){try{await P.unregister()}catch(e){}}
  else{try{const FM=await import(FMURL);await FM.deleteToken(FM.getMessaging(fb))}catch(e){}}
- pushTok=null;try{localStorage.removeItem("pmr-push-tok")}catch(e){}}
+ pushTok=null;pushDiag={tokenAda:false,tersimpan:false,error:"",waktu:Date.now()};
+ try{localStorage.removeItem("pmr-push-tok");localStorage.removeItem("pmr-push-platform");localStorage.removeItem("pmr-push-diag")}catch(e){}}
 async function pushMatikan(){await pushLepas()}
 async function pushKirim(id){if(!PUSH_OK())return;let part=0;
  for(let i=0;i<12&&part!==null;i++){let r=null;
@@ -2223,10 +2261,15 @@ async function pushInfo(k,id){if(!PUSH_OK()||!id)return "belum diatur";let part=
 const pushGagal=(nama,e)=>{if(e){st.msg=nama+", tetapi notifikasi gagal dikirim ("+e+").";render(false)}};
 function notifView(){const P=pushNative();let ket,btn="";
  if(P){pushNativePasang();
+  const izinTxt=pushIzinNative==="granted"?"Diizinkan":pushIzinNative==="denied"?"Ditolak":pushIzinNative===null?"Memeriksa…":pushIzinNative;
+  const tokTxt=pushTok?"Ada (…"+esc(pushTok.slice(-4))+")":pushDiag.tokenAda?"Pernah diterima, belum tersimpan":"Belum ada";
+  const srvTxt=pushDiag.tersimpan?"Ya, terverifikasi":"Belum";
   if(pushIzinNative===null){P.checkPermissions().then(x=>{pushIzinNative=x.receive;if(st.scr==="notif")render(false)}).catch(()=>{});ket="Memeriksa izin notifikasi perangkat…"}
   else if(pushIzinNative==="denied")ket="Notifikasi diblokir untuk aplikasi ini. Buka Pengaturan HP, Aplikasi, Siaga Delta, Notifikasi, izinkan, lalu kembali ke sini.";
-  else if(pushIzinNative==="granted"&&pushTok){ket="Aktif. HP ini akan menerima notifikasi SOS meski aplikasi ditutup.";btn=`<button data-a="pushtes">Kirim notifikasi uji</button> <button data-a="pushoff">Matikan</button>`}
-  else{ket="Belum aktif di HP ini.";btn=`<button class="primary" data-a="pushon">Aktifkan notifikasi</button>`}}
+  else if(pushIzinNative==="granted"&&pushDiag.tersimpan)ket="Aktif. HP ini akan menerima notifikasi SOS meski aplikasi ditutup.";
+  else ket="Belum terdaftar penuh di server. Tekan Coba lagi dan tunggu sampai status tersimpan menjadi Ya.";
+  btn=(pushDiag.tersimpan?`<button data-a="pushtes">Kirim notifikasi uji</button> `:"")+`<button class="primary" data-a="pushon">${pushDiag.tersimpan?"Daftar ulang token":"Coba lagi"}</button> <button data-a="pushoff">Matikan</button>`;
+  ket+=`<br><span class="muted">Izin: <b>${izinTxt}</b> · Token perangkat: <b>${tokTxt}</b> · Tersimpan di server: <b>${srvTxt}</b>${pushDiag.error?`<br>Terakhir gagal: ${esc(pushDiag.error)}`:""}</span>`}
  else{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),pwa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone,izin=pushDukung()?Notification.permission:"x";
   if(!PUSH_OK())ket="Fitur ini belum disiapkan oleh pengembang aplikasi.";
   else if(ios&&!pwa)ket="Di iPhone dan iPad, tambahkan aplikasi ke Layar Utama dulu (Bagikan, lalu Tambah ke Layar Utama), kemudian buka dari ikon itu. iOS 16.4 ke atas.";
@@ -3109,7 +3152,7 @@ menu:()=>menuBuka(),
  async pushon(){st.pmsg="";try{await pushAktifkan();st.pmsg="Notifikasi diaktifkan di perangkat ini."}catch(e){st.pmsg=(e&&e.message)||"Gagal mengaktifkan notifikasi."}render(false)},
  async pushoff(){await pushMatikan();st.pmsg="Notifikasi dimatikan di perangkat ini.";render(false)},
  pushset(){try{location.href="intent:#Intent;action=android.settings.APPLICATION_DETAILS_SETTINGS;data=package:id.sch.delta.siaga;end"}catch(e){st.pmsg="Buka manual: Pengaturan HP, Aplikasi, Siaga Delta.";render(false)}},
- async pushtes(){if(pushNative()){st.pmsg=pushTok?"Token notifikasi HP ini terdaftar dan aktif. Uji sesungguhnya: minta anggota lain mengirim SOS atau pengumuman, notifikasi harus muncul meski aplikasi ditutup.":"Notifikasi belum aktif di HP ini.";render(false);return}try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;await r.showNotification("Uji notifikasi PMR",{body:"Jika Anda melihat ini, notifikasi di perangkat ini berfungsi.",tag:"uji",icon:"icon-192.png",badge:"icon-192.png",vibrate:[300,150,300]});st.pmsg="Notifikasi uji dikirim ke perangkat ini."}catch(e){st.pmsg="Notifikasi uji gagal ditampilkan. Aktifkan dulu notifikasinya."}render(false)},
+ async pushtes(){if(pushNative()){st.pmsg=pushDiag.tersimpan?"Token notifikasi HP ini terdaftar dan terverifikasi di server. dan aktif. Uji sesungguhnya: minta anggota lain mengirim SOS atau pengumuman, notifikasi harus muncul meski aplikasi ditutup.":"Notifikasi belum aktif di HP ini.";render(false);return}try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;await r.showNotification("Uji notifikasi PMR",{body:"Jika Anda melihat ini, notifikasi di perangkat ini berfungsi.",tag:"uji",icon:"icon-192.png",badge:"icon-192.png",vibrate:[300,150,300]});st.pmsg="Notifikasi uji dikirim ke perangkat ini."}catch(e){st.pmsg="Notifikasi uji gagal ditampilkan. Aktifkan dulu notifikasinya."}render(false)},
  pform:()=>{st.pform=true;render(false)},pbatal:()=>{st.pform=false;render(false)},
  pkat:d=>{st.pk=d.v;render(false)},
  async pkirim(){const j=$("pj").value.trim().slice(0,120),i=$("pis").value.trim().slice(0,3000),e=$("perr");if(!j||!i){e.hidden=false;e.textContent="Isi judul dan isi pengumuman.";return}
