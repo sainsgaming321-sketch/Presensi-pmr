@@ -14,7 +14,9 @@
  *    aiUrl: "https://pmr-ai.<subdomain>.workers.dev"
  * Variabel lingkungan opsional:
  * - AI_MODEL: nama model Workers AI (default di bawah).
- * - ALLOWED_ORIGIN: origin aplikasi (default domain aplikasi saat ini).
+ * - ALLOWED_ORIGIN: origin website (default domain aplikasi saat ini).
+ *   Origin aplikasi Android Siaga Delta (https://localhost, Capacitor)
+ *   selalu diizinkan di samping origin website tersebut.
  * - AI_RATE_LIMIT: maks pertanyaan per IP per menit (default 10).
  * - SYNC_RATE_LIMIT: maks sinkron PDF per IP per menit (default 5).
  *
@@ -28,6 +30,7 @@
 
 const MODEL_DEFAULT = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
 const ORIGIN_DEFAULT = "https://presensi-pmr-delta.jakff18.workers.dev";
+const ORIGIN_APLIKASI = "https://localhost"; // aplikasi Android Siaga Delta (Capacitor)
 const MAKS_PERTANYAAN = 500;
 const MAKS_KONTEKS = 3;
 const MAKS_ISI_PER_MATERI = 2500;
@@ -67,6 +70,12 @@ function json(body, status, origin) {
       "Cache-Control": "no-store",
     },
   });
+}
+
+/** Origin pemanggil bila diizinkan (website atau aplikasi Android), selain itu null. */
+function originCocok(env, origin) {
+  const website = String(env.ALLOWED_ORIGIN || ORIGIN_DEFAULT).replace(/\/+$/, "");
+  return origin === website || origin === ORIGIN_APLIKASI ? origin : null;
 }
 
 const teksBersih = (v, maks) =>
@@ -255,15 +264,18 @@ async function sinkronPdf(request, env, originDiizinkan) {
 
 export default {
   async fetch(request, env) {
-    const originDiizinkan = String(env.ALLOWED_ORIGIN || ORIGIN_DEFAULT).replace(/\/+$/, "");
     const origin = request.headers.get("Origin") || "";
+    const cocok = originCocok(env, origin);
+    // Header CORS mengembalikan origin pemanggil yang cocok; untuk origin
+    // asing dipakai origin website agar tidak memantulkan origin sembarang.
+    const originDiizinkan = cocok || String(env.ALLOWED_ORIGIN || ORIGIN_DEFAULT).replace(/\/+$/, "");
 
     if (request.method === "OPTIONS") {
-      if (origin !== originDiizinkan) return json({ error: "Origin tidak diizinkan." }, 403, originDiizinkan);
+      if (!cocok) return json({ error: "Origin tidak diizinkan." }, 403, originDiizinkan);
       return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": originDiizinkan, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-PMR-App", "Vary": "Origin" } });
     }
     if (request.method !== "POST") return json({ error: "Gunakan POST." }, 405, originDiizinkan);
-    if (origin !== originDiizinkan) return json({ error: "Origin tidak diizinkan." }, 403, originDiizinkan);
+    if (!cocok) return json({ error: "Origin tidak diizinkan." }, 403, originDiizinkan);
 
     if (new URL(request.url).pathname === "/sinkron-pdf") {
       return sinkronPdf(request, env, originDiizinkan);
