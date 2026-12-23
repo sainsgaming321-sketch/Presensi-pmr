@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.68.1
+- Notifikasi SOS diperkuat: prioritas dan masa simpan FCM lebih panjang, suara/getar/lampu bawaan, kanal berlampu, izin boot, dan panduan baterai/autostart/kunci recent di layar Notifikasi. Android tetap memblokir notifikasi aplikasi yang dipaksa berhenti sampai dibuka lagi.
+
 Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.

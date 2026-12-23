@@ -100,7 +100,10 @@ function judulIsi(data) {
 
 async function fcm(pid, at, row, data, env) {
   const token = row.token, native = row.platform === "android";
-  const m = { message: { token, data, android: { priority: "high", ttl: "600s" }, webpush: { headers: { Urgency: "high", TTL: "600" } } } };
+  const sos = data.type === "sos";
+  const m = { message: { token, data,
+    android: { priority: "high", ttl: sos ? "86400s" : "3600s", collapse_key: data.type + "-" + (data.sosId || data.id || "info") },
+    webpush: { headers: { Urgency: "high", TTL: sos ? "86400" : "3600" } } } };
   /* Token aplikasi Android butuh payload notification agar tampil saat aplikasi tertutup;
      token web tetap data-only karena service worker yang menampilkan (hindari dobel). */
   if (native) {
@@ -108,7 +111,11 @@ async function fcm(pid, at, row, data, env) {
     m.message.android.notification = {
       channel_id: data.type === "sos" ? "sos" : "info",
       sound: "default",
+      default_sound: true,
       default_vibrate_timings: true,
+      default_light_settings: true,
+      sticky: false,
+      local_only: false,
       visibility: "PUBLIC",
       notification_priority: data.type === "sos" ? "PRIORITY_MAX" : "PRIORITY_HIGH",
       tag: data.type + "-" + (data.sosId || data.id || "")
