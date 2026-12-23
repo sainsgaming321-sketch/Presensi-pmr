@@ -5,6 +5,25 @@
 ### Diperbaiki
 - **Tanya Materi & Sinkronkan teks dari aplikasi Android**: Worker `pmr-ai` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost`) pada semua endpoint (Tanya Materi dan `/sinkron-pdf`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya permintaan dari aplikasi Siaga Delta ditolak sehingga Tanya Materi menampilkan "Tidak bisa menghubungi AI" walau internet normal. Origin asing tetap ditolak. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku, APK tidak perlu diganti.
 
+## 2.69.1 — Sinkron PDF dibaca di perangkat + tombol Kembali HP
+
+- Sinkronkan teks kini jalur utamanya membaca PDF **di perangkat** dengan
+  PDF.js lokal yang sudah ter-bundle: Worker `pmr-ai` endpoint baru
+  `/unduh-pdf` meneruskan byte PDF Drive (validasi host Google, maks 10 MB,
+  batas laju sama), aplikasi mengekstrak lapisan teks per halaman dengan
+  penanda kemajuan. Buku besar yang gagal dikonversi server
+  ("Server gagal membaca PDF ini", batas konversi Cloudflare) kini tetap
+  tersinkron; ilustrasi PDF tidak diubah. Konversi server `/sinkron-pdf`
+  tetap jadi cadangan, dengan coba-ulang sekali dan pesan spesifik bila
+  PDF terlalu besar/kompleks. Isi teks lama tidak ditimpa bila gagal.
+- Tombol Kembali HP di aplikasi Android kini ditangani plugin resmi
+  `@capacitor/app`: menutup overlay/panel (potong foto, tanda tangan,
+  kartu ID, form SOS, menu, penampil dokumen), kembali ke Beranda dari
+  menu lain, dan hanya keluar aplikasi bila sudah di Beranda. Sebelumnya
+  aplikasi langsung keluar karena trik history tidak cukup di WebView.
+- Pemilik perlu: deploy ulang Worker `pmr-ai`, lalu instal APK 2.69.1.
+  Aturan Firestore tidak berubah.
+
 ## 2.69.0 — Tanya Materi membaca isi buku secara menyeluruh
 
 - Batas teks materi (`isi`) naik dari 15.000 menjadi 200.000 karakter di

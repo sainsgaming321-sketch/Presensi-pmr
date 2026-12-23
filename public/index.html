@@ -1028,7 +1028,7 @@ html.dalam-app #bnav{will-change:auto}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.68.7";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.69.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1173,7 +1173,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.69.0",PEMBUAT="Rannsky";
+const VERSI="2.69.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2418,6 +2418,10 @@ let navD=0,navSkip=0;
 function navLayers(){const L=[],mo=$("menuov");if(st.role){if((st.role==="pengurus"?st.tab:st.mtab)!=="home"&&(st.role==="pengurus"?st.tab:st.mtab))L.push("tab");if(st.scr||st.about||st.prof||st.lib)L.push("scr")}if($("tvov"))L.push("tv");if(mo&&!mo.classList.contains("out"))L.push("menu");return L}
 function navSync(){const d=navLayers().length;if(d>navD){while(navD<d){navD++;history.pushState({n:navD},"")}}else if(d<navD){const n=navD-d;navD=d;navSkip++;history.go(-n)}}
 function navBack(){const mo=$("menuov");
+ const crop=document.querySelector(".crop-ov");if(crop){const b=crop.querySelector("[data-x]");if(b)b.click();else crop.remove();return}
+ const pad=document.querySelector(".padov");if(pad){const b=$("padb");if(b)b.click();else pad.remove();return}
+ if(document.querySelector(".idov")){st.idk=false;return render(false)}
+ const sf=$("sosform");if(sf){sf.remove();return}
  if(mo&&!mo.classList.contains("out"))return menuTutup();
  if($("tvov")&&$("tvx"))return $("tvx").click();
  if(st.role&&(st.scr||st.about||st.prof||st.lib)){
@@ -2428,6 +2432,18 @@ function navBack(){const mo=$("menuov");
   return A.scrback()}
  if(st.role){if(st.role==="pengurus")st.tab="home";else st.mtab="home";st.cf=null;render()}}
 addEventListener("popstate",()=>{if(navSkip>0){navSkip--;return}if(navD>0)navD--;navBack();navSync()});
+/* Aplikasi Android: tombol Kembali HP ditangani plugin App resmi.
+   Trik history di atas tidak cukup di WebView Capacitor (aplikasi langsung
+   keluar), jadi di aplikasi handler ini yang menentukan: tutup overlay/
+   panel, kembali ke Beranda, dan hanya keluar bila sudah di Beranda. */
+(function(){try{const C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(!A||!A.addListener)return;
+ A.addListener("backButton",()=>{try{
+  const diBeranda=st.role?(st.role==="pengurus"?st.tab==="home":(!st.mtab||st.mtab==="home"))&&!st.scr&&!st.about&&!st.prof&&!st.lib:true;
+  const adaOverlay=!!(document.querySelector(".crop-ov,.padov,.idov")||$("sosform")||$("tvov")||($("menuov")&&!$("menuov").classList.contains("out")));
+  if(adaOverlay||!diBeranda){navBack();navSync();return}
+  if(A.exitApp)A.exitApp();else if(A.minimizeApp)A.minimizeApp();
+ }catch(e){}});
+}catch(e){}})();
 new MutationObserver(()=>{try{navSync()}catch(e){}}).observe(document.body,{childList:true});
 function fiturView(){const pg=st.role==="pengurus",F=[
  ["presensi","Presensi & absensi lokasi","Absen saat sesi dibuka; bila diaktifkan pengurus, absen hanya diterima di dalam radius lokasi sekolah, dengan jalur absen manual bila GPS bermasalah."],
@@ -3131,14 +3147,44 @@ const A={
   if(navigator.onLine===false){st.msg="Tidak ada internet. Sinkron PDF butuh koneksi.";return render(false)}
   if(!driveIdMateri(m.url)){st.msg="Tautan materi ini bukan link file Google Drive.";return render(false)}
   if(String(m.isi||"").trim()&&!m.sinkronPada&&st.cf!=="sinkron:"+m.id){st.cf="sinkron:"+m.id;st.msg="Isi teks materi ini sudah terisi manual. Tekan tombolnya sekali lagi untuk menimpanya dengan teks PDF.";return render(false)}
-  st.cf=null;MAT_SINKRON=m.id;st.msg="Mengambil dan membaca PDF dari Drive…";render(false);
-  const ctl=typeof AbortController!=="undefined"?new AbortController():null,tmr=ctl?setTimeout(()=>ctl.abort(),60000):0;
-  try{const r=await fetch(AI_URL+"/sinkron-pdf",{method:"POST",headers:{"Content-Type":"application/json","X-PMR-App":"presensi-pmr"},body:JSON.stringify({url:m.url}),signal:ctl?ctl.signal:undefined});
-   let j=null;try{j=await r.json()}catch(e){}
-   if(!r.ok||!j||!j.teks){st.msg=(j&&j.error)||(r.status===404||r.status===501?"Fitur sinkron PDF belum aktif di server. Worker pmr-ai perlu di-deploy ulang versi terbaru.":"Gagal menyinkronkan PDF. Coba lagi.")}
-   else{await updateDoc(doc(db,"materi",m.id),{isi:String(j.teks).slice(0,200000),sinkronPada:today(),sinkronSumber:"drive-pdf",sinkronTerpotong:!!j.terpotong});
-    st.msg="Teks PDF \""+m.judul+"\" tersinkron ("+String(j.teks).length+" karakter"+(j.terpotong?", terpotong dari "+j.panjang+" karakter":"")+"). Tanya Materi sekarang bisa menjawab dari isi PDF ini."}}
-  catch(e){st.msg=e&&e.name==="AbortError"?"Sinkron PDF terlalu lama. Coba lagi.":navigator.onLine===false?"Tidak ada internet. Sinkron PDF butuh koneksi.":"Gagal menyinkronkan PDF: "+em(e)}
+  st.cf=null;MAT_SINKRON=m.id;st.msg="Mengambil PDF dari Drive…";render(false);
+  const ctl=typeof AbortController!=="undefined"?new AbortController():null,tmr=ctl?setTimeout(()=>ctl.abort(),180000):0;
+  const simpanTeks=async(teks,panjang,terpotong,sumber)=>{await updateDoc(doc(db,"materi",m.id),{isi:String(teks).slice(0,200000),sinkronPada:today(),sinkronSumber:sumber,sinkronTerpotong:!!terpotong});
+   st.msg="Teks PDF \""+m.judul+"\" tersinkron ("+String(teks).length+" karakter"+(terpotong?", terpotong dari "+panjang+" karakter":"")+"). Tanya Materi sekarang bisa menjawab dari isi PDF ini."};
+  try{
+   /* Jalur utama: PDF diteruskan server, teks diekstrak di perangkat ini
+      dengan PDF.js lokal — buku besar yang gagal dikonversi server tetap
+      terbaca, dan ilustrasi PDF tidak diubah sama sekali. */
+   let teksLokal=null,galatLokal="";
+   try{
+    const r=await fetch(AI_URL+"/unduh-pdf",{method:"POST",headers:{"Content-Type":"application/json","X-PMR-App":"presensi-pmr"},body:JSON.stringify({url:m.url}),signal:ctl?ctl.signal:undefined});
+    if(!r.ok){let j=null;try{j=await r.json()}catch(e){}
+     if(r.status===404||r.status===501)throw new Error("worker-lama");
+     throw new Error((j&&j.error)||"Gagal mengambil PDF dari Drive (kode "+r.status+"). Coba lagi.")}
+    const bytes=new Uint8Array(await r.arrayBuffer());
+    if(bytes.length>10*1024*1024)throw new Error("PDF terlalu besar (maksimal 10 MB). Kompres atau pecah PDF-nya dulu.");
+    st.msg="Membaca teks PDF di perangkat ini…";render(false);
+    const L=await libPdfjs(),pd=await L.getDocument({data:bytes}).promise,bagian=[];
+    for(let i=1;i<=pd.numPages;i++){const pg=await pd.getPage(i),tc=await pg.getTextContent();
+     bagian.push(tc.items.map(it=>it.str+(it.hasEOL?"\n":" ")).join(""));
+     if(i%20===0){st.msg="Membaca teks PDF di perangkat ini… halaman "+i+" dari "+pd.numPages;render(false)}}
+    teksLokal=bagian.join("\n").replace(/\u0000/g,"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+   }catch(e){galatLokal=e&&e.message?e.message:String(e||"")}
+   if(teksLokal&&teksLokal.length>=50){
+    await simpanTeks(teksLokal.slice(0,200000),teksLokal.length,teksLokal.length>200000,"drive-pdf");
+   }else if(galatLokal&&galatLokal!=="worker-lama"&&!/tidak ada teks|scan/i.test(galatLokal)&&teksLokal===null){
+    /* Gagal ambil/akses: jangan timpa isi lama, laporkan spesifik. */
+    st.msg=galatLokal;
+   }else{
+    /* Cadangan: konversi server (Worker lama / PDF tanpa lapisan teks). */
+    st.msg="Membaca PDF lewat server…";render(false);
+    const r=await fetch(AI_URL+"/sinkron-pdf",{method:"POST",headers:{"Content-Type":"application/json","X-PMR-App":"presensi-pmr"},body:JSON.stringify({url:m.url}),signal:ctl?ctl.signal:undefined});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok||!j||!j.teks){st.msg=(j&&j.error)||(r.status===404||r.status===501?"Fitur sinkron PDF belum aktif di server. Worker pmr-ai perlu di-deploy ulang versi terbaru.":"Gagal menyinkronkan PDF. Coba lagi.")}
+    else await simpanTeks(j.teks,j.panjang,!!j.terpotong,"drive-pdf");
+   }
+  }
+  catch(e){st.msg=e&&e.name==="AbortError"?"Sinkron PDF terlalu lama. Coba lagi dengan koneksi yang lebih stabil.":navigator.onLine===false?"Tidak ada internet. Sinkron PDF butuh koneksi.":/failed to fetch|network/i.test(String(e&&e.message||e))?"Tidak bisa menghubungi server sinkron PDF. Periksa koneksi internet, atau Worker pmr-ai mungkin belum di-deploy ulang versi terbaru.":"Gagal menyinkronkan PDF: "+em(e)}
   finally{clearTimeout(tmr);MAT_SINKRON="";render(false)}},
  async matdel(d){st.cf=null;try{const b=writeBatch(db);b.delete(doc(db,"materi",d.v));b.delete(doc(db,"materifile",d.v));await b.commit();st.msg="Materi dihapus."}catch(e){st.msg="Gagal menghapus: "+em(e)}render(false)},
  async libfile(d){try{const x=await getDoc(doc(db,"materifile",d.v));if(!x.exists()){st.msg="File tidak ditemukan.";return render(false)}const f=x.data(),bin=atob(f.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);

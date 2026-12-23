@@ -240,11 +240,26 @@ async function sinkronPdf(request, env, originDiizinkan) {
     const timeout = e && (e.name === "TimeoutError" || e.name === "AbortError");
     return json({ error: timeout ? "Mengambil PDF dari Drive terlalu lama. Coba lagi." : "Gagal mengambil PDF dari Drive. Coba lagi." }, 502, originDiizinkan);
   }
-  let hasil;
-  try {
-    hasil = await env.AI.toMarkdown([{ name: "materi.pdf", blob: new Blob([bytes], { type: "application/pdf" }) }]);
-  } catch (_) {
-    return json({ error: "Server gagal membaca PDF ini. Coba lagi, atau periksa file PDF-nya." }, 502, originDiizinkan);
+  let hasil, galatKonversi = null;
+  for (let coba = 0; coba < 2 && !hasil; coba++) {
+    try {
+      hasil = await env.AI.toMarkdown([{ name: "materi.pdf", blob: new Blob([bytes], { type: "application/pdf" }) }]);
+    } catch (e) {
+      galatKonversi = e;
+      const pesan = String((e && e.message) || e || "");
+      // Galat ukuran/kompleksitas tidak akan sembuh dengan mengulang.
+      if (/3006|too large|too big|exceed/i.test(pesan)) break;
+    }
+  }
+  if (!hasil) {
+    const pesan = String((galatKonversi && galatKonversi.message) || galatKonversi || "");
+    const kebesaran = /3006|too large|too big|exceed/i.test(pesan);
+    return json({
+      error: kebesaran
+        ? "PDF ini terlalu besar/kompleks untuk dibaca server (batas konversi Cloudflare). Sinkronkan dari aplikasi versi terbaru yang membaca PDF di perangkat, atau kompres/pecah PDF-nya."
+        : "Server gagal membaca PDF ini. Coba lagi sebentar lagi; bila tetap gagal, periksa file PDF-nya.",
+      kode: kebesaran ? "pdf-terlalu-kompleks" : "konversi-gagal",
+    }, kebesaran ? 413 : 502, originDiizinkan);
   }
   const dok = Array.isArray(hasil) ? hasil[0] : hasil;
   if (!dok || dok.format === "error" || typeof dok.data !== "string") {
@@ -260,6 +275,49 @@ async function sinkronPdf(request, env, originDiizinkan) {
     panjang: teks.length,
     terpotong,
   }, 200, originDiizinkan);
+}
+
+/** Teruskan byte PDF Drive ke aplikasi agar teksnya diekstrak di perangkat
+ *  (PDF.js lokal), melewati batas konversi server untuk buku besar.
+ *  Validasi host/ukuran sama persis dengan sinkron server. */
+async function unduhPdf(request, env, originDiizinkan) {
+  const batas = Math.max(1, Math.min(30, parseInt(env.SYNC_RATE_LIMIT || "5", 10) || 5));
+  const ip = request.headers.get("CF-Connecting-IP") || "tanpa-ip";
+  if (kenaRateLimit(ip + "|sinkron", batas)) {
+    return json({ error: "Terlalu banyak sinkron. Tunggu sebentar lalu coba lagi.", kode: "terlalu-sering" }, 429, originDiizinkan);
+  }
+  let data;
+  try {
+    const mentah = await request.text();
+    if (mentah.length > MAKS_BODY_SINKRON) return json({ error: "Permintaan terlalu besar." }, 413, originDiizinkan);
+    data = JSON.parse(mentah);
+  } catch (_) {
+    return json({ error: "Format permintaan tidak valid." }, 400, originDiizinkan);
+  }
+  const id = driveIdDari(data && data.url);
+  if (!id) {
+    return json({ error: "Tautan bukan link file Google Drive yang valid. Salin link berbagi PDF-nya dari Drive.", kode: "tautan-salah" }, 422, originDiizinkan);
+  }
+  let bytes;
+  try {
+    bytes = await unduhPdfDrive(id);
+  } catch (e) {
+    if (e && e.pesan) return json({ error: e.pesan, kode: "drive-gagal" }, e.status || 502, originDiizinkan);
+    const timeout = e && (e.name === "TimeoutError" || e.name === "AbortError");
+    return json({ error: timeout ? "Mengambil PDF dari Drive terlalu lama. Coba lagi." : "Gagal mengambil PDF dari Drive. Coba lagi.", kode: "drive-gagal" }, 502, originDiizinkan);
+  }
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Length": String(bytes.byteLength),
+      "Access-Control-Allow-Origin": originDiizinkan,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-PMR-App",
+      "Vary": "Origin",
+      "Cache-Control": "no-store",
+    },
+  });
 }
 
 export default {
@@ -279,6 +337,9 @@ export default {
 
     if (new URL(request.url).pathname === "/sinkron-pdf") {
       return sinkronPdf(request, env, originDiizinkan);
+    }
+    if (new URL(request.url).pathname === "/unduh-pdf") {
+      return unduhPdf(request, env, originDiizinkan);
     }
 
     if (!env.AI || typeof env.AI.run !== "function") {
