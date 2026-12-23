@@ -1028,7 +1028,7 @@ html.dalam-app #bnav{will-change:auto}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.68.3";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.68.4";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1173,7 +1173,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.68.3",PEMBUAT="Rannsky";
+const VERSI="2.68.4",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2200,8 +2200,10 @@ function pushNativePasang(){const P=pushNative();if(!P)return Promise.resolve(fa
    pushDiagSimpan();st.pmsg=pushDiag.error;tunggu.forEach(w=>w(null))});
   await P.addListener("pushNotificationReceived",n=>{const d=(n&&n.data)||{};
    if(d.type==="sos"){if(d.sosId&&typeof sosTampil==="function")sosTampil(d.sosId);else{try{getar([500,200,500,200,900])}catch(e){}}}
+   else if(d.type==="uji"){try{getar([300,150,300])}catch(e){}st.pmsg="Notifikasi uji diterima di perangkat ini. Jalur push berfungsi.";if(st.scr!=="notif")st.msg=st.pmsg;render(false)}
    else if(d.judul||n.title){st.pmsg=(d.judul||n.title)+(d.isi?": "+d.isi:"");if(st.scr==="notif")render(false)}});
   await P.addListener("pushNotificationActionPerformed",a=>{const d=(a&&a.notification&&a.notification.data)||{};
+   if(d.type==="uji"){st.scr="notif";st.pmsg="Notifikasi uji diterima di perangkat ini. Jalur push berfungsi.";render(false);return}
    st.scr=null;st.tab="home";render(false);
    if(d.type==="sos"&&d.sosId&&typeof sosTampil==="function")setTimeout(()=>sosTampil(d.sosId),400)});
   pushNativeSiap=true;return true})().catch(e=>{pushPasangJanji=null;pushDiag.error="Plugin notifikasi gagal disiapkan: "+String((e&&e.message)||e).slice(0,140);pushDiagSimpan();return false});
@@ -2259,6 +2261,16 @@ async function pushInfo(k,id){if(!PUSH_OK()||!id)return "belum diatur";let part=
   if(!r)return gagal||"gagal";part=r.next==null?null:r.next}
  return ""}
 const pushGagal=(nama,e)=>{if(e){st.msg=nama+", tetapi notifikasi gagal dikirim ("+e+").";render(false)}};
+/* Uji jalur push asli ke token sendiri lewat Worker (tidak dikecualikan). */
+async function pushUji(){if(!PUSH_URL)throw new Error("Layanan notifikasi belum disiapkan oleh pengembang.");
+ if(!auth.currentUser)throw new Error("Belum masuk akun.");
+ const tk=await auth.currentUser.getIdToken();
+ const x=await fetch(PUSH_URL+"/uji",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({doc:pushTok?pushId(pushTok):""})});
+ let j={};try{j=await x.json()}catch(e){}
+ if(x.status===404&&j.error==="token_tidak_ada")throw new Error("Token perangkat ini belum tersimpan di server. Tekan Daftar ulang token, lalu coba lagi.");
+ if(x.status===409)throw new Error("Terlalu sering. Tunggu sekitar 10 detik, lalu coba lagi.");
+ if(!x.ok||!j.terkirim)throw new Error("Server gagal mengirim notifikasi uji"+(j.kode?" (kode "+j.kode+")":j.error?" ("+j.error+")":"")+". Periksa koneksi, lalu coba lagi.");
+ return j}
 function notifView(){const P=pushNative();let ket,btn="";
  if(P){pushNativePasang();
   const izinTxt=pushIzinNative==="granted"?"Diizinkan":pushIzinNative==="denied"?"Ditolak":pushIzinNative===null?"Memeriksa…":pushIzinNative;
@@ -3151,7 +3163,11 @@ menu:()=>menuBuka(),
   st.busy=false;render(false)},
  async pushon(){st.pmsg="";try{await pushAktifkan();st.pmsg="Notifikasi diaktifkan di perangkat ini."}catch(e){st.pmsg=(e&&e.message)||"Gagal mengaktifkan notifikasi."}render(false)},
  async pushoff(){await pushMatikan();st.pmsg="Notifikasi dimatikan di perangkat ini.";render(false)},
- async pushtes(){if(pushNative()){st.pmsg=pushDiag.tersimpan?"Token notifikasi HP ini terdaftar dan terverifikasi di server. dan aktif. Uji sesungguhnya: minta anggota lain mengirim SOS atau pengumuman, notifikasi harus muncul meski aplikasi ditutup.":"Notifikasi belum aktif di HP ini.";render(false);return}try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;await r.showNotification("Uji notifikasi PMR",{body:"Jika Anda melihat ini, notifikasi di perangkat ini berfungsi.",tag:"uji",icon:"icon-192.png",badge:"icon-192.png",vibrate:[300,150,300]});st.pmsg="Notifikasi uji dikirim ke perangkat ini."}catch(e){st.pmsg="Notifikasi uji gagal ditampilkan. Aktifkan dulu notifikasinya."}render(false)},
+ async pushtes(){if(pushNative()){if(!pushDiag.tersimpan){st.pmsg="Notifikasi belum aktif di HP ini. Tekan Coba lagi untuk mendaftarkan token.";render(false);return}
+  st.pmsg="Mengirim notifikasi uji ke HP ini...";render(false);
+  try{await pushUji();st.pmsg="Permintaan uji terkirim dari server. Tunggu beberapa detik: banner uji harus muncul di aplikasi ini. Untuk uji saat tertutup, tekan tombol ini lalu segera tekan Home agar aplikasi di latar; notifikasi uji harus tampil di panel notifikasi. Pastikan Mode Jangan Ganggu mati."}
+  catch(e){st.pmsg="Notifikasi uji gagal: "+((e&&e.message)||e)}
+  render(false);return}try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;await r.showNotification("Uji notifikasi PMR",{body:"Jika Anda melihat ini, notifikasi di perangkat ini berfungsi.",tag:"uji",icon:"icon-192.png",badge:"icon-192.png",vibrate:[300,150,300]});st.pmsg="Notifikasi uji dikirim ke perangkat ini."}catch(e){st.pmsg="Notifikasi uji gagal ditampilkan. Aktifkan dulu notifikasinya."}render(false)},
  pform:()=>{st.pform=true;render(false)},pbatal:()=>{st.pform=false;render(false)},
  pkat:d=>{st.pk=d.v;render(false)},
  async pkirim(){const j=$("pj").value.trim().slice(0,120),i=$("pis").value.trim().slice(0,3000),e=$("perr");if(!j||!i){e.hidden=false;e.textContent="Isi judul dan isi pengumuman.";return}
