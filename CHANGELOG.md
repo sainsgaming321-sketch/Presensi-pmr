@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.66.1]
+
+### Diperbaiki
+- **Glitch kedip blok hitam di beranda saat membuka aplikasi**: di dalam aplikasi Android (Capacitor/WebView), efek kaca berat kini dimatikan — `backdrop-filter` blur di kartu, ubin, tombol, menu bawah, dan modal diganti permukaan semi-solid yang tetap elegan, latar aurora dibuat statis (tidak beranimasi terus), animasi masuk kartu dan transisi blur antarmenu dimatikan, dan splash menunggu beranda selesai digambar sebelum menghilang. Website di browser tetap kaca premium seperti sebelumnya, mode terang/gelap dan `prefers-reduced-motion` tetap dihormati, fitur dan data tidak berubah. Aturan Firestore tidak berubah.
+
 ## [2.66.0]
 
 ### Diubah

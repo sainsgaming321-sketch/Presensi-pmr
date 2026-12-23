@@ -997,6 +997,25 @@ body.navlift main{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 body.navlift #sosfab{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){html,.mp,.tvsc,.wrap,.tabs,.rg-ag,.trwrap,.tvrow,.modal-panel,#sosform,#sosov,.idov,.crop-ov,.padov{scroll-behavior:auto!important}#bnav,#cbar{will-change:auto}}
 @media print{#bnav,#cbar,#sosfab{display:none!important}}
+
+/* 2.66.1: mode aplikasi (Capacitor/WebView Android) ringan anti-glitch.
+   Kedip blok hitam saat buka aplikasi berasal dari kompositor WebView yang
+   menggambar ulang tile demi tile: latar aurora fixed beranimasi terus +
+   backdrop-filter blur di puluhan kartu/ubin/tombol/menu + animasi masuk
+   kartu bersamaan. Di dalam aplikasi blur dimatikan dan diganti permukaan
+   semi-solid elegan, aurora dibuat statis; website tetap kaca premium. */
+html.dalam-app{--lg-blur:none;--gbl:none;background:var(--bg)}
+html.dalam-app body:not(.authbg)::before{animation:none;will-change:auto;inset:0}
+html.dalam-app body.authbg::after{animation:none}
+html.dalam-app :is(.card,.tile,.fc,.hero,.hglass,.lg,.glass-card,.header-glass,.input-glass,.modal-panel,.modal-overlay,.mp,.tvtop,.btn-glass,#bnav .bn-glass,#offpill,#menuov .mbd,#sosform,select,input,textarea,button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.dalam-app body:not(.authbg) :is(.card,.tile,.fc){background:linear-gradient(135deg,var(--sheen),transparent 55%),color-mix(in srgb,var(--surface) 93%,transparent)}
+html.dalam-app :is(#bnav .bn-glass,.modal-panel,.mp,.tvtop,.header-glass,#offpill){background:color-mix(in srgb,var(--surface) 96%,transparent)}
+html.dalam-app body.authbg :is(.card,.modal-panel){background:rgba(18,26,46,.94)}
+html.dalam-app :is(.modal-overlay,#menuov .mbd){background:rgba(10,14,24,.58);animation:none}
+html.dalam-app :is(main>.card,.tile,.fc){contain:layout style}
+html.dalam-app :is(.p17-in,.fresh>.p17-in,.skl){animation:none}
+html.dalam-app #bnav{will-change:auto}
+@media (prefers-reduced-motion:reduce){html.dalam-app body:not(.authbg)::before{animation:none}}
 </style>
 </head>
 <body>
@@ -1005,8 +1024,8 @@ body.navlift #sosfab{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <main id="app"><div class="loading" role="status" aria-label="Memuat aplikasi"><div class="skel skel-h"></div><div class="skel skel-c"></div><div class="skel skel-c"></div></div></main><noscript><p style="padding:24px">Aktifkan JavaScript untuk memakai aplikasi ini.</p></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-window.__t0=Date.now();
-(function(){var CACHE_APP="pmr-v2.66.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
+(function(){var CACHE_APP="pmr-v2.66.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1151,11 +1170,11 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.66.0",PEMBUAT="Rannsky";
+const VERSI="2.66.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
-function splashHide(){if(splashGone)return;splashGone=true;const sp=document.getElementById("splash");if(!sp)return;const w=Math.max(0,2500-(Date.now()-(window.__t0||0)));setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)},w)}
+function splashHide(){if(splashGone)return;splashGone=true;const sp=document.getElementById("splash");if(!sp)return;const w=Math.max(0,2500-(Date.now()-(window.__t0||0)));setTimeout(()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)}))},w)}
 let P={buka:false},G={ada:false},PD={buka:true},AK={buka:true},KT={pengurus:"",ketua:""},unM=null; let KW={},KWok=false,ANGWA={},migJalan=false,KTada=false,KTjalan=false,KThapus=false;
 let D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[],aspirasi:[],piagam:[]},unsub=[],loginList=[],loginErr="";
 
@@ -2799,7 +2818,7 @@ let _cl=false;addEventListener("scroll",()=>{if(_cl)return;_cl=true;requestAnima
 let vtKey=null;
 function render(f=true){const key=(st.role||"")+"|"+(st.daftar?"d":st.akt?"a":"")+"|"+(st.scr||"")+"|"+(st.tab||""),pindah=vtKey!==null&&key!==vtKey&&f;vtKey=key;
  const go=()=>{if(!st.role)document.body.classList.remove("keluarb");try{render0(f)}finally{try{navSync()}catch(e){}}};
- if(pindah&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches){try{document.startViewTransition(go);return}catch(e){}}
+ if(pindah&&!DALAM_APLIKASI&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches){try{document.startViewTransition(go);return}catch(e){}}
  go()}
 
 /* Paket 17: skeleton saat data utama dimuat, kartu masuk berurutan, hitung angka statistik */
