@@ -38,7 +38,7 @@ const MAKS_ISI_TOTAL = 9000;
 const MAKS_BODY = 48 * 1024;
 const MAKS_BODY_SINKRON = 4 * 1024;
 const MAKS_PDF = 10 * 1024 * 1024; // 10 MB
-const MAKS_TEKS_SINKRON = 200000; // sama dengan batas kolom isi materi di Firestore (buku PMR terbesar ±109 ribu karakter; dokumen Firestore maks 1 MiB)
+const MAKS_TEKS_SINKRON = 2000000; // aplikasi menyimpan teks penuh per chunk (materiteks), jadi buku tebal tidak terpotong 200.000
 const MIN_TEKS_SINKRON = 50;
 
 /* Rate limit sederhana di memori isolate (per IP, jendela 1 menit).

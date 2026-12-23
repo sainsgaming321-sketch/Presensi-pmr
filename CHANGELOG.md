@@ -5,6 +5,25 @@
 ### Diperbaiki
 - **Tanya Materi & Sinkronkan teks dari aplikasi Android**: Worker `pmr-ai` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost`) pada semua endpoint (Tanya Materi dan `/sinkron-pdf`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya permintaan dari aplikasi Siaga Delta ditolak sehingga Tanya Materi menampilkan "Tidak bisa menghubungi AI" walau internet normal. Origin asing tetap ditolak. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku, APK tidak perlu diganti.
 
+## 2.69.2 — Teks materi penuh tanpa terpotong (chunk)
+
+- Sinkronkan teks kini menyimpan **seluruh** teks PDF per bagian
+  (chunk 50.000 karakter) di subcollection `materiteks`, lengkap dengan
+  indeks kata per bagian dan metadata jumlah karakter/bagian/halaman.
+  Buku tebal seperti PRS yang sebelumnya terpotong 200.000 karakter kini
+  tersimpan penuh; kolom `isi` tetap berisi 200.000 karakter pertama
+  untuk tampilan Baca materi dan kompatibilitas.
+- Tanya Materi mengambil hanya chunk yang mengandung kata pertanyaan
+  (indeks kata), jadi jawaban dari bagian akhir buku tetap ketemu tanpa
+  mengunduh seluruh buku tiap bertanya. Materi lama tanpa chunk tetap
+  bekerja seperti sebelumnya; sinkron ulang membersihkan chunk lama,
+  menghapus materi ikut menghapus chunk-nya.
+- Worker `pmr-ai` batas teks sinkron naik ke 2.000.000 karakter.
+- Pemilik perlu: terbitkan aturan Firestore terbaru (ada koleksi
+  `materiteks`), deploy ulang Worker `pmr-ai`, instal APK 2.69.2, lalu
+  sinkronkan ulang materi yang terpotong. Bila aturan belum diterbitkan,
+  aplikasi menyimpan cara lama dan memberi tahu dengan jujur.
+
 ## 2.69.1 — Sinkron PDF dibaca di perangkat + tombol Kembali HP
 
 - Sinkronkan teks kini jalur utamanya membaca PDF **di perangkat** dengan
