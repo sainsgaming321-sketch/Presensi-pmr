@@ -165,7 +165,7 @@ service cloud.firestore {
       allow create, update: if pengurus()
         && request.resource.data.judul is string
         && request.resource.data.judul.size() > 0 && request.resource.data.judul.size() <= 100
-        && (!('isi' in request.resource.data) || (request.resource.data.isi is string && request.resource.data.isi.size() <= 15000))
+        && (!('isi' in request.resource.data) || (request.resource.data.isi is string && request.resource.data.isi.size() <= 200000))
         && (!('sinkronPada' in request.resource.data) || (request.resource.data.sinkronPada is string && request.resource.data.sinkronPada.size() == 10))
         && (!('sinkronSumber' in request.resource.data) || request.resource.data.sinkronSumber == 'drive-pdf')
         && (!('sinkronTerpotong' in request.resource.data) || request.resource.data.sinkronTerpotong is bool);
