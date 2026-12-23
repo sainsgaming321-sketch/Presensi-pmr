@@ -998,20 +998,23 @@ body.navlift #sosfab{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){html,.mp,.tvsc,.wrap,.tabs,.rg-ag,.trwrap,.tvrow,.modal-panel,#sosform,#sosov,.idov,.crop-ov,.padov{scroll-behavior:auto!important}#bnav,#cbar{will-change:auto}}
 @media print{#bnav,#cbar,#sosfab{display:none!important}}
 
-/* 2.66.1: mode aplikasi (Capacitor/WebView Android) ringan anti-glitch.
-   Kedip blok hitam saat buka aplikasi berasal dari kompositor WebView yang
-   menggambar ulang tile demi tile: latar aurora fixed beranimasi terus +
-   backdrop-filter blur di puluhan kartu/ubin/tombol/menu + animasi masuk
-   kartu bersamaan. Di dalam aplikasi blur dimatikan dan diganti permukaan
-   semi-solid elegan, aurora dibuat statis; website tetap kaca premium. */
-html.dalam-app{--lg-blur:none;--gbl:none;background:var(--bg)}
+/* 2.66.2: kaca premium kembali di aplikasi, anti-glitch terarah.
+   2.66.1 mematikan semua blur sehingga tampilan jadi solid gelap; Rann mau
+   efek sebelumnya, hanya glitch-nya dibetulkan. Sekarang blur kaca dipulihkan
+   lebih ringan (10-12px) hanya pada elemen besar (kartu, login, header, menu
+   bawah, modal), permukaan kembali transparan seperti sebelum 2.66.1. Ubin
+   kecil/kolom/tombol tetap bening berkilap tanpa blur sendiri. Pemicu tile
+   hitam tetap ditekan: aurora statis, animasi masuk kartu dan view-transition
+   blur mati, contain paint, will-change dibatasi, splash menunggu render. */
+html.dalam-app{--gbl:blur(10px) saturate(1.5);--lg-blur:blur(10px) saturate(150%)}
 html.dalam-app body:not(.authbg)::before{animation:none;will-change:auto;inset:0}
 html.dalam-app body.authbg::after{animation:none}
-html.dalam-app :is(.card,.tile,.fc,.hero,.hglass,.lg,.glass-card,.header-glass,.input-glass,.modal-panel,.modal-overlay,.mp,.tvtop,.btn-glass,#bnav .bn-glass,#offpill,#menuov .mbd,#sosform,select,input,textarea,button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.dalam-app body:not(.authbg) :is(.card,.tile,.fc){background:linear-gradient(135deg,var(--sheen),transparent 55%),color-mix(in srgb,var(--surface) 93%,transparent)}
-html.dalam-app :is(#bnav .bn-glass,.modal-panel,.mp,.tvtop,.header-glass,#offpill){background:color-mix(in srgb,var(--surface) 96%,transparent)}
-html.dalam-app body.authbg :is(.card,.modal-panel){background:rgba(18,26,46,.94)}
-html.dalam-app :is(.modal-overlay,#menuov .mbd){background:rgba(10,14,24,.58);animation:none}
+html.dalam-app :is(main>.card,.hero,.hglass,.glass-card,.header-glass,.modal-panel,.mp,.tvtop,#bnav .bn-glass){-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}
+html.dalam-app .gcard{-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+html.dalam-app body.authbg .card{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.dalam-app :is(#menuov .mbd,.modal-overlay){-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);animation:none}
+html.dalam-app :is(#offpill,#sosform){-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.dalam-app :is(.tile,.fc,.btn-glass,select,input,textarea,button){-webkit-backdrop-filter:none;backdrop-filter:none}
 html.dalam-app :is(main>.card,.tile,.fc){contain:layout style}
 html.dalam-app :is(.p17-in,.fresh>.p17-in,.skl){animation:none}
 html.dalam-app #bnav{will-change:auto}
@@ -1025,7 +1028,7 @@ html.dalam-app #bnav{will-change:auto}
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.66.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.66.2";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1170,7 +1173,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.66.1",PEMBUAT="Rannsky";
+const VERSI="2.66.2",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;

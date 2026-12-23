@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.66.2]
+
+### Diperbaiki
+- **Efek kaca premium kembali di aplikasi, glitch tetap dibetulkan**: perbaikan 2.66.1 mematikan semua blur sehingga tampilan aplikasi jadi solid gelap. Sekarang blur kaca dipulihkan lebih ringan (10–12px) pada elemen besar — kartu, layar login, header, menu bawah, dan modal — dengan permukaan transparan seperti sebelum 2.66.1; ubin kecil, kolom isian, dan tombol tetap bening berkilap tanpa blur sendiri. Anti-glitch terarah dipertahankan: latar aurora statis di aplikasi, animasi masuk kartu dan transisi blur antarmenu mati, `contain` pada kartu/ubin, `will-change` dibatasi, dan splash menunggu beranda selesai digambar. Website tidak berubah, fitur dan data tidak berubah. Aturan Firestore tidak berubah.
+
 ## [2.66.1]
 
 ### Diperbaiki
