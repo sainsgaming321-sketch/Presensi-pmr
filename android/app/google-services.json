@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "228053455143",
+    "project_id": "presensi-pmr-33932",
+    "storage_bucket": "presensi-pmr-33932.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:228053455143:android:785f6661419ea27e901902",
+        "android_client_info": {
+          "package_name": "id.sch.delta.siaga"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "228053455143-h8c85n9qum02fr0rm6vmc0i7lu510mlo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3f0tBpoSc2aLU3eyHxAiluMmF72PHRSo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "228053455143-h8c85n9qum02fr0rm6vmc0i7lu510mlo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

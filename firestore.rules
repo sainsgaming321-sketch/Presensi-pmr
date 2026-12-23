@@ -273,10 +273,11 @@ service cloud.firestore {
     match /pushtoken/{id} {
       allow read: if login() && resource.data.uid == request.auth.uid;
       allow create, update: if login()
-        && request.resource.data.keys().hasOnly(['uid','token','role','ua','ts'])
+        && request.resource.data.keys().hasOnly(['uid','token','role','ua','ts','platform'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.token is string
         && request.resource.data.token.size() > 20 && request.resource.data.token.size() <= 400
+        && (!('platform' in request.resource.data) || request.resource.data.platform in ['web','android'])
         && id.matches(request.auth.uid + '_.*');
       allow delete: if pengurus() || (login() && resource.data.uid == request.auth.uid);
     }
