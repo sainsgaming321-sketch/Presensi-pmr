@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.68.6 — Kanal notifikasi v2 kepentingan maksimum
+
+- Kanal Android baru `sos_v2` dan `info_v2`, keduanya importance maksimum
+  dan tampil di layar kunci. Android melarang aplikasi menaikkan importance
+  kanal lama, jadi kanal baru menggantikan `sos`/`info` yang mungkin
+  terlanjur rendah/bisu di perangkat.
+- Parameter `sound:"default"` yang salah dihapus agar suara bawaan sistem
+  kanal dipertahankan; error pembuatan kanal kini dicatat, tidak ditelan.
+- Layar Notifikasi menampilkan diagnostik kanal asli perangkat
+  (ID + importance dari `listChannels()`).
+- Worker `pmr-sos` dan manifest Android diselaraskan ke kanal v2;
+  Worker perlu dideploy ulang agar kiriman masuk kanal baru.
+
 ## 2.68.5 — CORS aplikasi Android diperbaiki
 
 - Worker `pmr-sos` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost` Android, `capacitor://localhost` iOS) pada semua endpoint (`/sos`, `/info`, `/daftar`, `/uji`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya preflight dari aplikasi ditolak sehingga tombol notifikasi uji gagal "Failed to fetch" walau token tersimpan. Worker perlu di-deploy ulang agar perbaikan aktif.

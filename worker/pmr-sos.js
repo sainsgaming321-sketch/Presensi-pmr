@@ -119,7 +119,7 @@ async function fcm(pid, at, row, data, env) {
   if (native) {
     m.message.notification = judulIsi(data);
     m.message.android.notification = {
-      channel_id: data.type === "sos" ? "sos" : "info",
+      channel_id: data.type === "sos" ? "sos_v2" : "info_v2",
       sound: "default",
       default_sound: true,
       default_vibrate_timings: true,
