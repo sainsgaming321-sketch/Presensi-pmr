@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.68.3 — Tombol pengaturan dihapus
+
+- Tombol "Buka pengaturan aplikasi" di layar Notifikasi dihapus karena intent pengaturan tidak terbuka dari WebView Android. Panduan teks baterai/autostart/kunci recent tetap ada.
+
 ## 2.68.2 — Token Android benar-benar tersimpan
 - Listener token notifikasi kini selesai terpasang sebelum pendaftaran dimulai, token lokal lama disimpan ulang saat masuk/aktifkan, dan status Aktif hanya tampil setelah token terverifikasi terbaca kembali dari server.
 - Layar Notifikasi menampilkan diagnostik jujur: izin, token perangkat, status tersimpan di server, dan error terakhir, dengan tombol Coba lagi.
