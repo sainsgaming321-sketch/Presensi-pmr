@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.67.0]
+
+### Diperbaiki
+- **Aplikasi tidak lagi bergantung CDN saat dibuka**: Firebase (app/auth/firestore/messaging), qrcode, XLSX, jsQR, pdf-lib, dan PDF.js kini dibundel lokal di `public/vendor/` dengan versi yang sama seperti sebelumnya, service worker mengimpor Firebase compat lokal dan menyimpan vendor kritis di cache offline, dan font memakai font sistem perangkat. Pesan "gagal memuat skrip dari modul / jaringan memblokir gstatic atau cdnjs" yang muncul berulang seharusnya tidak terjadi lagi; bila berkas gagal dimuat, kini tampil satu panel jujur dengan tombol **Muat ulang**, bukan peringatan berulang. Fitur, data, dan aturan Firestore tidak berubah.
+
 ## [2.66.2]
 
 ### Diperbaiki
