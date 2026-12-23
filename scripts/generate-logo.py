@@ -72,6 +72,12 @@ for dn,s in dens.items():
     # adaptive foreground 2.25x, logo in safe zone
     fs=int(s*2.25); fg=Image.new('RGBA',(fs,fs),(0,0,0,0)); inner=logo(int(fs*.72),transparent=True)
     fg.alpha_composite(inner,((fs-inner.width)//2,(fs-inner.height)//2)); save(fg,f'{base}/ic_launcher_foreground.png')
+# ikon kecil notifikasi (siluet palang putih transparan, cadangan raster)
+for dn,s in {'mdpi':24,'hdpi':36,'xhdpi':48,'xxhdpi':72,'xxxhdpi':96}.items():
+    im=Image.new('RGBA',(s,s),(0,0,0,0)); d=ImageDraw.Draw(im)
+    a=s*0.375; b=s*0.625; c=s*0.125; e=s*0.875
+    d.rectangle([a,c,b,e],fill=(255,255,255,255)); d.rectangle([c,a,e,b],fill=(255,255,255,255))
+    save(im,f'{ROOT}/android/app/src/main/res/drawable-{dn}/ic_stat_siaga.png')
 # splash
 def font(sz,bold=True):
     for p in ['/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf']:

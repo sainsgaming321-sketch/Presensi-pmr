@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.68.7 — Ikon notifikasi monokrom
+
+- Ikon kecil notifikasi Android kini siluet palang putih transparan
+  (`ic_stat_siaga`, vector drawable tercommit + cadangan PNG yang dibuat
+  workflow), menggantikan ikon launcher adaptive berwarna yang tidak
+  valid sebagai ikon kecil dan bisa membuat notifikasi bergetar tapi
+  tidak tampil visual di sebagian perangkat.
+- Manifest `default_notification_icon` dan payload Worker `pmr-sos`
+  (`icon` + `color` merah PMR) diselaraskan ke ikon baru; Worker perlu
+  dideploy ulang agar payload ikon aktif.
+
 ## 2.68.6 — Kanal notifikasi v2 kepentingan maksimum
 
 - Kanal Android baru `sos_v2` dan `info_v2`, keduanya importance maksimum

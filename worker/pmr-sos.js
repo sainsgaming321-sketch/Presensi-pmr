@@ -120,6 +120,8 @@ async function fcm(pid, at, row, data, env) {
     m.message.notification = judulIsi(data);
     m.message.android.notification = {
       channel_id: data.type === "sos" ? "sos_v2" : "info_v2",
+      icon: "ic_stat_siaga",
+      color: "#C8102E",
       sound: "default",
       default_sound: true,
       default_vibrate_timings: true,
