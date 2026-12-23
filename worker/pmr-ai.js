@@ -33,12 +33,12 @@ const ORIGIN_DEFAULT = "https://presensi-pmr-delta.jakff18.workers.dev";
 const ORIGIN_APLIKASI = "https://localhost"; // aplikasi Android Siaga Delta (Capacitor)
 const MAKS_PERTANYAAN = 500;
 const MAKS_KONTEKS = 3;
-const MAKS_ISI_PER_MATERI = 2500;
-const MAKS_ISI_TOTAL = 6000;
-const MAKS_BODY = 32 * 1024;
+const MAKS_ISI_PER_MATERI = 4000;
+const MAKS_ISI_TOTAL = 9000;
+const MAKS_BODY = 48 * 1024;
 const MAKS_BODY_SINKRON = 4 * 1024;
 const MAKS_PDF = 10 * 1024 * 1024; // 10 MB
-const MAKS_TEKS_SINKRON = 15000; // sama dengan batas kolom isi materi di Firestore
+const MAKS_TEKS_SINKRON = 200000; // sama dengan batas kolom isi materi di Firestore (buku PMR terbesar ±109 ribu karakter; dokumen Firestore maks 1 MiB)
 const MIN_TEKS_SINKRON = 50;
 
 /* Rate limit sederhana di memori isolate (per IP, jendela 1 menit).
