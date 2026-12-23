@@ -168,8 +168,26 @@ service cloud.firestore {
         && (!('isi' in request.resource.data) || (request.resource.data.isi is string && request.resource.data.isi.size() <= 200000))
         && (!('sinkronPada' in request.resource.data) || (request.resource.data.sinkronPada is string && request.resource.data.sinkronPada.size() == 10))
         && (!('sinkronSumber' in request.resource.data) || request.resource.data.sinkronSumber == 'drive-pdf')
-        && (!('sinkronTerpotong' in request.resource.data) || request.resource.data.sinkronTerpotong is bool);
+        && (!('sinkronTerpotong' in request.resource.data) || request.resource.data.sinkronTerpotong is bool)
+        && (!('teksKarakter' in request.resource.data) || (request.resource.data.teksKarakter is int && request.resource.data.teksKarakter >= 0 && request.resource.data.teksKarakter <= 5000000))
+        && (!('teksBagian' in request.resource.data) || (request.resource.data.teksBagian is int && request.resource.data.teksBagian >= 0 && request.resource.data.teksBagian <= 200))
+        && (!('teksHalaman' in request.resource.data) || (request.resource.data.teksHalaman is int && request.resource.data.teksHalaman >= 0 && request.resource.data.teksHalaman <= 5000));
       allow delete: if pengurus();
+      // Teks penuh materi per bagian (chunk) agar buku >200.000 karakter
+      // tidak terpotong; kata = indeks kata untuk pencarian chunk relevan.
+      match /materiteks/{urut} {
+        allow read: if bolehPerpus();
+        allow create, update: if pengurus()
+          && request.resource.data.keys().hasOnly(['urut','teks','kata'])
+          && request.resource.data.keys().hasAll(['urut','teks','kata'])
+          && request.resource.data.urut is int
+          && request.resource.data.urut >= 0 && request.resource.data.urut < 200
+          && request.resource.data.teks is string
+          && request.resource.data.teks.size() <= 60000
+          && request.resource.data.kata is list
+          && request.resource.data.kata.size() <= 4000;
+        allow delete: if pengurus();
+      }
     }
     match /materifile/{id} {
       allow read: if bolehPerpus();
