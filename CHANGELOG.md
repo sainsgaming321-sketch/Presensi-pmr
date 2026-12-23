@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.68.4 — Notifikasi uji benar-benar terkirim
+
+- Tombol "Kirim notifikasi uji" di aplikasi Android kini mengirim push asli ke token perangkat sendiri lewat Worker `pmr-sos` (endpoint baru `/uji`, terbatas laju, teks tetap dari server), bukan hanya menampilkan pesan. Hasil kirim server ditampilkan jujur; notifikasi uji yang diterima saat aplikasi terbuka tampil sebagai banner dalam aplikasi plus getar, dan saat aplikasi di latar tampil di panel notifikasi kanal Info PMR. Worker perlu di-deploy ulang agar endpoint uji aktif.
+
 ## 2.68.3 — Tombol pengaturan dihapus
 
 - Tombol "Buka pengaturan aplikasi" di layar Notifikasi dihapus karena intent pengaturan tidak terbuka dari WebView Android. Panduan teks baterai/autostart/kunci recent tetap ada.

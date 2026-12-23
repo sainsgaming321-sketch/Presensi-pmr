@@ -23,6 +23,7 @@ const JEDA_DAFTAR_MS = 20 * 1000, MAKS_DAFTAR_HARI = 60; /* seluruh pendaftaran,
 const JEDA_IP_MS = 45 * 1000, MAKS_IP_HARI = 20; /* per alamat IP */
 const JEDA_INFO_MS = 20 * 1000, MAKS_INFO_HARI = 40; /* pengumuman dan agenda, per akun pengurus */
 const JEDA_IZIN_MS = 2 * 1000, MAKS_IZIN_HARI = 300; /* keputusan izin, per akun pengurus */
+const JEDA_UJI_MS = 10 * 1000, MAKS_UJI_HARI = 30; /* notifikasi uji ke perangkat sendiri, per akun */
 // CATATAN REPO: email pemilik di bawah ini placeholder; isi email asli di kode yang di-deploy ke Cloudflare.
 const OWNER_EMAILS = ["pemilik@contoh.com"];
 const cache = { tok: null, exp: 0, sa: null };
@@ -95,6 +96,7 @@ async function hashIp(ip) {
 function judulIsi(data) {
   if (data.type === "sos") return { title: "SOS PMR", body: (data.nama || "Anggota") + " membutuhkan bantuan" + (data.catatan ? ": " + data.catatan : "") };
   if (data.type === "daftar") return { title: data.k === "pendaftar" ? "Pendaftar baru" : "Aktivasi akun baru", body: (data.nama || "Seseorang") + " menunggu persetujuan kepengurusan." };
+  if (data.type === "uji") return { title: "Notifikasi uji PMR", body: "Jika Anda melihat ini, notifikasi di perangkat ini berfungsi." };
   return { title: data.judul || "Info PMR", body: data.isi || "" };
 }
 
@@ -303,13 +305,50 @@ async function kirimInfo(req, env, cors) {
   return json({ ok: true, terkirim: ok, gagal: hasil.length - ok, total: uniq.length, next }, 200, cors);
 }
 
+
+/* Notifikasi uji: hanya ke token milik pemanggil sendiri (tidak dikecualikan
+ * seperti SOS/info), agar pengguna bisa membuktikan jalur push perangkatnya.
+ * Teks tetap dari Worker, pemanggil tidak bisa mengirim teks bebas. */
+async function kirimUji(req, env, cors) {
+  const m = (req.headers.get("Authorization") || "").match(/^Bearer\s+(.+)$/i);
+  if (!m) return json({ error: "auth" }, 401, cors);
+  let body = {}; try { body = await req.json() } catch (e) {}
+  const docId = String(body.doc || "");
+  if (docId && !/^[A-Za-z0-9_-]{5,120}$/.test(docId)) return json({ error: "param" }, 400, cors);
+  const user = await verify(m[1], env);
+  if (!user) return json({ error: "token" }, 401, cors);
+  const s = sa(env), pid = s.project_id || env.FIREBASE_PROJECT_ID,
+    base = "https://firestore.googleapis.com/v1/projects/" + pid + "/databases/(default)/documents",
+    at = await accessToken(env), H = { Authorization: "Bearer " + at, "Content-Type": "application/json" };
+  if (!(await gerbang(base, H, "uji_" + user.uid, JEDA_UJI_MS, MAKS_UJI_HARI))) return json({ error: "terlalu_sering" }, 409, cors);
+  let row = null;
+  if (docId) {
+    const r = await fetch(base + "/pushtoken/" + encodeURIComponent(docId), { headers: H });
+    if (r.ok) { const d = dd(await r.json()); if (d.uid === user.uid && d.token) row = { id: docId, ...d }; }
+    else if (r.status !== 404) throw new Error("token " + r.status);
+  }
+  if (!row) {
+    const r = await fetch(base + ":runQuery", { method: "POST", headers: H, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "pushtoken" }], where: { fieldFilter: { field: { fieldPath: "uid" }, op: "EQUAL", value: { stringValue: user.uid } } }, limit: 10 } }) });
+    if (!r.ok) throw new Error("token " + r.status);
+    const rows = (await r.json()).filter(x => x.document).map(x => ({ id: x.document.name.split("/").pop(), ...dd(x.document) })).filter(x => x.token);
+    row = rows.find(x => x.platform === "android") || rows[0] || null;
+  }
+  if (!row) return json({ error: "token_tidak_ada" }, 404, cors);
+  const data = { type: "uji", id: String(Date.now()), judul: "Notifikasi uji PMR", isi: "Jika Anda melihat ini, notifikasi di perangkat ini berfungsi." };
+  const code = await fcm(pid, at, row, data, env);
+  if (code === 404) await fetch(base + "/pushtoken/" + encodeURIComponent(row.id), { method: "DELETE", headers: H });
+  const ok = code >= 200 && code < 300;
+  console.log("UJI hasil", JSON.stringify({ platform: row.platform || "web", terkirim: ok ? 1 : 0, kode: code }));
+  return json({ ok, terkirim: ok ? 1 : 0, gagal: ok ? 0 : 1, total: 1, kode: code }, ok ? 200 : 502, cors);
+}
+
 export default {
   async fetch(req, env) {
     const cors = corsHeaders(req, env), u = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (req.method === "GET" && u.pathname === "/") return json({ ok: true, layanan: "pmr-sos-push" }, 200, cors);
-    if (req.method !== "POST" || !["/sos", "/daftar", "/info"].includes(u.pathname)) return json({ error: "tidak_ditemukan" }, 404, cors);
-    try { return await (u.pathname === "/daftar" ? kirimDaftar : u.pathname === "/info" ? kirimInfo : kirim)(req, env, cors) }
+    if (req.method !== "POST" || !["/sos", "/daftar", "/info", "/uji"].includes(u.pathname)) return json({ error: "tidak_ditemukan" }, 404, cors);
+    try { return await (u.pathname === "/daftar" ? kirimDaftar : u.pathname === "/info" ? kirimInfo : u.pathname === "/uji" ? kirimUji : kirim)(req, env, cors) }
     catch (e) { console.log("ERROR", u.pathname, String((e && e.message) || e)); return json({ error: "server" }, 500, cors) }
   }
 };
