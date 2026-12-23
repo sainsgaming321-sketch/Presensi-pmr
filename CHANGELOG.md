@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.68.5 — CORS aplikasi Android diperbaiki
+
+- Worker `pmr-sos` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost` Android, `capacitor://localhost` iOS) pada semua endpoint (`/sos`, `/info`, `/daftar`, `/uji`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya preflight dari aplikasi ditolak sehingga tombol notifikasi uji gagal "Failed to fetch" walau token tersimpan. Worker perlu di-deploy ulang agar perbaikan aktif.
+- Bila server notifikasi tidak terhubung, aplikasi menampilkan pesan ramah (periksa internet / Worker mungkin belum diperbarui) alih-alih error mentah.
+
 ## 2.68.4 — Notifikasi uji benar-benar terkirim
 
 - Tombol "Kirim notifikasi uji" di aplikasi Android kini mengirim push asli ke token perangkat sendiri lewat Worker `pmr-sos` (endpoint baru `/uji`, terbatas laju, teks tetap dari server), bukan hanya menampilkan pesan. Hasil kirim server ditampilkan jujur; notifikasi uji yang diterima saat aplikasi terbuka tampil sebagai banner dalam aplikasi plus getar, dan saat aplikasi di latar tampil di panel notifikasi kanal Info PMR. Worker perlu di-deploy ulang agar endpoint uji aktif.
