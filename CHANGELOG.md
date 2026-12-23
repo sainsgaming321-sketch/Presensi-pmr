@@ -4,6 +4,11 @@ Semua perubahan penting pada Presensi PMR dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 penomoran versi mengikuti versi aplikasi di `public/version.json`.
 
+## [2.68.0]
+
+### Ditambahkan
+- **Notifikasi push native Siaga Delta (tahap 2)**: aplikasi Android kini terdaftar di Firebase (`google-services.json`, paket `id.sch.delta.siaga`) dan memakai plugin resmi Capacitor Push Notifications. Layar Notifikasi di aplikasi menampilkan status izin perangkat dan tombol aktifkan; token FCM native disimpan ke koleksi `pushtoken` yang sama (kolom baru `platform`: `android`/`web`), tidak dobel, dan dilepas saat keluar/matikan. Dua kanal notifikasi dibuat: **SOS PMR** (penting, getar+bunyi) dan **Info PMR**. SOS yang datang saat aplikasi terbuka tampil sebagai sirene dalam aplikasi seperti sebelumnya; saat aplikasi tertutup tampil sebagai notifikasi sistem, dan mengetuknya membuka aplikasi ke beranda/SOS. Website tetap memakai web-push seperti sebelumnya. Agar notifikasi tampil saat aplikasi tertutup, Worker `pmr-sos` kini mengirim payload notifikasi khusus token Android (token web tetap data-only agar tidak dobel) — Worker perlu di-deploy ulang dan aturan Firestore terbaru perlu diterbitkan; sebelum keduanya, aplikasi tetap jalan dan token tersimpan tanpa kolom platform.
+
 ## [2.67.0]
 
 ### Diperbaiki

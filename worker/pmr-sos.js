@@ -92,8 +92,28 @@ async function hashIp(ip) {
   return Array.from(new Uint8Array(h)).slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function fcm(pid, at, token, data, env) {
-  const m = { message: { token, data, android: { priority: "high" }, webpush: { headers: { Urgency: "high", TTL: "600" } } } };
+function judulIsi(data) {
+  if (data.type === "sos") return { title: "SOS PMR", body: (data.nama || "Anggota") + " membutuhkan bantuan" + (data.catatan ? ": " + data.catatan : "") };
+  if (data.type === "daftar") return { title: data.k === "pendaftar" ? "Pendaftar baru" : "Aktivasi akun baru", body: (data.nama || "Seseorang") + " menunggu persetujuan kepengurusan." };
+  return { title: data.judul || "Info PMR", body: data.isi || "" };
+}
+
+async function fcm(pid, at, row, data, env) {
+  const token = row.token, native = row.platform === "android";
+  const m = { message: { token, data, android: { priority: "high", ttl: "600s" }, webpush: { headers: { Urgency: "high", TTL: "600" } } } };
+  /* Token aplikasi Android butuh payload notification agar tampil saat aplikasi tertutup;
+     token web tetap data-only karena service worker yang menampilkan (hindari dobel). */
+  if (native) {
+    m.message.notification = judulIsi(data);
+    m.message.android.notification = {
+      channel_id: data.type === "sos" ? "sos" : "info",
+      sound: "default",
+      default_vibrate_timings: true,
+      visibility: "PUBLIC",
+      notification_priority: data.type === "sos" ? "PRIORITY_MAX" : "PRIORITY_HIGH",
+      tag: data.type + "-" + (data.sosId || data.id || "")
+    };
+  }
   if (env.SITE_URL && /^https:\/\//.test(env.SITE_URL)) m.message.webpush.fcm_options = { link: env.SITE_URL };
   try {
     const r = await fetch("https://fcm.googleapis.com/v1/projects/" + pid + "/messages:send", { method: "POST", headers: { Authorization: "Bearer " + at, "Content-Type": "application/json" }, body: JSON.stringify(m) });
@@ -145,7 +165,7 @@ async function kirim(req, env, cors) {
     next = (part + 1) * PER_PART < uniq.length ? part + 1 : null,
     data = { type: "sos", sosId: id, nama: String(f.nama || "Anggota").slice(0, 60), catatan: String(f.catatan || "").slice(0, 120) };
 
-  const hasil = await Promise.all(slice.map(t => fcm(pid, at, t.token, data, env).then(code => ({ t, code }))));
+  const hasil = await Promise.all(slice.map(t => fcm(pid, at, t, data, env).then(code => ({ t, code }))));
   const mati = hasil.filter(x => x.code === 404);
   await Promise.all(mati.slice(0, 8).map(x => fetch(base + "/pushtoken/" + encodeURIComponent(x.t.id), { method: "DELETE", headers: H })));
   const ok = hasil.filter(x => x.code >= 200 && x.code < 300).length;
@@ -194,7 +214,7 @@ async function kirimDaftar(req, env, cors) {
   const rows = (await r4.json()).filter(x => x.document).map(x => ({ id: x.document.name.split("/").pop(), ...dd(x.document) })),
     uniq = [...new Map(rows.filter(x => x.token).map(x => [x.token, x])).values()].slice(0, 40),
     data = { type: "daftar", k, id, jenis: k === "pendaftar" ? "baru" : String(f.jenis || "anggota").slice(0, 12), nama: String(f.nama || "").slice(0, 60) };
-  const hasil = await Promise.all(uniq.map(t => fcm(pid, at, t.token, data, env).then(code => ({ t, code }))));
+  const hasil = await Promise.all(uniq.map(t => fcm(pid, at, t, data, env).then(code => ({ t, code }))));
   const mati = hasil.filter(x => x.code === 404);
   await Promise.all(mati.slice(0, 8).map(x => fetch(base + "/pushtoken/" + encodeURIComponent(x.t.id), { method: "DELETE", headers: H })));
   const ok = hasil.filter(x => x.code >= 200 && x.code < 300).length;
@@ -268,7 +288,7 @@ async function kirimInfo(req, env, cors) {
     slice = k === "izin" ? uniq : uniq.slice(part * PER_PART, (part + 1) * PER_PART),
     next = k !== "izin" && (part + 1) * PER_PART < uniq.length ? part + 1 : null;
 
-  const hasil = await Promise.all(slice.map(t => fcm(pid, at, t.token, data, env).then(code => ({ t, code }))));
+  const hasil = await Promise.all(slice.map(t => fcm(pid, at, t, data, env).then(code => ({ t, code }))));
   const mati = hasil.filter(x => x.code === 404);
   await Promise.all(mati.slice(0, 8).map(x => fetch(base + "/pushtoken/" + encodeURIComponent(x.t.id), { method: "DELETE", headers: H })));
   const ok = hasil.filter(x => x.code >= 200 && x.code < 300).length;

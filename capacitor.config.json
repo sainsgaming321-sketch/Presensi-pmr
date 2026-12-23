@@ -5,5 +5,13 @@
   "backgroundColor": "#0a1730",
   "android": {
     "allowMixedContent": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound"
+      ]
+    }
   }
 }
