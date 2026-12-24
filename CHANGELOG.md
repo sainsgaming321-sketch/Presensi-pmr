@@ -2,6 +2,19 @@
 
 ## [Belum dirilis]
 
+## 2.70.1 — Logo Aurora Glass, menu bawah satu efek, splash besar
+
+- Logo aplikasi baru B Aurora Glass (pilihan Rann): aurora
+  biru/merah/indigo, lingkaran kaca gelap specular, palang merah
+  membulat, terbaca di ukuran kecil, tanpa simbol delta.
+  `public/logo-siaga.svg` dan `scripts/generate-logo.py`
+  diperbarui agar workflow APK menghasilkan ikon/splash baru.
+- Menu bawah satu efek saja: arc merah lama dan dot dihapus,
+  tersisa satu pill kaca meluncur mengikuti menu aktif.
+- Animasi masuk curtain+liquid dibesarkan proporsional
+  (logo min(68vw,280px), judul lebih besar), tetap elegan.
+
+
 ### Diperbaiki
 - **Tanya Materi & Sinkronkan teks dari aplikasi Android**: Worker `pmr-ai` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost`) pada semua endpoint (Tanya Materi dan `/sinkron-pdf`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya permintaan dari aplikasi Siaga Delta ditolak sehingga Tanya Materi menampilkan "Tidak bisa menghubungi AI" walau internet normal. Origin asing tetap ditolak. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku, APK tidak perlu diganti.
 
