@@ -23,33 +23,34 @@ def leaf(size,color):
     return im
 
 def logo(size,transparent=False,scale=1.0):
-    S=1024; im=Image.new('RGBA',(S,S),(0,0,0,0)) if transparent else bg(S,S)
-    # glow
-    glow=Image.new('RGBA',(S,S),(0,0,0,0)); gd=ImageDraw.Draw(glow)
-    gd.ellipse([S*.28,S*.28,S*.72,S*.72],fill=(255,90,40,90)); glow=glow.filter(ImageFilter.GaussianBlur(70)); im.alpha_composite(glow)
-    d=ImageDraw.Draw(im); cx=cy=S/2; R=S*.40*scale
-    # inner gold circle
-    d.ellipse([cx-R*.86,cy-R*.86,cx+R*.86,cy+R*.86],outline=GOLD+(255,),width=max(3,int(S*.004)))
-    # leaves ring 36
-    cols=[MAROON,GOLD2,RED,GOLD]
-    for i in range(36):
-        a=math.radians(i*10-90); x=cx+math.cos(a)*R; y=cy+math.sin(a)*R
-        ls=int(S*.105*scale); lf=leaf(ls,cols[i%4]).rotate(-math.degrees(a)-90,expand=True,resample=Image.BICUBIC)
-        im.alpha_composite(lf,(int(x-lf.width/2),int(y-lf.height/2)))
-    d=ImageDraw.Draw(im)
-    # isen dots
-    for i in range(12):
-        a=math.radians(i*30+15); x=cx+math.cos(a)*R*.76; y=cy+math.sin(a)*R*.76; r=S*.008
-        d.ellipse([x-r,y-r,x+r,y+r],fill=GOLD2+(255,))
-    # top flower
-    for i in range(5):
-        a=math.radians(i*72-90); x=cx+math.cos(a)*S*.028; y=cy-R+math.sin(a)*S*.028; r=S*.020
-        d.ellipse([x-r,y-r,x+r,y+r],fill=RED+(255,))
-    d.ellipse([cx-8,cy-R-8,cx+8,cy-R+8],fill=GOLD2+(255,))
-    # red cross rounded
-    w=S*.17*scale; l=S*.46*scale; rad=S*.035
-    d.rounded_rectangle([cx-w/2,cy-l/2,cx+w/2,cy+l/2],radius=rad,fill=RED+(255,))
-    d.rounded_rectangle([cx-l/2,cy-w/2,cx+l/2,cy+w/2],radius=rad,fill=RED+(255,))
+    """Logo B Aurora Glass: aurora biru/merah/indigo, lingkaran kaca
+    gelap specular, palang merah muda-merah membulat. Terbaca kecil,
+    tanpa simbol delta/segitiga."""
+    S=1024
+    im=Image.new('RGBA',(S,S),(0,0,0,0)) if transparent else Image.new('RGBA',(S,S),(11,21,48,255))
+    if not transparent:
+        # aurora blobs
+        for (cx,cy,r,col) in [(S*.15,S*.05,S*.75,(37,99,235,215)),(S*.9,S*.08,S*.7,(224,30,55,205)),(S*.5,S*1.05,S*.8,(124,92,255,215))]:
+            blob=Image.new('RGBA',(S,S),(0,0,0,0)); bd=ImageDraw.Draw(blob)
+            bd.ellipse([cx-r,cy-r,cx+r,cy+r],fill=col)
+            im.alpha_composite(blob.filter(ImageFilter.GaussianBlur(160)))
+        # diagonal liquid-glass highlight
+        hl=Image.new('RGBA',(S,S),(0,0,0,0)); hd=ImageDraw.Draw(hl)
+        hd.polygon([(S*.59,0),(S,0),(S*.47,S),(S*.12,S)],fill=(255,255,255,18))
+        im.alpha_composite(hl)
+    d=ImageDraw.Draw(im); cx=cy=S/2; R=S*.31*scale
+    # glass circle
+    d.ellipse([cx-R,cy-R,cx+R,cy+R],fill=(10,16,34,205),outline=(255,255,255,140),width=max(3,int(S*.006)))
+    # specular arc top
+    d.arc([cx-R*.84,cy-R*.84,cx+R*.84,cy+R*.84],start=200,end=340,fill=(255,255,255,215),width=max(4,int(S*.010)))
+    # red cross rounded, gradient simulated by two-tone overlay
+    w=S*.164*scale; l=S*.414*scale; rad=S*.039
+    d.rounded_rectangle([cx-w/2,cy-l/2,cx+w/2,cy+l/2],radius=rad,fill=(224,30,55,255))
+    d.rounded_rectangle([cx-l/2,cy-w/2,cx+l/2,cy+w/2],radius=rad,fill=(224,30,55,255))
+    hl2=Image.new('RGBA',(S,S),(0,0,0,0)); h2=ImageDraw.Draw(hl2)
+    h2.polygon([(cx-w/2,cy-l/2),(cx+w/2,cy-l/2),(cx-w/2,cy+l/2)],fill=(251,77,109,120))
+    h2.polygon([(cx-l/2,cy-w/2),(cx+l/2,cy-w/2),(cx-l/2,cy+w/2)],fill=(251,77,109,90))
+    im.alpha_composite(hl2)
     return im.resize((size,size),Image.LANCZOS)
 
 def save(im,path):
