@@ -7,6 +7,13 @@
 
 ## 2.70.0 — Animasi curtain-liquid + layout rapi, efek lama utuh, warna Gen Z
 
+- Bahasa efek aplikasi viral (liquid glass): specular edge dan
+  highlight halus di kartu/hero/modal, floating pill menu bawah
+  dengan indikator aktif meluncur, press morph lembut, transisi
+  satu easing cubic-bezier(.22,1,.36,1) 150-350ms fade+blur kecil
+  tanpa bounce. Efek lama (aurora, glass beranda, toggle
+  matahari-bulan bersinar, api streak, ripple) tetap utuh; blur
+  terukur di aplikasi agar tidak glitch.
 - Efek lama dipastikan utuh seperti sebelumnya: aurora, glass beranda,
   toggle matahari-bulan sabit bersinar, api streak, press/ripple,
   menu bawah kaca. Bagian yang sempat dikecilkan paket layout

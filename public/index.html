@@ -1195,6 +1195,53 @@ button:active{transform:scale(.97)}
 .sp-tirai-kanan{background:linear-gradient(260deg,#22050f 0%,#4a0a1e 55%,#6d1230 100%)}
 @media (prefers-reduced-motion:reduce){body:not(.authbg)::before,.fresh>*,.modal-panel,.idm,.crop-box,.padbox{animation:none!important}.tema-knob{transition:none!important}}
 }
+
+/* ===== Paket 22: bahasa efek aplikasi viral (liquid glass) =====
+   Inspirasi umum Auvalys (floating pill, frosted glass, kartu
+   melayang) & SmoothCam (liquid glass, specular highlight, pill
+   meluncur) — tanpa meniru aset/brand mereka. Efek lama tetap:
+   aurora, glass beranda, toggle matahari-bulan bersinar, api
+   streak, ripple. Transisi satu easing lembut ala transitions.dev
+   cubic-bezier(.22,1,.36,1), 150-350ms, fade+blur kecil, tanpa
+   bounce/gooey/confetti/tilt. Performa Poco: blur terukur seperti
+   2.66.2 (app 10-12px), aurora statis di aplikasi, gerak hanya
+   transform/opacity/filter kecil. */
+@media screen{
+:root{--ease:cubic-bezier(.22,1,.36,1);--spec:rgba(255,255,255,.85);--spec2:rgba(255,255,255,.28)}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--spec:rgba(255,255,255,.34);--spec2:rgba(255,255,255,.10)}}
+:root[data-theme="dark"]{--spec:rgba(255,255,255,.34);--spec2:rgba(255,255,255,.10)}
+/* Liquid glass: specular edge atas + highlight diagonal halus */
+:where(body:not(.authbg)) :is(.card,.today,.hglass,.glass-card),.modal-panel,.idm,.crop-box,.padbox{background-image:linear-gradient(160deg,var(--spec2),transparent 42%),linear-gradient(115deg,transparent 55%,color-mix(in srgb,var(--blue) 7%,transparent) 78%,color-mix(in srgb,var(--pur) 6%,transparent));box-shadow:inset 0 1px 0 var(--spec),inset 0 -1px 0 color-mix(in srgb,var(--ink) 6%,transparent),inset 1px 0 0 var(--spec2),0 14px 34px rgba(15,27,51,.12)}
+.hero{background-image:radial-gradient(120% 150% at 0% 0%,rgba(224,30,55,.22),transparent 62%),radial-gradient(90% 120% at 100% 0%,rgba(124,92,255,.16),transparent 60%),linear-gradient(160deg,var(--spec2),transparent 45%);box-shadow:inset 0 1px 0 var(--spec),inset 0 -1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 18px 40px rgba(11,21,48,.16)}
+.tile{background-image:linear-gradient(160deg,var(--spec2),transparent 48%);box-shadow:inset 0 1px 0 var(--spec),0 8px 20px rgba(15,27,51,.08)}
+/* Floating pill nav: specular + indikator pill meluncur 250ms */
+#bnav .bn-glass{box-shadow:inset 0 1px 0 var(--spec),inset 0 -1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 18px 40px rgba(11,21,48,.22)}
+#bnav .bn-pill{position:absolute;top:9px;left:0;width:58px;height:40px;border-radius:999px;background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 20%,transparent),color-mix(in srgb,var(--pur) 14%,transparent));border:1px solid color-mix(in srgb,var(--brand) 26%,transparent);box-shadow:inset 0 1px 0 var(--spec),0 6px 16px color-mix(in srgb,var(--brand) 22%,transparent);opacity:0;will-change:transform}
+#bnav .bn .bi{transition:transform .25s var(--ease),color .2s ease}
+#bnav .bn.on .bi{transform:scale(1.08)}
+#bnav .bn:active{scale:.94;transition-duration:.08s}
+/* Transisi transitions.dev: page geser+fade+blur, list stagger */
+@keyframes pageIn22{from{opacity:0;transform:translate3d(0,8px,0);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+.fresh>*{animation:pageIn22 .25s var(--ease) backwards}
+.fresh>*:nth-child(2){animation-delay:.04s}.fresh>*:nth-child(3){animation-delay:.08s}.fresh>*:nth-child(4){animation-delay:.12s}.fresh>*:nth-child(5){animation-delay:.16s}.fresh>*:nth-child(6){animation-delay:.2s}.fresh>*:nth-child(7){animation-delay:.24s}.fresh>*:nth-child(8){animation-delay:.28s}
+.fresh>.hero,.fresh>.tabwrap{animation:none}
+html.dalam-app .fresh>*{filter:none}
+/* Modal scale .96 fade; sheet naik */
+@keyframes modalIn22{from{opacity:0;transform:scale(.96) translateY(6px);filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)}}
+.modal-panel,.idm,.crop-box,.padbox{animation:modalIn22 .25s var(--ease) both}
+.mp{animation:sheetIn22 .35s var(--ease) both}
+@keyframes sheetIn22{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+/* Press morph: tombol .97 cepat, kartu/tile .98 */
+button{transition:background .2s ease,border-color .2s ease,transform .15s var(--ease),filter .2s ease,box-shadow .2s ease}
+button:active{transform:scale(.97);transition-duration:.08s}
+.tile:active,.mi:active{transform:scale(.98);transition-duration:.08s}
+/* Toggle: ikon swap scale/blur/rotasi kecil, glow lama tetap */
+.tema-ic{transition:opacity .25s var(--ease),transform .25s var(--ease),filter .25s var(--ease),color .25s ease}
+.tema-pill[data-gelap="true"] .tema-sun{transform:translateY(-50%) scale(.82) rotate(-24deg)}
+.tema-pill:not([data-gelap="true"]) .tema-moon{transform:translateY(-50%) scale(.82) rotate(24deg)}
+.tema-pill[data-gelap="true"] .tema-moon{transform:translateY(-50%)}
+@media (prefers-reduced-motion:reduce){.fresh>*,.modal-panel,.idm,.crop-box,.padbox,.mp{animation:none!important}#bnav .bn .bi,.tema-ic,button{transition:none!important}}
+}
 </style>
 </head>
 <body>
@@ -3139,7 +3186,7 @@ function bnavPath(W,H,cx,t){const yb=H-2.6,yt=yb-(yb-4)*t,R=H/2,hw=Math.max(16,M
  return `M ${f(x0)} ${f(yb)} H ${f(a)} C ${f(a+hw*.52)} ${f(yb)} ${f(cx-hw*.6)} ${f(yt)} ${f(cx)} ${f(yt)} C ${f(cx+hw*.6)} ${f(yt)} ${f(b-hw*.52)} ${f(yb)} ${f(b)} ${f(yb)} H ${f(x1)}`}
 function bnavPaint(){const sv=bnav.querySelector(".bn-svg");if(!sv)return;const W=bnav.clientWidth,H=bnav.clientHeight;if(!W)return;
  sv.setAttribute("viewBox",`0 0 ${W} ${H}`);const g=sv.querySelector("linearGradient");if(g){g.setAttribute("x2",W)}
- sv.querySelector(".bn-arc").setAttribute("d",bnavPath(W,H,bnS.cx,bnS.t))}
+ sv.querySelector(".bn-arc").setAttribute("d",bnavPath(W,H,bnS.cx,bnS.t));const pl=bnav.querySelector(".bn-pill");if(pl){pl.style.transform=`translate3d(${(bnS.cx-29).toFixed(1)}px,0,0) scaleX(${(0.86+0.14*bnS.t).toFixed(3)})`;pl.style.opacity=bnS.t.toFixed(2)}}
 function bnavMove(){const on=bnav.querySelector(".bn.on"),W=bnav.clientWidth;if(!W)return;
  const tx=on?on.offsetLeft+on.offsetWidth/2:bnS.cx,tt=on?1:0;
  if(!bnHas){bnS={cx:tx,t:tt};bnHas=true;bnavPaint();return}
@@ -3154,7 +3201,7 @@ function bnavDraw(){const P=st.role==="pengurus",on=(P||(st.role==="anggota"&&!M
  it=(k,i,t)=>`<button class="bn${cur===k?" on":""}" data-v="${k}" aria-label="${t}"${cur===k?' aria-current="page"':""}><span class="bi">${IC[i]}</span><i class="dt"></i><span class="bl">${t}</span>${k==="presensi"&&pz?`<i class="bg">${pz}</i>`:""}</button>`,
  items=P?it("home","home","Beranda")+it("presensi","presensi","Presensi")+it("scan","scan","Scan QR")+it("kas","kas","Kas")+it("menu","menu","Menu")
   :it("home","home","Beranda")+it("riw","clock","Riwayat")+it("lib","lib","Perpustakaan")+it("menu","menu","Menu");
- bnav.innerHTML=`<div class="bn-glass"><svg class="bn-svg" aria-hidden="true"><defs><linearGradient id="bng" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="360" y2="0"><stop offset="0" style="stop-color:var(--teal);stop-opacity:0"/><stop offset=".16" style="stop-color:var(--teal);stop-opacity:1"/><stop offset=".84" style="stop-color:var(--teal);stop-opacity:1"/><stop offset="1" style="stop-color:var(--teal);stop-opacity:0"/></linearGradient></defs><path class="bn-arc"/></svg></div><div class="bn-row">${items}</div>`;
+ bnav.innerHTML=`<div class="bn-glass"><i class="bn-pill" aria-hidden="true"></i><svg class="bn-svg" aria-hidden="true"><defs><linearGradient id="bng" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="360" y2="0"><stop offset="0" style="stop-color:var(--teal);stop-opacity:0"/><stop offset=".16" style="stop-color:var(--teal);stop-opacity:1"/><stop offset=".84" style="stop-color:var(--teal);stop-opacity:1"/><stop offset="1" style="stop-color:var(--teal);stop-opacity:0"/></linearGradient></defs><path class="bn-arc"/></svg></div><div class="bn-row">${items}</div>`;
  bnavPaint();bnavMove()}
 /* Jika ada elemen lain (mis. panel "Powered by Netlify") yang menutupi menu bawah, menu diangkat otomatis. */
 function bnavCek(){if(bnav.hidden)return;bnav.classList.remove("lift");document.body.classList.remove("navlift");
