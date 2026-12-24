@@ -5,24 +5,22 @@
 ### Diperbaiki
 - **Tanya Materi & Sinkronkan teks dari aplikasi Android**: Worker `pmr-ai` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost`) pada semua endpoint (Tanya Materi dan `/sinkron-pdf`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya permintaan dari aplikasi Siaga Delta ditolak sehingga Tanya Materi menampilkan "Tidak bisa menghubungi AI" walau internet normal. Origin asing tetap ditolak. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku, APK tidak perlu diganti.
 
-## 2.70.0 — Fondasi UI shadcn + animasi masuk curtain-liquid minimal
+## 2.70.0 — Animasi curtain-liquid + layout rapi, warna & efek lama tetap
 
-- Fondasi tampilan pindah ke pola **shadcn/ui** yang diterapkan secara
-  setia di CSS vanilla existing (aplikasi tetap tanpa framework/build):
-  design tokens neutral/zinc (background, foreground, card, popover,
-  primary, secondary, muted, accent, destructive, border, input, ring),
-  radius dan tipografi sistem yang tenang, pola button/card/input/
-  badge/separator/sheet/dialog/tabs/bottom nav shadcn, focus ring, dan
-  shadow sangat halus. Aurora, glass, dan gradient ramai dimatikan;
-  navy/marun/emas tinggal aksen kecil identitas PMR Delta. Terang dan
-  gelap sama-sama netral dan terbaca.
-- Animasi masuk direvisi betul-betul minimal: latar netral gelap, dua
-  panel curtain polos membuka dengan easing natural, satu liquid edge
-  sangat tipis mengikuti tepi curtain, logo palang + sulur kecil
-  muncul fade/scale halus, teks sederhana. Tanpa glow, bunga, blob,
-  aurora, partikel, atau bar. Total sekitar 2,05 detik; mode gerak
-  dikurangi menampilkan logo tenang tanpa curtain, splash tetap tidak
-  menutupi cetakan.
+- Koreksi arah desain: warna dan efek lama Siaga Delta **tetap
+  diadakan** — navy premium, marun, emas, aurora, glass premium, dan
+  sulur daun adalah fondasinya, tidak diganti netral polos.
+- Dari shadcn/ui hanya diambil kerapihannya: design tokens yang
+  memetakan warna lama, spacing/radius/border konsisten, hierarki
+  judul tenang, pola button/card/input/badge/dialog/bottom nav
+  seragam, dan focus ring. Efek lama dipertahankan tetapi dirapikan
+  dan dibuat soft, tidak rame.
+- Animasi masuk curtain + liquid memakai warna lama: tirai navy dan
+  marun membuka simetris dengan easing natural, liquid edge tipis
+  marun-emas mengikuti tepi tirai, logo palang + sulur muncul tenang,
+  teks SIAGA DELTA. Tanpa blob, partikel, atau ornamen bertumpuk.
+  Total sekitar 2,05 detik; mode gerak dikurangi menampilkan logo
+  tenang tanpa curtain, splash tetap tidak menutupi cetakan.
 - Fungsi, data, Firestore rules, dan Worker tidak berubah.
 
 
