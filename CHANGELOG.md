@@ -5,6 +5,43 @@
 ### Diperbaiki
 - **Tanya Materi & Sinkronkan teks dari aplikasi Android**: Worker `pmr-ai` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost`) pada semua endpoint (Tanya Materi dan `/sinkron-pdf`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya permintaan dari aplikasi Siaga Delta ditolak sehingga Tanya Materi menampilkan "Tidak bisa menghubungi AI" walau internet normal. Origin asing tetap ditolak. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku, APK tidak perlu diganti.
 
+## 2.70.0 — Animasi curtain-liquid + layout rapi, efek lama utuh, warna Gen Z
+
+- Bahasa efek aplikasi viral (liquid glass): specular edge dan
+  highlight halus di kartu/hero/modal, floating pill menu bawah
+  dengan indikator aktif meluncur, press morph lembut, transisi
+  satu easing cubic-bezier(.22,1,.36,1) 150-350ms fade+blur kecil
+  tanpa bounce. Efek lama (aurora, glass beranda, toggle
+  matahari-bulan bersinar, api streak, ripple) tetap utuh; blur
+  terukur di aplikasi agar tidak glitch.
+- Efek lama dipastikan utuh seperti sebelumnya: aurora, glass beranda,
+  toggle matahari-bulan sabit bersinar, api streak, press/ripple,
+  menu bawah kaca. Bagian yang sempat dikecilkan paket layout
+  dikembalikan persis; layout saja yang dirapikan fondasi shadcn.
+- Warna disegarkan modern Gen Z tanpa kehilangan identitas: navy
+  segar, merah hidup, sentuhan indigo dan emas tipis, aurora soft,
+  kontras terjaga terang/gelap.
+- Transisi UI modern: pindah menu fade-slide halus, modal scale-fade,
+  press feedback, stagger sangat halus, easing natural 180-320ms,
+  menghormati reduced-motion.
+
+- Koreksi arah desain: warna dan efek lama Siaga Delta **tetap
+  diadakan** — navy premium, marun, emas, aurora, glass premium, dan
+  sulur daun adalah fondasinya, tidak diganti netral polos.
+- Dari shadcn/ui hanya diambil kerapihannya: design tokens yang
+  memetakan warna lama, spacing/radius/border konsisten, hierarki
+  judul tenang, pola button/card/input/badge/dialog/bottom nav
+  seragam, dan focus ring. Efek lama dipertahankan tetapi dirapikan
+  dan dibuat soft, tidak rame.
+- Animasi masuk curtain + liquid memakai warna lama: tirai navy dan
+  marun membuka simetris dengan easing natural, liquid edge tipis
+  marun-emas mengikuti tepi tirai, logo palang + sulur muncul tenang,
+  teks SIAGA DELTA. Tanpa blob, partikel, atau ornamen bertumpuk.
+  Total sekitar 2,05 detik; mode gerak dikurangi menampilkan logo
+  tenang tanpa curtain, splash tetap tidak menutupi cetakan.
+- Fungsi, data, Firestore rules, dan Worker tidak berubah.
+
+
 ## 2.69.2 — Teks materi penuh tanpa terpotong (chunk)
 
 - Sinkronkan teks kini menyimpan **seluruh** teks PDF per bagian
