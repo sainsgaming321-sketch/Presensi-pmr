@@ -5,6 +5,18 @@
 ### Diperbaiki
 - **Tanya Materi & Sinkronkan teks dari aplikasi Android**: Worker `pmr-ai` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost`) pada semua endpoint (Tanya Materi dan `/sinkron-pdf`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya permintaan dari aplikasi Siaga Delta ditolak sehingga Tanya Materi menampilkan "Tidak bisa menghubungi AI" walau internet normal. Origin asing tetap ditolak. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku, APK tidak perlu diganti.
 
+## 2.70.0 — Animasi masuk curtain + liquid
+
+- Layar masuk Siaga Delta kini membuka seperti tirai premium: dua panel
+  navy dan marun berlipat dengan tepi emas membuka simetris dari tengah,
+  gelombang liquid marun-emas-biru naik dari bawah, blob kaca lembut
+  mengembang, lalu logo palang merah dengan sulur daun batik tumbuh
+  membentuk lingkaran dari permukaan liquid, disusul teks SIAGA DELTA dan
+  PMR DELTA · SMAN 8 KABUPATEN TANGERANG. Total sekitar 2,6 detik, hanya
+  transform/opacity agar ringan di WebView dan tidak memicu glitch;
+  mode gerak dikurangi menampilkan logo tenang tanpa tirai/liquid, dan
+  splash tetap tidak menutupi cetakan.
+
 ## 2.69.2 — Teks materi penuh tanpa terpotong (chunk)
 
 - Sinkronkan teks kini menyimpan **seluruh** teks PDF per bagian
