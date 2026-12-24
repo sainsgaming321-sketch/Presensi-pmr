@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.72.1 — Pill menu bawah terlihat, menu fitur tidak dobel
+
+- **Akar bug pill**: `bnavPaint` berhenti karena menunggu elemen arc
+  SVG yang sudah tidak dirender, sehingga pill selamanya transparan
+  dan yang terlihat hanya kurva/dot lama. Arc/kurva/dot kini dihapus
+  total dari CSS dan JS; satu-satunya indikator menu bawah adalah
+  pill merah-ungu meluncur yang lebih besar dan jelas di mode terang
+  maupun gelap, kontras tidak menyatu dengan latar.
+- **Menu fitur tidak dobel**: tiap fitur satu pintu saja. Pencarian
+  global dan Mode fokus hanya dari tile Beranda; profil hidup
+  menyatu di menu Profil saya (kartu bagikan + tema musiman tetap
+  ada di sana); bar pintasan cepat Beranda dan entri dobel di menu
+  samping dihapus. Fitur lama tidak berubah.
+
 ## 2.72.0 — Paket Unggul: widget, fokus, gesture, musiman, profil hidup, cari
 
 - **Widget Android layar utama**: jadwal latihan berikutnya, streak, dan
