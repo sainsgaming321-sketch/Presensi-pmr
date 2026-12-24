@@ -71,7 +71,7 @@ self.addEventListener("notificationclick",e=>{
    Satu-satunya service worker aplikasi. Handler push/notificationclick di atas tidak diubah.
    Nama cache HARUS sama dengan CACHE_APP di skrip awal index.html dan nomor versi aplikasi
    (scripts/bump-version.sh dan scripts/check.py menjaganya). */
-const CACHE = "pmr-v2.71.3";
+const CACHE = "pmr-v2.72.0";
 const SCOPE = self.registration.scope;
 const SHELL = ["index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "vendor/firebase-app.js", "vendor/firebase-auth.js", "vendor/firebase-firestore.js", "vendor/firebase-messaging.js", "vendor/firebase-app-compat.js", "vendor/firebase-messaging-compat.js", "vendor/qrcode.min.js"];
 const NET_ONLY = /\/(version\.json|push-config\.js)$/;

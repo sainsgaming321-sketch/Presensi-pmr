@@ -3,7 +3,9 @@ package id.sch.delta.siaga;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
@@ -13,9 +15,38 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Plugin widget harus didaftarkan sebelum super.onCreate
+        // agar jembatan Capacitor mengenalnya (aturan Capacitor).
+        registerPlugin(SiagaWidgetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         buatKanalNotifikasi();
+        tangkapTujuanWidget(getIntent());
+        SiagaWidgetProvider.perbaruiSemua(this);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        tangkapTujuanWidget(intent);
+    }
+
+    /**
+     * Ketukan widget membuka aplikasi dengan data siaga://widget/sos
+     * atau siaga://widget/absen. Tujuannya dititipkan ke plugin dan
+     * dibaca aplikasi (ambilTujuan) setelah siap/login, sekali saja.
+     */
+    private void tangkapTujuanWidget(Intent intent) {
+        if (intent == null) return;
+        Uri data = intent.getData();
+        if (data == null || !"siaga".equals(data.getScheme())) return;
+        String jalur = data.getPath();
+        if ("/sos".equals(jalur)) {
+            SiagaWidgetPlugin.tujuanTertunda = "sos";
+        } else if ("/absen".equals(jalur)) {
+            SiagaWidgetPlugin.tujuanTertunda = "absen";
+        }
     }
 
     /**

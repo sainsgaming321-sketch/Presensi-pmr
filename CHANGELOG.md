@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.72.0 — Paket Unggul: widget, fokus, gesture, musiman, profil hidup, cari
+
+- **Widget Android layar utama**: jadwal latihan berikutnya, streak, dan
+  tombol SOS yang membuka aplikasi langsung ke form SOS. Data ditulis
+  aplikasi ke shared preferences (plugin native `SiagaWidget`) setiap
+  aplikasi dibuka/data berubah; widget menampilkan data terakhir,
+  bukan realtime. Ketuk badan widget membuka Presensi/Beranda.
+- **Mode fokus latihan**: layar khusus timer (15/30/45/60 menit,
+  mulai/jeda/ulangi), daftar hadir cepat dengan cari + saring
+  hadir/belum, tombol SOS besar, dan tombol keluar yang jelas.
+- **Pintasan gesture**: geser kiri/kanan berpindah menu bawah, tarik ke
+  bawah menyegarkan data dengan animasi sulur, tahan lama tombol SOS
+  membuka konfirmasi kirim cepat. Gesture tidak jalan saat mengetik,
+  di modal/overlay, atau di area gulir mendatar.
+- **Tema musiman PMR**: banner sulur HUT PMI 17 September, Hari Palang
+  Merah Sedunia 8 Mei, HUT RI, dan hari besar lain; Ramadhan hanya
+  aktif bila rentang tanggal diatur sendiri dari pengumuman resmi
+  (tidak ditebak). Bisa dimatikan dan banner bisa ditutup.
+- **Profil anggota hidup**: foto, badge, streak, piagam, dan riwayat
+  dalam satu kartu; bisa dibagikan sebagai gambar PNG (canvas).
+- **Pencarian global**: anggota, materi, kegiatan, agenda, dan
+  pengumuman sesuai hak akses — anggota hanya menemukan dirinya,
+  materi hanya bila perpustakaan boleh dibuka.
+- Tanpa perubahan Firestore rules/Worker dan tanpa koleksi baru.
+  Efek lama utuh: aurora/nebula, glass, liquid-glass prism, toggle
+  matahari-bulan sabit, streak flame, ripple, dynamic island pill,
+  menu bawah satu pill kontras, splash curtain+liquid Logo B, dan
+  kanal notifikasi `sos_v4`/`info_v4`.
+
 ## 2.71.3 — Menu bawah kontras, satu animasi pill
 
 - Menu bawah tidak lagi menyatu dengan mode tampilan: di mode terang

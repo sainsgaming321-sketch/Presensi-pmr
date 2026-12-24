@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palang merah membulat di lingkaran kaca, mengikuti Logo B. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#12264D"
+        android:pathData="M24,2a22,22 0 1,0 0.001,0z" />
+    <path
+        android:fillColor="#E01E37"
+        android:pathData="M20,10h8v10h10v8H28v10h-8V28H10v-8h10z" />
+</vector>
