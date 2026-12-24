@@ -5,24 +5,26 @@
 ### Diperbaiki
 - **Tanya Materi & Sinkronkan teks dari aplikasi Android**: Worker `pmr-ai` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost`) pada semua endpoint (Tanya Materi dan `/sinkron-pdf`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya permintaan dari aplikasi Siaga Delta ditolak sehingga Tanya Materi menampilkan "Tidak bisa menghubungi AI" walau internet normal. Origin asing tetap ditolak. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku, APK tidak perlu diganti.
 
-## 2.70.0 — Animasi masuk curtain + liquid soft + layout rapi
+## 2.70.0 — Fondasi UI shadcn + animasi masuk curtain-liquid minimal
 
-- Layar masuk Siaga Delta kini membuka lebih elegan dan soft: satu tirai
-  navy sangat gelap membuka perlahan dan simetris dari tengah, satu
-  gelombang liquid tipis marun dengan garis emas halus di bawah, lalu logo
-  palang merah dengan sulur daun batik muncul tenang, disusul teks
-  SIAGA DELTA dan PMR DELTA · SMAN 8 KABUPATEN TANGERANG. Elemen, warna,
-  dan gerakan sengaja dikurangi agar tidak ramai. Total sekitar 2,35
-  detik, hanya transform/opacity agar ringan di WebView dan tidak memicu
-  glitch; mode gerak dikurangi menampilkan logo tenang tanpa
-  tirai/liquid, dan splash tetap tidak menutupi cetakan.
-- Layout aplikasi dirapikan dengan arah design system Google Stitch:
-  jarak konsisten 4/8/12/16/24, radius dan bayangan seragam, hierarki
-  judul/subjudul lebih tenang, kartu tidak terlalu padat, grid menu
-  sejajar, tombol dan kolom isian setinggi konsisten, serta padding aman
-  dari menu bawah dan tombol SOS. Glass premium dipertahankan lebih soft
-  dan latar aurora dikurangi agar tidak ramai. Fungsi dan data tidak
-  berubah.
+- Fondasi tampilan pindah ke pola **shadcn/ui** yang diterapkan secara
+  setia di CSS vanilla existing (aplikasi tetap tanpa framework/build):
+  design tokens neutral/zinc (background, foreground, card, popover,
+  primary, secondary, muted, accent, destructive, border, input, ring),
+  radius dan tipografi sistem yang tenang, pola button/card/input/
+  badge/separator/sheet/dialog/tabs/bottom nav shadcn, focus ring, dan
+  shadow sangat halus. Aurora, glass, dan gradient ramai dimatikan;
+  navy/marun/emas tinggal aksen kecil identitas PMR Delta. Terang dan
+  gelap sama-sama netral dan terbaca.
+- Animasi masuk direvisi betul-betul minimal: latar netral gelap, dua
+  panel curtain polos membuka dengan easing natural, satu liquid edge
+  sangat tipis mengikuti tepi curtain, logo palang + sulur kecil
+  muncul fade/scale halus, teks sederhana. Tanpa glow, bunga, blob,
+  aurora, partikel, atau bar. Total sekitar 2,05 detik; mode gerak
+  dikurangi menampilkan logo tenang tanpa curtain, splash tetap tidak
+  menutupi cetakan.
+- Fungsi, data, Firestore rules, dan Worker tidak berubah.
+
 
 ## 2.69.2 — Teks materi penuh tanpa terpotong (chunk)
 
