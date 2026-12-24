@@ -2,6 +2,16 @@
 
 ## [Belum dirilis]
 
+## 2.71.0 — Efek viral benar-benar terlihat
+
+- Root cause efek Paket 22 tidak terasa di Poco diperbaiki:
+  specular/kartu/aurora/pill yang terlalu tipis diperkuat.
+  Liquid glass refraction + prism/chromatic edge, frosted blur
+  terukur elemen besar, floating pill nav morph satu efek,
+  dynamic island status pill mengembang saat pindah menu,
+  nebula hero/login, press liquid morph, transisi blur-slide.
+  Toggle matahari-bulan bersinar dan efek lama tetap utuh.
+
 ## 2.70.1 — Logo Aurora Glass, menu bawah satu efek, splash besar
 
 - Logo aplikasi baru B Aurora Glass (pilihan Rann): aurora

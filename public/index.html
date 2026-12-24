@@ -1252,6 +1252,58 @@ button:active{transform:scale(.97);transition-duration:.08s}
 @media (prefers-reduced-motion:reduce){.sp-tirai{display:none!important}.sp-in{animation:none}}
 }
 
+
+/* ===== Paket 24: efek viral BENAR-BENAR terlihat (2.71.0) =====
+   Root cause Paket 22 tidak terasa di Poco: specular alpha .28/.10
+   terlalu tipis, kartu tema terang nyaris putih solid (.82-.92),
+   aurora alpha .08-.14 dan statis di aplikasi, pill nav hanya
+   20% brand transparan, filter blur halaman dimatikan di app.
+   Perbaikan: efek diperkuat lewat gradasi/bayangan (murah di GPU,
+   anti glitch blok hitam), blur tetap terukur 12-16px elemen besar.
+   Bahasa Nebula Touch (nebula kosmik), Auvalys (floating/dynamic
+   pill, frosted), SmoothCam (liquid glass refraction, prism edge)
+   tanpa meniru aset/brand. Efek lama tetap: toggle bersinar,
+   flame, ripple, nav SATU pill saja. */
+@media screen{
+body:not(.authbg)::before{background:
+ radial-gradient(1.5px 1.5px at 12% 18%,rgba(255,255,255,.9),transparent 60%),
+ radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.8),transparent 60%),
+ radial-gradient(1.5px 1.5px at 62% 34%,rgba(190,220,255,.9),transparent 60%),
+ radial-gradient(1px 1px at 28% 58%,rgba(255,255,255,.7),transparent 60%),
+ radial-gradient(1.5px 1.5px at 88% 66%,rgba(255,210,225,.85),transparent 60%),
+ radial-gradient(1px 1px at 44% 84%,rgba(255,255,255,.75),transparent 60%),
+ radial-gradient(58vmax 58vmax at 2% -4%,rgba(224,30,55,.30),transparent 62%),
+ radial-gradient(54vmax 54vmax at 104% 14%,rgba(37,99,235,.28),transparent 62%),
+ radial-gradient(48vmax 48vmax at 84% 104%,rgba(124,92,255,.24),transparent 64%),
+ radial-gradient(36vmax 36vmax at 4% 98%,rgba(34,211,238,.16),transparent 64%)}
+@media (prefers-reduced-motion:no-preference){body:not(.authbg)::before{animation:gdrift 26s ease-in-out infinite alternate}}
+html.dalam-app body:not(.authbg)::before{animation:gdrift 26s ease-in-out infinite alternate;will-change:transform}
+:where(body:not(.authbg)) :is(.card,.today,.hglass,.glass-card),.modal-panel,.idm,.crop-box,.padbox{
+ background-color:color-mix(in srgb,var(--surface) 58%,transparent);
+ background-image:linear-gradient(155deg,rgba(255,255,255,.55),transparent 40%),linear-gradient(115deg,transparent 52%,rgba(34,211,238,.14) 74%,rgba(224,30,55,.12) 92%);
+ border:1px solid rgba(255,255,255,.65);
+ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 1.5px 0 0 rgba(34,211,238,.35),inset -1.5px 0 0 rgba(224,30,55,.28),inset 0 -1px 0 rgba(255,255,255,.35),0 18px 40px rgba(11,21,48,.18)}
+:root[data-theme="dark"] :where(body:not(.authbg)) :is(.card,.today,.hglass,.glass-card),:root[data-theme="dark"] .modal-panel{background-color:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 1.5px 0 0 rgba(34,211,238,.4),inset -1.5px 0 0 rgba(251,77,109,.38),0 18px 40px rgba(0,0,0,.45)}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) :where(body:not(.authbg)) :is(.card,.today,.hglass,.glass-card){background-color:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}}
+.hero{position:relative;overflow:hidden;background-image:radial-gradient(90% 140% at 0% 0%,rgba(224,30,55,.38),transparent 60%),radial-gradient(80% 120% at 100% 0%,rgba(124,92,255,.34),transparent 62%),radial-gradient(70% 110% at 70% 115%,rgba(34,211,238,.26),transparent 62%),linear-gradient(155deg,rgba(255,255,255,.5),transparent 42%);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 1.5px 0 0 rgba(34,211,238,.4),inset -1.5px 0 0 rgba(224,30,55,.32),0 22px 46px rgba(11,21,48,.22)}
+.tile{background-color:color-mix(in srgb,var(--surface) 62%,transparent);background-image:linear-gradient(155deg,rgba(255,255,255,.55),transparent 45%),linear-gradient(120deg,transparent 60%,rgba(124,92,255,.14));border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(34,211,238,.3),0 12px 26px rgba(11,21,48,.14)}
+.tile .tic{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 8px 18px rgba(11,21,48,.18)}
+html.dalam-app :is(main>.card,.hero,.hglass,.glass-card,.header-glass,.modal-panel,.mp,.tvtop,#bnav .bn-glass){-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7)}
+#bnav .bn-glass{background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 1.5px 0 0 rgba(34,211,238,.4),inset -1.5px 0 0 rgba(224,30,55,.34),0 22px 46px rgba(11,21,48,.28)}
+#bnav .bn-pill{top:7px;height:44px;width:62px;background:linear-gradient(150deg,rgba(251,77,109,.92),rgba(224,30,55,.88) 45%,rgba(124,92,255,.9));border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -6px 12px rgba(90,0,40,.35),0 10px 24px rgba(224,30,55,.5),0 0 22px rgba(251,77,109,.55)}
+#bnav .bn.on{color:#fff}#bnav .bn.on .bl{color:#fff;text-shadow:0 1px 6px rgba(90,0,40,.45)}
+#bnav .bn.on .bi{transform:scale(1.14) translateY(-1px);filter:drop-shadow(0 2px 6px rgba(90,0,40,.5))}
+#dynpill{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));z-index:97;transform:translate(-50%,-16px) scale(.7);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:linear-gradient(150deg,rgba(16,26,51,.92),rgba(58,22,38,.92));color:#fff;font-size:.82rem;font-weight:750;letter-spacing:.02em;border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 16px 36px rgba(11,21,48,.4),0 0 24px rgba(124,92,255,.35);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+#dynpill.tampil{transform:translate(-50%,0) scale(1);opacity:1}
+#dynpill .dp-dot{width:8px;height:8px;border-radius:50%;background:#fb4d6d;box-shadow:0 0 10px #fb4d6d}
+button:active{transform:scale(.955)}
+.tile:active,.mi:active{transform:scale(.965)}
+.primary{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 12px 28px rgba(224,30,55,.42)}
+html.dalam-app .fresh>*{animation:pageIn22 .3s cubic-bezier(.22,1,.36,1) backwards}
+@media (prefers-reduced-motion:reduce){body:not(.authbg)::before,html.dalam-app body:not(.authbg)::before{animation:none!important}#dynpill{transition:none!important}.fresh>*{animation:none!important}}
+@media print{#dynpill{display:none!important}}
+}
+
 </style>
 </head>
 <body>
@@ -1261,7 +1313,7 @@ button:active{transform:scale(.97);transition-duration:.08s}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.70.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.71.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1406,7 +1458,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.70.1",PEMBUAT="Rannsky";
+const VERSI="2.71.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -3183,7 +3235,9 @@ function idcPeng(){const k=kodePeng(),a=k&&D.anggota.find(x=>x.kode===k);
  return `<div class="card"><h2>Absensi saya</h2><p class="muted" style="margin-bottom:10px">${esc(a.nama)}</p>${isi}${apiStreakHtml(bApi.streak)}${ganti}</div>`}
 function homeTab(){return sessCard()+idcPeng()+homeHero()+izinPengCard()+homeTiles()}
 let gulirHalus=false;const gerakKurang=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-function navGo(k){if(k==="menu")return menuBuka();gulirHalus=true;
+const dynpill=document.createElement("div");dynpill.id="dynpill";dynpill.setAttribute("aria-hidden","true");document.body.appendChild(dynpill);let dynT=0;
+function dynTampil(teks){try{dynpill.innerHTML='<span class="dp-dot"></span>'+esc(teks);dynpill.classList.add("tampil");clearTimeout(dynT);dynT=setTimeout(()=>dynpill.classList.remove("tampil"),1400)}catch(e){}}
+function navGo(k){if(k==="menu")return menuBuka();gulirHalus=true;dynTampil({home:"Beranda",presensi:"Presensi",scan:"Scan QR",kas:"Kas",riw:"Riwayat",lib:"Perpustakaan"}[k]||"Siaga Delta");
  st.scr=null;st.about=false;st.prof=false;st.pform=false;st.aform=false;st.lib=false;
  if(st.role==="pengurus"){st.tab=k;st.cf=null;st.tabHide=false}else if(k==="lib")st.lib=true;else st.mtab=k;
  render()}
