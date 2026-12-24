@@ -4,4 +4,5 @@
     <string name="title_activity_main">Siaga Delta</string>
     <string name="package_name">id.sch.delta.siaga</string>
     <string name="custom_url_scheme">id.sch.delta.siaga</string>
+    <string name="widget_siaga_deskripsi">Jadwal latihan berikutnya, streak, dan tombol SOS PMR Delta</string>
 </resources>
