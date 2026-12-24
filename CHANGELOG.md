@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.71.3 — Menu bawah kontras, satu animasi pill
+
+- Menu bawah tidak lagi menyatu dengan mode tampilan: di mode terang
+  memakai kaca navy gelap pekat + border terang + bayangan kuat agar
+  terpisah jelas dari latar pucat; di mode gelap sedikit lebih terang
+  dari latar dengan tepi prism cyan-merah.
+- Satu-satunya animasi indikator menu bawah adalah pill merah-ungu
+  yang meluncur mengikuti menu aktif; arc/kurva dan dot lama dibuang.
+
 ## 2.71.2 — Banner saat aplikasi terbuka + bypass mode senyap
 
 - `presentationOptions` ditambah `alert`: notifikasi tampil sebagai
