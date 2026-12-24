@@ -5,17 +5,24 @@
 ### Diperbaiki
 - **Tanya Materi & Sinkronkan teks dari aplikasi Android**: Worker `pmr-ai` kini selalu mengizinkan origin aplikasi Capacitor (`https://localhost`) pada semua endpoint (Tanya Materi dan `/sinkron-pdf`), di samping alamat situs web di `ALLOWED_ORIGIN`. Sebelumnya permintaan dari aplikasi Siaga Delta ditolak sehingga Tanya Materi menampilkan "Tidak bisa menghubungi AI" walau internet normal. Origin asing tetap ditolak. Perubahan hanya di Worker (di luar `public/`), jadi versi aplikasi tidak berubah; pemilik perlu men-deploy ulang Worker `pmr-ai` agar perbaikan berlaku, APK tidak perlu diganti.
 
-## 2.70.0 — Animasi masuk curtain + liquid
+## 2.70.0 — Animasi masuk curtain + liquid soft + layout rapi
 
-- Layar masuk Siaga Delta kini membuka seperti tirai premium: dua panel
-  navy dan marun berlipat dengan tepi emas membuka simetris dari tengah,
-  gelombang liquid marun-emas-biru naik dari bawah, blob kaca lembut
-  mengembang, lalu logo palang merah dengan sulur daun batik tumbuh
-  membentuk lingkaran dari permukaan liquid, disusul teks SIAGA DELTA dan
-  PMR DELTA · SMAN 8 KABUPATEN TANGERANG. Total sekitar 2,6 detik, hanya
-  transform/opacity agar ringan di WebView dan tidak memicu glitch;
-  mode gerak dikurangi menampilkan logo tenang tanpa tirai/liquid, dan
-  splash tetap tidak menutupi cetakan.
+- Layar masuk Siaga Delta kini membuka lebih elegan dan soft: satu tirai
+  navy sangat gelap membuka perlahan dan simetris dari tengah, satu
+  gelombang liquid tipis marun dengan garis emas halus di bawah, lalu logo
+  palang merah dengan sulur daun batik muncul tenang, disusul teks
+  SIAGA DELTA dan PMR DELTA · SMAN 8 KABUPATEN TANGERANG. Elemen, warna,
+  dan gerakan sengaja dikurangi agar tidak ramai. Total sekitar 2,35
+  detik, hanya transform/opacity agar ringan di WebView dan tidak memicu
+  glitch; mode gerak dikurangi menampilkan logo tenang tanpa
+  tirai/liquid, dan splash tetap tidak menutupi cetakan.
+- Layout aplikasi dirapikan dengan arah design system Google Stitch:
+  jarak konsisten 4/8/12/16/24, radius dan bayangan seragam, hierarki
+  judul/subjudul lebih tenang, kartu tidak terlalu padat, grid menu
+  sejajar, tombol dan kolom isian setinggi konsisten, serta padding aman
+  dari menu bawah dan tombol SOS. Glass premium dipertahankan lebih soft
+  dan latar aurora dikurangi agar tidak ramai. Fungsi dan data tidak
+  berubah.
 
 ## 2.69.2 — Teks materi penuh tanpa terpotong (chunk)
 
