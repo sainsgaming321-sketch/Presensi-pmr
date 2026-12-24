@@ -6,7 +6,12 @@
 <title>Siaga Delta — Presensi PMR Delta</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a1730">
-<script>try{var t=localStorage.getItem("pmr_tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("pmr_tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+try{var pv=JSON.parse(localStorage.getItem("pmr_pv")||"{}"),r=document.documentElement,k=Math.min(100,Math.max(0,+pv.kaca||45));
+if(pv.hemat==="on"){r.style.setProperty("--pv-blur","6px");r.style.setProperty("--pv-op","0.9");r.style.setProperty("--pv-spec","0.3");r.style.setProperty("--pv-sat","1.15")}
+else{r.style.setProperty("--pv-blur",(6+k*0.16)+"px");r.style.setProperty("--pv-op",String(0.92-k*0.0042));r.style.setProperty("--pv-spec",String(0.25+k*0.006));r.style.setProperty("--pv-sat",String(1.2+k*0.008))}
+if(["merah","nila","zamrud","emas","ungu"].includes(pv.aksen))r.setAttribute("data-aksen",pv.aksen);
+if(["sulur","bulat","kotak","garis"].includes(pv.ikon))r.setAttribute("data-ikon",pv.ikon)}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1382,6 +1387,100 @@ html{overscroll-behavior-y:contain}
 @media (prefers-reduced-motion:reduce){#pu-tarik.putar svg{animation:none}#sosfab.pu-tahan{transform:none}}
 @media print{#pu-fokus,#pu-soskonfirm,#pu-tarik,.pu-cepat,.pu-banner{display:none!important}}
 
+/* ===== Paket Viral 2.73.0: kaca frost-crystal, aksen sulur, island hidup,
+   shared element, haptic, hemat baterai =====
+   Teknik diadaptasi (bukan kode/aset disalin): frosted/liquid glass +
+   pill meluncur ala aplikasi viral, skema warna dari warna pilihan,
+   gaya ikon berganti, dynamic island morph, nebula berlapis.
+   Sumber+lisensi dicatat di ATRIBUSI.md. Identitas tetap sulur daun
+   PMR Delta; tanpa simbol segitiga. Satu pill nav, satu menu fitur. */
+@media screen{
+:root{--pv-blur:13.2px;--pv-op:.73;--pv-spec:.52;--pv-sat:1.56;--pv-spec-m:1}
+:root[data-theme="dark"]{--pv-spec-m:.45}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--pv-spec-m:.45}}
+/* Slider kaca menggerakkan variabel ini: blur, opacity permukaan,
+   specular highlight, saturasi. Default 45 aman untuk Poco. */
+:where(body:not(.authbg)) :is(.card,.today,.hglass,.glass-card),.modal-panel,.idm,.crop-box,.padbox{
+ background-color:color-mix(in srgb,var(--surface) calc(var(--pv-op)*100%),transparent);
+ background-image:linear-gradient(155deg,rgba(255,255,255,calc(var(--pv-spec)*var(--pv-spec-m))),transparent 42%),linear-gradient(115deg,transparent 52%,color-mix(in srgb,var(--accent) 10%,transparent) 92%);
+ -webkit-backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat));backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat))}
+.tile{background-color:color-mix(in srgb,var(--surface) calc(var(--pv-op)*100%),transparent);
+ background-image:linear-gradient(155deg,rgba(255,255,255,calc(var(--pv-spec)*var(--pv-spec-m))),transparent 45%);
+ -webkit-backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat));backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat))}
+.hero{-webkit-backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat));backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat))}
+#bnav .bn-glass{-webkit-backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat));backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat))}
+/* Pill nav tetap SATU dan mengikuti aksen pilihan (fallback merah-ungu lama) */
+#bnav .bn-pill{background:linear-gradient(150deg,#fb4d6d,#e01e37 45%,#7c5cff);
+ background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 72%,#fff),var(--accent) 45%,var(--pur))}
+/* Aksen warna pilihan: kontras dijaga terpisah terang/gelap.
+   Brand merah PMR dan tombol SOS tidak ikut berubah demi keselamatan. */
+:root[data-aksen="nila"]{--accent:#4f46e5;--accent2:#3730a3;--accent-ink:#fff;--soft:#e6e4ff;--nvl-on:#3730a3}
+:root[data-aksen="zamrud"]{--accent:#047857;--accent2:#065f46;--accent-ink:#fff;--soft:#d7f2e7;--nvl-on:#065f46}
+:root[data-aksen="emas"]{--accent:#b45309;--accent2:#92400e;--accent-ink:#fff;--soft:#fdeeda;--nvl-on:#92400e}
+:root[data-aksen="ungu"]{--accent:#7c3aed;--accent2:#5b21b6;--accent-ink:#fff;--soft:#efe7ff;--nvl-on:#5b21b6}
+/* Kontras tombol aksen gelap: teks gelap di atas merah muda (5,8:1) */
+:root[data-theme="dark"]{--accent-ink:#2b0008}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--accent-ink:#2b0008}}
+:root[data-theme="dark"][data-aksen="nila"]{--accent:#a5b4fc;--accent2:#818cf8;--accent-ink:#171233;--soft:#23204d;--nvl-on:#c7d2fe}
+:root[data-theme="dark"][data-aksen="zamrud"]{--accent:#34d399;--accent2:#10b981;--accent-ink:#04241a;--soft:#0b2e25;--nvl-on:#6ee7b7}
+:root[data-theme="dark"][data-aksen="emas"]{--accent:#fbbf24;--accent2:#f59e0b;--accent-ink:#2a1a00;--soft:#38270a;--nvl-on:#fcd34d}
+:root[data-theme="dark"][data-aksen="ungu"]{--accent:#c4b5fd;--accent2:#a78bfa;--accent-ink:#1e1038;--soft:#2a1f4d;--nvl-on:#ddd6fe}
+@media (prefers-color-scheme:dark){
+ :root:where(:not([data-theme="light"]))[data-aksen="nila"]{--accent:#a5b4fc;--accent2:#818cf8;--accent-ink:#171233;--soft:#23204d;--nvl-on:#c7d2fe}
+ :root:where(:not([data-theme="light"]))[data-aksen="zamrud"]{--accent:#34d399;--accent2:#10b981;--accent-ink:#04241a;--soft:#0b2e25;--nvl-on:#6ee7b7}
+ :root:where(:not([data-theme="light"]))[data-aksen="emas"]{--accent:#fbbf24;--accent2:#f59e0b;--accent-ink:#2a1a00;--soft:#38270a;--nvl-on:#fcd34d}
+ :root:where(:not([data-theme="light"]))[data-aksen="ungu"]{--accent:#c4b5fd;--accent2:#a78bfa;--accent-ink:#1e1038;--soft:#2a1f4d;--nvl-on:#ddd6fe}}
+/* Gaya ikon: sulur (identitas daun merambat di sudut wadah ikon),
+   bulat, kotak, garis. Hanya wadah/garis ikon yang berubah. */
+.tile .tic,.mic,.fic{position:relative;overflow:hidden}
+html[data-ikon="sulur"] :is(.tile .tic,.mic,.fic)::after{content:"";position:absolute;right:-7px;top:-7px;width:24px;height:24px;border:2px solid color-mix(in srgb,var(--accent) 50%,transparent);border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;transform:rotate(28deg);pointer-events:none}
+html[data-ikon="sulur"] :is(.tile .tic,.mic,.fic)::before{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:0 60% 0 60%;background:color-mix(in srgb,var(--accent) 55%,transparent);transform:rotate(24deg);pointer-events:none}
+html[data-ikon="bulat"] :is(.tile .tic,.mic,.fic){border-radius:50%}
+html[data-ikon="kotak"] :is(.tile .tic,.mic,.fic){border-radius:10px}
+html[data-ikon="kotak"] :is(.tile .tic,.mic,.fic) svg{stroke-width:2.4}
+html[data-ikon="garis"] :is(.tile .tic,.mic,.fic){background:transparent;border:1.5px solid var(--line);border-radius:14px;box-shadow:none}
+html[data-ikon="garis"] :is(.tile .tic,.mic,.fic) svg{stroke-width:1.7}
+/* Dynamic island hidup: morph lebar/teks halus, status per jenis.
+   pointer-events tetap none agar tidak mengganggu klik/gulir. */
+#dynpill{max-width:min(92vw,520px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .25s ease,max-width .38s cubic-bezier(.22,1,.36,1),background .3s ease}
+#dynpill .dp-teks{overflow:hidden;text-overflow:ellipsis}
+#dynpill[data-jenis="sos"]{background:linear-gradient(150deg,rgba(161,12,37,.95),rgba(90,0,22,.95))}
+#dynpill[data-jenis="sos"] .dp-dot{background:#fff;box-shadow:0 0 12px #fff;animation:pvdenyut 1s ease-in-out infinite}
+#dynpill[data-jenis="timer"] .dp-dot{background:#34d399;box-shadow:0 0 10px #34d399}
+#dynpill[data-jenis="countdown"] .dp-dot{background:#fbbf24;box-shadow:0 0 10px #fbbf24}
+@keyframes pvdenyut{50%{transform:scale(1.55)}}
+/* Shared element FLIP fallback: klon kartu melayang ke judul layar */
+.pv-shared{position:fixed;z-index:96;pointer-events:none;margin:0;transform-origin:top left;will-change:transform,opacity}
+::view-transition-group(pv-kartu){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+/* Hemat baterai visual: nebula diam+redup, animasi masuk mati.
+   Blur/opacity/specular diturunkan lewat variabel dari JS. */
+body.pv-hemat:not(.authbg)::before{animation:none!important;opacity:.4;filter:saturate(.55)}
+body.pv-hemat .fresh>*,body.pv-hemat .p17-in{animation:none!important}
+body.pv-hemat #dynpill,body.pv-hemat .tile .tic{transition:none!important}
+/* Pengaturan Tampilan & rasa (satu tempat: Profil) */
+.pv-grup{margin:16px 0 8px;font-weight:800}
+.pv-swatch{display:flex;gap:10px;flex-wrap:wrap}
+.pv-swatch button{width:52px;height:52px;border-radius:50%;padding:0;border:3px solid transparent;position:relative}
+.pv-swatch button[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.08)}
+.pv-swatch button span{position:absolute;left:0;right:0;bottom:-20px;font-size:.72rem;color:var(--muted);font-weight:700}
+.pv-swatch{padding-bottom:22px}
+.pv-seg{display:flex;gap:6px;flex-wrap:wrap}
+.pv-seg button{flex:1;min-width:70px;border-radius:12px;padding:10px 8px}
+.pv-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:800}
+.pv-pratinjau{position:relative;overflow:hidden;border-radius:18px;padding:16px;margin-top:10px;border:1px solid var(--g-line);
+ background-color:color-mix(in srgb,var(--surface) calc(var(--pv-op)*100%),transparent);
+ background-image:linear-gradient(155deg,rgba(255,255,255,calc(var(--pv-spec)*var(--pv-spec-m))),transparent 42%);
+ -webkit-backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat));backdrop-filter:blur(var(--pv-blur)) saturate(var(--pv-sat))}
+.pv-pratinjau .pu-sulur{position:absolute;right:-16px;top:-16px;width:120px;height:120px;opacity:.35;pointer-events:none}
+input[type="range"].pv-range{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+@media (prefers-reduced-motion:reduce){
+ #dynpill,#dynpill[data-jenis="sos"] .dp-dot{animation:none!important;transition:none!important}
+ .pv-shared{display:none!important}
+ body:not(.authbg)::before{animation:none!important}}
+@media print{#dynpill,.pv-shared{display:none!important}}
+}
+
 </style>
 </head>
 <body>
@@ -1391,7 +1490,7 @@ html{overscroll-behavior-y:contain}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.72.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.73.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1448,8 +1547,8 @@ const cfg={apiKey:"AIzaSyDD4owBMO54oBmyz2Fn4_tFU0H3WBg2iY0",authDomain:"presensi
 const fsMulai=app=>{const o={experimentalAutoDetectLongPolling:true};try{if(typeof indexedDB!=="undefined"&&indexedDB&&typeof persistentLocalCache==="function"&&typeof persistentMultipleTabManager==="function")return initializeFirestore(app,{...o,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){}try{return initializeFirestore(app,o)}catch(e){return getFirestore(app)}};
 const fb=initializeApp(cfg),auth=getAuth(fb),db=fsMulai(fb),auth2=getAuth(initializeApp(cfg,"aux"));
 /* Pintasan layar utama (?menu=absen atau ?menu=sos): dipakai sekali setelah masuk, lalu parameter dibersihkan dari URL. */
-let MENU_Q=(()=>{try{const q=new URLSearchParams(location.search),v=q.get("menu");if(q.has("menu")){q.delete("menu");const r=q.toString();history.replaceState(history.state,"",location.pathname+(r?"?"+r:"")+location.hash)}return v==="absen"||v==="sos"?v:""}catch(e){return ""}})();
-function menuAwal(){const k=MENU_Q;MENU_Q="";if(!k||(st.role!=="anggota"&&st.role!=="pengurus"))return;try{if(k==="absen")navGo(st.role==="pengurus"?"presensi":"home");else if(k==="sos")setTimeout(()=>{try{sosForm()}catch(e){}},400)}catch(e){}}
+let MENU_Q=(()=>{try{const q=new URLSearchParams(location.search),v=q.get("menu");if(q.has("menu")){q.delete("menu");const r=q.toString();history.replaceState(history.state,"",location.pathname+(r?"?"+r:"")+location.hash)}return v==="absen"||v==="sos"||v==="cari"?v:""}catch(e){return ""}})();
+function menuAwal(){const k=MENU_Q;MENU_Q="";if(!k||(st.role!=="anggota"&&st.role!=="pengurus"))return;try{if(k==="absen")navGo(st.role==="pengurus"?"presensi":"home");else if(k==="sos")setTimeout(()=>{try{sosForm()}catch(e){}},400);else if(k==="cari")menuGo("cari")}catch(e){}}
 const offTolak=()=>Promise.reject({code:"offline"}),offHidup=()=>navigator.onLine!==false;
 const setDoc=(...a)=>offHidup()?_setDoc(...a):offTolak(),updateDoc=(...a)=>offHidup()?_updateDoc(...a):offTolak(),deleteDoc=(...a)=>offHidup()?_deleteDoc(...a):offTolak(),addDoc=(...a)=>offHidup()?_addDoc(...a):offTolak();
 const writeBatch=x=>{const b=_writeBatch(x),c=b.commit.bind(b);b.commit=()=>offHidup()?c():offTolak();return b};
@@ -1486,7 +1585,7 @@ const bioH=id=>bioOf(id)?`<div class="muted" style="margin:2px 0 0 42px;white-sp
 const pid=()=>st.role==="anggota"?st.me:st.uid;
 function myName(){if(st.role==="anggota")return(D.anggota.find(x=>x.kode===st.me)||{}).nama||"";const p=D.peng.find(x=>x.id===st.uid);return p?p.nama:""}
 const myAv=()=>`<button class="avbtn" data-a="prof" aria-label="Buka profil">${av(myName()||"?",pid(),"hav")}</button>`;
-function profilScreen(){const m=st.msg;st.msg="";return `<div class="top" style="align-items:center"><button data-a="profback">← Kembali</button></div>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+profilCard()+puProfilCard()+puMusimCard()+amanCard()+(st.idk?idModal():"")}
+function profilScreen(){const m=st.msg;st.msg="";return `<div class="top" style="align-items:center"><button data-a="profback">← Kembali</button></div>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+profilCard()+puProfilCard()+puMusimCard()+pvTampilanCard()+amanCard()+(st.idk?idModal():"")}
 function kecil(file,cb){const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const m=Math.min(img.width,img.height),o=Math.min(256,m),cv=document.createElement("canvas");cv.width=cv.height=o;cv.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,o,o);cb(cv.toDataURL("image/jpeg",.8))};img.src=fr.result};fr.readAsDataURL(file)}
 function potongFoto(file,cb){const fr=new FileReader();
  fr.onload=()=>{const img=new Image();
@@ -1536,7 +1635,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.72.1",PEMBUAT="Rannsky";
+const VERSI="2.73.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2791,7 +2890,7 @@ async function sosAntreKirim(){
 }
 addEventListener("online",()=>{sosAntreKirim()});
 const sosWaktu=s=>{const t=(s.kejadian&&s.kejadian.seconds)||(s.waktu&&s.waktu.seconds);return t||null};
-function sosForm(){audioOn();if(document.getElementById("sosform"))return;const o=document.createElement("div");o.id="sosform";
+function sosForm(){try{pvGetar("peringatan")}catch(e){}audioOn();if(document.getElementById("sosform"))return;const o=document.createElement("div");o.id="sosform";
  const antreN=sosAntreBaca().length,telpPeng=String(KT.pengurus||"").replace(/\D/g,"");
  o.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0"><h2 style="color:#a10c25">Kirim sinyal SOS</h2><p class="muted" style="margin-bottom:12px">Semua anggota dan pengurus akan menerima peringatan bunyi dan getar. Jika aplikasi mereka sedang tertutup, peringatan masuk sebagai notifikasi (diaktifkan dari menu Notifikasi). Gunakan hanya untuk keadaan darurat.</p>${offHidup()?"":`<p class="err" style="margin-bottom:12px">Kamu offline. SOS tersimpan dan akan terkirim otomatis saat internet kembali. Untuk darurat, telepon langsung.</p>`}${antreN?`<p class="muted" style="margin-bottom:12px">${antreN} SOS tersimpan di perangkat, menunggu internet untuk terkirim.</p>`:""}<div style="display:flex;gap:8px;margin-bottom:12px"><a class="sos-btn" style="flex:1;text-align:center;text-decoration:none" href="tel:112">Telepon 112</a>${telpPeng?`<a class="sos-btn g" style="flex:1;text-align:center;text-decoration:none" href="tel:${esc(telpPeng)}">Telepon kepengurusan</a>`:""}</div><label for="sosnote">Keterangan singkat (opsional)</label><input id="sosnote" maxlength="200" placeholder="Contoh: ada yang pingsan di lapangan" autocomplete="off"><label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-bottom:14px"><input id="soslok" type="checkbox" checked style="width:auto;margin:0">Sertakan lokasi saya</label><p class="err" id="soserr" hidden></p><button class="primary big" id="sosgo" style="background:#a10c25;margin:0 0 10px">KIRIM SOS SEKARANG</button><div style="display:flex;gap:8px"><button id="sostes" style="flex:1">Uji suara dan getar</button><button id="sosx" style="flex:1">Batal</button></div></div>`;
  document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o)o.remove()});
@@ -2803,12 +2902,12 @@ async function sosKirim(){audioOn();try{if("speechSynthesis" in window){const u=
  if(document.getElementById("soslok").checked&&navigator.geolocation){try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:8000,maximumAge:30000}));lat=+p.coords.latitude.toFixed(6);lng=+p.coords.longitude.toFixed(6)}catch(e){}}
  const kejadian=Date.now(),id=sosIdBaru();
  const d={uid:st.uid,kode:st.me||"",nama:(myName()||"Pengurus").slice(0,60),catatan:cat};if(lat!==null){d.lat=lat;d.lng=lng}
- const antrekan=()=>{const q=sosAntreBaca().filter(x=>x.id!==id);q.push({id,data:d,kejadian});sosAntreSimpan(q);
+ const antrekan=()=>{try{pvGetar("peringatan")}catch(e){}const q=sosAntreBaca().filter(x=>x.id!==id);q.push({id,data:d,kejadian});sosAntreSimpan(q);
   btn.disabled=false;btn.textContent="KIRIM SOS SEKARANG";er.hidden=false;
   er.textContent="Kamu offline. SOS tersimpan dan akan terkirim otomatis saat internet kembali. Untuk darurat, telepon 112."};
  if(!offHidup()){antrekan();return}
  try{await _setDoc(doc(db,"sos",id),{...d,aktif:true,waktu:serverTimestamp(),kejadian:new Date(kejadian)});
-  sosSeen.add(id);saveSeen();pushKirim(id);const f=document.getElementById("sosform");if(f)f.remove()}
+  sosSeen.add(id);saveSeen();pushKirim(id);try{pvGetar("sukses")}catch(e){}const f=document.getElementById("sosform");if(f)f.remove()}
  catch(e){
   if(e&&(e.code==="offline"||/unavailable|network-request-failed|deadline-exceeded/.test(e.code||""))){antrekan();return}
   btn.disabled=false;btn.textContent="KIRIM SOS SEKARANG";er.hidden=false;er.textContent="Gagal mengirim ("+em(e)+"). Coba lagi."}}
@@ -2872,7 +2971,8 @@ function fiturView(){const pg=st.role==="pengurus",F=[
   ["user","Profil saya","Foto, data diri, badge, streak, piagam, dan riwayat dalam satu kartu yang bisa dibagikan sebagai gambar."],
   ["cal","Tema musiman & widget","Banner sulur HUT PMI/Ramadhan/hari besar (bisa dimatikan) dan widget Android jadwal latihan + streak + SOS."],
  ["home","Navigasi sticky & gulir mulus","Menu bawah selalu menempel terlihat saat digulir, header ringkas muncul di atas, dan semua guliran berpindah dengan halus."],
- ["info","Tema terang & gelap","Toggle matahari dan bulan sabit di Tentang aplikasi: matahari bersinar saat terang, bulan sabit bersinar saat gelap, atau ikuti pengaturan HP."]];
+ ["cari","Tampilan & rasa","Slider kaca frost-crystal, aksen warna sulur, gaya ikon, dynamic island hidup, getar halus, hemat baterai visual, dan pintasan tekan lama ikon Android — diatur dari Profil."],
+  ["info","Tema terang & gelap","Toggle matahari dan bulan sabit di Tentang aplikasi: matahari bersinar saat terang, bulan sabit bersinar saat gelap, atau ikuti pengaturan HP."]];
  return `<div class="fgrid">${F.map(f=>`<div class="card fc"><span class="fic">${IC[f[0]]||IC.info}</span><div class="ft">${esc(f[1])}</div><div class="muted fd">${esc(f[2])}</div></div>`).join("")}</div>`}
 function menuBuka(){if(document.getElementById("menuov"))return;const o=document.createElement("div");o.id="menuov";document.body.appendChild(o);o.addEventListener("click",menuKlik);menuDraw();const c=o.querySelector("[data-m=x].mx");if(c)c.focus()}
 function menuTutup(){const o=document.getElementById("menuov");if(o){o.classList.add("out");setTimeout(()=>o.remove(),200)}}
@@ -2883,7 +2983,7 @@ function menuDraw(){const o=document.getElementById("menuov");if(!o)return;const
  <div class="mgl">Akun</div>${it("prof","user","Profil saya")}${it("notif","bell","Notifikasi")}${it("fitur","vote","Fitur aplikasi")}${it("about","info","Tentang aplikasi")}${it("out","out","Keluar","","dg").replace(/<span class="mic">[\s\S]*?<\/span>/,'<span class="exi" aria-hidden="true"><span class="dr"><span class="lf"></span></span><span class="pl"></span></span>')}</nav>`}
 function menuKlik(e){const b=e.target.closest("[data-m]");if(!b)return;menuGo(b.dataset.m)}
 function menuKeluar(){const o=document.getElementById("menuov"),b=o&&o.querySelector('[data-m="out"]');if(st.keluar)return;if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return A.out();b.classList.add("go");st.keluar=true;setTimeout(()=>{st.keluar=false;A.out()},620)}
-function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;gulirHalus=true;
+function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;try{pvGetar("menu")}catch(e){}gulirHalus=true;
  st.scr=null;st.about=false;st.prof=false;st.lib=false;st.pform=false;st.aform=false;st.kform=false;st.kegform=false;st.pikform=false;st.pgform=false;
  if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"||k==="keg"||k==="asp"||k==="piagam"||k==="cari"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
  else if(k==="pem"){st.scr="pem";st.pemFrom="";st.pemform=false;st.cd=null;render()}
@@ -3586,7 +3686,7 @@ function puFokusBuka(){
   const sisa=puTimerSisa(puFokus.durasi,puFokus.mulai,puFokus.jedaTotal,Date.now(),puFokus.berjalan,puFokus.jedaMulai);
   el.textContent=puTimerFmt(sisa);
   if(puFokus.berjalan&&sisa===0){puFokus.berjalan=false;puFokus.jedaMulai=Date.now();
-   try{getar([300,150,300,150,500])}catch(e){}puFokusGambar()}},500);
+   try{pvGetar("peringatan")}catch(e){}puFokusGambar()}},500);
  const k=o.querySelector("[data-pu-aksi=keluar]");if(k)k.focus();
  try{navSync()}catch(e){}
 }
@@ -3618,7 +3718,7 @@ function puTujuanWidget(){
  Promise.resolve(plug.ambilTujuan()).then(r=>{
   const t=r&&r.tujuan;if(!t)return;
   if(!st.role){try{sessionStorage.setItem("pmr_tujuan_widget",t)}catch(e){}return}
-  if(t==="sos")sosForm();else if(t==="absen")navGo(st.role==="pengurus"?"presensi":"home");
+  if(t==="sos")sosForm();else if(t==="absen")navGo(st.role==="pengurus"?"presensi":"home");else if(t==="cari")menuGo("cari");
  }).catch(()=>{});
 }
 /* --- Gesture: swipe menu, tarik refresh sulur, tahan lama SOS --- */
@@ -3742,12 +3842,297 @@ function puSetelahRender(){
    let tujuan="";try{tujuan=sessionStorage.getItem("pmr_tujuan_widget")||"";sessionStorage.removeItem("pmr_tujuan_widget")}catch(e){}
    if(tujuan==="sos")setTimeout(()=>sosForm(),350);
    else if(tujuan==="absen")setTimeout(()=>navGo(st.role==="pengurus"?"presensi":"home"),350);
+   else if(tujuan==="cari")setTimeout(()=>menuGo("cari"),350);
    puWidgetSinkron();
   }
  }catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){puTujuanWidget();try{puWidgetSinkron()}catch(e){}}});
 setTimeout(puTujuanWidget,1200);
+
+/* ===== Paket Viral 2.73.0 =====
+   1 slider kaca frost-crystal, 2 tema ikon+aksen sulur, 3 dynamic
+   island hidup, 4 shared element kartu, 5 haptic halus, 6 hemat
+   baterai visual, 7 shortcut tekan lama ikon Android.
+   Semua pengaturan SATU tempat: Profil > Tampilan & rasa.
+   Tersimpan lokal per perangkat (localStorage pmr_pv), tanpa
+   koleksi/rules/Worker baru. Teknik diadaptasi dari aplikasi viral
+   open source; kode/aset/branding tidak disalin (lihat ATRIBUSI.md).
+   Fungsi pv* murni agar bisa diuji mock di scripts/uji-2730.mjs. */
+const PV_AKSEN=[
+ {id:"merah",nama:"Merah PMR",warna:"#e01e37"},
+ {id:"nila",nama:"Nila",warna:"#4f46e5"},
+ {id:"zamrud",nama:"Zamrud",warna:"#047857"},
+ {id:"emas",nama:"Emas sulur",warna:"#b45309"},
+ {id:"ungu",nama:"Ungu nebula",warna:"#7c3aed"}];
+const PV_IKON=[
+ {id:"sulur",nama:"Sulur daun"},{id:"bulat",nama:"Bulat"},
+ {id:"kotak",nama:"Kotak"},{id:"garis",nama:"Garis"}];
+const PV_BAWAAN={kaca:45,aksen:"merah",ikon:"sulur",getar:true,hemat:"auto"};
+/* Baca+sanitasi pengaturan tersimpan; nilai rusak kembali ke bawaan
+   aman Poco (kaca 45). */
+function pvPengaturanBaca(raw){
+ let o={};try{o=typeof raw==="string"?JSON.parse(raw||"{}"):(raw||{})}catch(e){o={}}
+ if(!o||typeof o!=="object")o={};
+ const kaca=Number.isFinite(+o.kaca)?Math.min(100,Math.max(0,Math.round(+o.kaca))):PV_BAWAAN.kaca;
+ return {kaca,
+  aksen:PV_AKSEN.some(a=>a.id===o.aksen)?o.aksen:PV_BAWAAN.aksen,
+  ikon:PV_IKON.some(a=>a.id===o.ikon)?o.ikon:PV_BAWAAN.ikon,
+  getar:o.getar!==false,
+  hemat:["auto","on","off"].includes(o.hemat)?o.hemat:"auto"};
+}
+/* Slider 0-100 -> variabel CSS. Hemat aktif memangkas blur/specular
+   dan menaikkan opacity agar GPU Poco ringan; gerak kurang mematikan
+   animasi pratinjau (bukan mengunci slider). */
+function pvKacaVars(kaca,hematAktif,gerakKurang){
+ const k=Math.min(100,Math.max(0,+kaca||0));
+ let blur=6+k*0.16,op=0.92-k*0.0042,spec=0.25+k*0.006,sat=1.2+k*0.008;
+ if(hematAktif){blur=Math.min(blur,6);op=Math.max(op,0.9);spec=Math.min(spec,0.3);sat=1.15}
+ const r2=v=>Math.round(v*100)/100;
+ return {blur:r2(blur),op:r2(op),spec:r2(spec),sat:r2(sat),animasi:!gerakKurang&&!hematAktif};
+}
+/* Hemat baterai: mode manual menang; auto hanya bila Battery API ada
+   dan baterai <=25% serta tidak mengisi daya. API tidak ada = jujur
+   tidak aktif otomatis (bukan menebak). */
+function pvHematPutus(inp){
+ const o=inp||{},b=o.baterai||null,apiAda=!!(b&&Number.isFinite(+b.level));
+ if(o.mode==="on")return {aktif:true,apiAda,alasan:"manual"};
+ if(o.mode==="off")return {aktif:false,apiAda,alasan:"manual-mati"};
+ if(!apiAda)return {aktif:false,apiAda:false,alasan:"api-tidak-ada"};
+ const rendah=+b.level<=0.25&&!b.charging;
+ return {aktif:rendah,apiAda:true,alasan:rendah?"baterai-rendah":b.charging?"mengisi-daya":"baterai-cukup"};
+}
+function pvBateraiTeks(inp){
+ const o=inp||{},b=o.baterai||null,p=pvHematPutus(o);
+ if(!p.apiAda)return "Perangkat atau peramban ini tidak menyediakan Battery API, jadi hemat otomatis tidak bisa membaca baterai. Pilih Selalu hemat bila ingin menghemat visual manual.";
+ const persen=Math.round(+b.level*100);
+ const dasar="Baterai "+persen+"% · "+(b.charging?"sedang mengisi daya":"tidak mengisi daya");
+ if(o.mode==="on")return dasar+" · hemat visual aktif (pilihan manual).";
+ if(o.mode==="off")return dasar+" · hemat visual mati (pilihan manual).";
+ return dasar+(p.aktif?" · hemat visual aktif otomatis (baterai rendah).":" · hemat visual otomatis belum aktif (aktif pada 25% ke bawah saat tidak mengisi daya).");
+}
+/* Pola getar beda rasa. Mati/reduced-motion -> null (alarm SOS lama
+   terpisah demi keselamatan, tidak lewat fungsi ini). */
+function pvGetarPola(jenis,aktif,gerakKurang){
+ if(!aktif||gerakKurang)return null;
+ return {sentuh:[8],menu:[14],sukses:[18,40,28],
+  peringatan:[70,60,70],sos:[120,60,180,60,240]}[jenis]||null;
+}
+/* Countdown kegiatan/agenda terdekat (murni). Jam "15.30" atau
+   "15:30" diterima; tanpa jam dianggap awal hari. Lewat = dilewati. */
+function pvCountdown(agenda,kegiatan,hariIni,sekarangMs){
+ const calon=[...(agenda||[]),...(kegiatan||[])]
+  .filter(x=>x&&x.judul&&/^\d{4}-\d{2}-\d{2}$/.test(x.tgl||""))
+  .map(x=>{
+   const jam=String(x.jam||"").replace(".",":");
+   const t=new Date(x.tgl+"T"+(/^\d{2}:\d{2}$/.test(jam)?jam:"00:00")+":00").getTime();
+   return {judul:String(x.judul).slice(0,42),tgl:x.tgl,jam:/^\d{2}:\d{2}$/.test(jam)?jam.replace(":", "."):"",t};
+  })
+  .filter(x=>Number.isFinite(x.t)&&x.t>=sekarangMs-30*60000)
+  .sort((a,b)=>a.t-b.t);
+ const n=calon[0];if(!n)return null;
+ const hari=Math.round((new Date(n.tgl+"T00:00")-new Date(hariIni+"T00:00"))/864e5);
+ const sisaMnt=Math.round((n.t-sekarangMs)/60000);
+ let kapan;
+ if(sisaMnt<=0)kapan="sedang berlangsung";
+ else if(sisaMnt<120)kapan=sisaMnt+" menit lagi";
+ else if(hari<=0)kapan="hari ini"+(n.jam?" "+n.jam:"");
+ else if(hari===1)kapan="besok"+(n.jam?" "+n.jam:"");
+ else kapan=hari+" hari lagi"+(n.jam?" · "+n.jam:"");
+ return {judul:n.judul,kapan,teks:n.judul+" · "+kapan,ms:n.t-sekarangMs};
+}
+/* Prioritas island: SOS > timer fokus > countdown > nama menu.
+   Banner/toast tampil -> island sembunyi agar tidak dobel. */
+function pvIslandPilih(inp){
+ const o=inp||{};
+ const urut=[["sos",o.sos],["timer",o.timer],["countdown",o.countdown],["menu",o.menu]];
+ for(const [jenis,teks] of urut){
+  if(teks)return {jenis,teks:String(teks),tampil:!o.banner};
+ }
+ return {jenis:"",teks:"",tampil:false};
+}
+/* Shared element: View Transitions bila ada dan bukan aplikasi
+   native (render lama menonaktifkannya di WebView), selain itu
+   FLIP sederhana. Gerak kurang/hemat -> tidak ada animasi. */
+function pvSharedCara(inp){
+ const o=inp||{};
+ if(o.gerakKurang||o.hemat)return "tidak";
+ if(o.vtAda&&!o.dalamApp)return "vt";
+ return "flip";
+}
+function pvFlipHitung(dari,ke){
+ if(!dari||!ke||!dari.width||!ke.width)return null;
+ const sx=Math.min(1.6,Math.max(0.2,ke.width/dari.width));
+ const sy=Math.min(1.6,Math.max(0.2,(ke.height||dari.height)/dari.height));
+ return {dx:Math.round(ke.left-dari.left),dy:Math.round(ke.top-dari.top),
+  sx:Math.round(sx*1000)/1000,sy:Math.round(sy*1000)/1000};
+}
+/* Tujuan shortcut/deep link: hanya absen/sos/cari yang dikenal.
+   SOS selalu membuka form, tidak pernah mengirim langsung. */
+function pvShortcutTujuan(url){
+ const s=String(url||"");
+ const m=s.match(/siaga:\/\/(?:shortcut|widget)\/(absen|sos|cari)\b/)||s.match(/[?&]menu=(absen|sos|cari)\b/);
+ return m?m[1]:"";
+}
+/* --- Keadaan + penerapan ke DOM --- */
+var pvSet=pvPengaturanBaca((()=>{try{return localStorage.getItem("pmr_pv")}catch(e){return ""}})());
+var pvBaterai=null,pvMenuTeks="",pvMenuSampai=0,pvTimerSelesaiSampai=0,pvShared=null,pvIslandInt=0;
+const pvGerakKurang=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function pvHematAktif(){return pvHematPutus({mode:pvSet.hemat,baterai:pvBaterai}).aktif}
+function pvSimpan(){try{localStorage.setItem("pmr_pv",JSON.stringify(pvSet))}catch(e){}}
+function pvTerap(){
+ try{
+  const hemat=pvHematAktif(),v=pvKacaVars(pvSet.kaca,hemat,pvGerakKurang()),r=document.documentElement;
+  r.style.setProperty("--pv-blur",v.blur+"px");
+  r.style.setProperty("--pv-op",String(v.op));
+  r.style.setProperty("--pv-spec",String(v.spec));
+  r.style.setProperty("--pv-sat",String(v.sat));
+  r.setAttribute("data-aksen",pvSet.aksen);
+  r.setAttribute("data-ikon",pvSet.ikon);
+  document.body.classList.toggle("pv-hemat",hemat);
+  window.__pvHemat=hemat;
+  const lab=$("pv-kaca-nilai");if(lab)lab.textContent=pvSet.kaca+" · blur "+v.blur+"px";
+  const bs=$("pv-baterai-status");
+  if(bs)bs.textContent=pvBateraiTeks({mode:pvSet.hemat,baterai:pvBaterai});
+ }catch(e){}
+}
+function pvGetar(jenis){
+ try{
+  const pola=pvGetarPola(jenis,pvSet.getar,pvGerakKurang());
+  if(pola&&navigator.vibrate)navigator.vibrate(pola);
+ }catch(e){}
+}
+window.pvGetar=pvGetar;
+function pvBateraiMulai(){
+ try{
+  if(!navigator.getBattery){pvTerap();return}
+  navigator.getBattery().then(b=>{
+   const perbarui=()=>{pvBaterai={level:b.level,charging:b.charging};pvTerap();pvIslandGambar()};
+   perbarui();
+   b.addEventListener("levelchange",perbarui);
+   b.addEventListener("chargingchange",perbarui);
+  }).catch(()=>{pvBaterai=null;pvTerap()});
+ }catch(e){pvBaterai=null;pvTerap()}
+}
+/* --- Dynamic island hidup --- */
+function pvIslandGambar(){
+ try{
+  const el=document.getElementById("dynpill");if(!el)return;
+  if(!st.role){el.classList.remove("tampil");return}
+  const act=(D.sos||[])[0];
+  const antre=typeof sosAntreBaca==="function"
+   ?sosAntreBaca().filter(x=>x.data&&x.data.uid===st.uid).length:0;
+  const sos=act?(act.uid===st.uid?"SOS Anda aktif · menunggu bantuan":"SOS aktif · "+String(act.nama||"Anggota").slice(0,28))
+   :antre?"SOS antre · menunggu internet":"";
+  let timer="";
+  if(typeof puFokus!=="undefined"&&puFokus.mulai){
+   const sisa=puTimerSisa(puFokus.durasi,puFokus.mulai,puFokus.jedaTotal,Date.now(),puFokus.berjalan,puFokus.jedaMulai);
+   if(sisa>0)timer="Fokus "+puTimerFmt(sisa)+(puFokus.berjalan?"":" · jeda");
+   else if(puFokus.berjalan&&!$("pu-fokus")){
+    puFokus.berjalan=false;puFokus.jedaMulai=Date.now();
+    pvTimerSelesaiSampai=Date.now()+6000;pvGetar("peringatan");
+    timer="Waktu fokus habis";
+   }else if(Date.now()<pvTimerSelesaiSampai)timer="Waktu fokus habis";
+  }
+  const cd=pvCountdown(D.agd,D.kegiatan,today(),Date.now());
+  const off=$("offbar"),offpill=$("offpill");
+  const banner=!!($("sosbar")||$("sosov")||(off&&!off.hidden)
+   ||(offpill&&!offpill.hidden&&offpill.classList.contains("on")));
+  const pilih=pvIslandPilih({sos,timer,countdown:cd?cd.teks:"",
+   menu:Date.now()<pvMenuSampai?pvMenuTeks:"",banner});
+  if(!pilih.tampil||$("pu-fokus")){el.classList.remove("tampil");return}
+  el.dataset.jenis=pilih.jenis;
+  el.innerHTML='<span class="dp-dot"></span><span class="dp-teks">'+esc(pilih.teks)+"</span>";
+  el.classList.add("tampil");
+ }catch(e){}
+}
+function pvMenuTampil(teks){
+ pvMenuTeks=String(teks||"");pvMenuSampai=Date.now()+1400;pvIslandGambar();
+}
+/* --- Shared element kartu ke layar --- */
+function pvSharedPasang(){
+ if(window.__pvShared)return;window.__pvShared=true;
+ document.addEventListener("click",e=>{
+  try{
+   const t=e.target.closest&&e.target.closest(".tile,.rg-c");
+   if(!t||t.disabled)return;
+   const cara=pvSharedCara({gerakKurang:pvGerakKurang(),hemat:pvHematAktif(),
+    vtAda:typeof document.startViewTransition==="function",
+    dalamApp:document.documentElement.classList.contains("dalam-app")});
+   if(cara==="tidak"){pvShared=null;return}
+   const r=t.getBoundingClientRect();
+   pvShared={cara,rect:{left:r.left,top:r.top,width:r.width,height:r.height},
+    html:t.innerHTML,kelas:t.className,waktu:Date.now()};
+   if(cara==="vt")t.style.viewTransitionName="pv-kartu";
+  }catch(err){}
+ },true);
+}
+function pvSharedJalankan(){
+ try{
+  if(!pvShared||Date.now()-pvShared.waktu>900){pvShared=null;return}
+  const s=pvShared;pvShared=null;
+  const target=app.querySelector(".hero h1")||app.querySelector("h1")||app.querySelector(".card h2");
+  if(!target)return;
+  if(s.cara==="vt"){
+   target.style.viewTransitionName="pv-kartu";
+   setTimeout(()=>{target.style.viewTransitionName=""},500);
+   return;
+  }
+  const r=target.getBoundingClientRect();
+  const f=pvFlipHitung(s.rect,{left:r.left,top:r.top,width:Math.max(r.width,120),height:Math.max(r.height,44)});
+  if(!f)return;
+  const klon=document.createElement("div");
+  klon.className="pv-shared tile";klon.setAttribute("aria-hidden","true");
+  klon.innerHTML=s.html;
+  klon.style.left=s.rect.left+"px";klon.style.top=s.rect.top+"px";
+  klon.style.width=s.rect.width+"px";klon.style.height=s.rect.height+"px";
+  document.body.appendChild(klon);
+  const anim=klon.animate([
+   {transform:"translate(0,0) scale(1,1)",opacity:0.95},
+   {transform:"translate("+f.dx+"px,"+f.dy+"px) scale("+f.sx+","+f.sy+")",opacity:0}
+  ],{duration:340,easing:"cubic-bezier(.22,1,.36,1)"});
+  const bersih=()=>klon.remove();
+  if(anim&&anim.finished)anim.finished.then(bersih).catch(bersih);
+  else setTimeout(bersih,360);
+  setTimeout(bersih,600);
+ }catch(e){}
+}
+/* --- Kartu pengaturan: satu tempat di Profil --- */
+function pvTampilanCard(){
+ const s=pvSet;
+ const sw=PV_AKSEN.map(a=>`<button type="button" data-a="pvaksen" data-v="${a.id}" aria-pressed="${s.aksen===a.id}" aria-label="Aksen ${a.nama}" title="${a.nama}" style="background:linear-gradient(150deg,${a.warna},${a.warna}bb)"><span>${a.nama.split(" ")[0]}</span></button>`).join("");
+ const ikon=PV_IKON.map(a=>`<button type="button" data-a="pvikon" data-v="${a.id}" aria-pressed="${s.ikon===a.id}">${a.nama}</button>`).join("");
+ const hemat=[["auto","Otomatis"],["on","Selalu hemat"],["off","Mati"]]
+  .map(a=>`<button type="button" data-a="pvhemat" data-v="${a[0]}" aria-pressed="${s.hemat===a[0]}">${a[1]}</button>`).join("");
+ return `<div class="card"><h2>Tampilan &amp; rasa</h2>
+ <p class="muted">Semua pengaturan tampilan ada di sini, tersimpan di perangkat ini saja. Identitas sulur daun PMR Delta tetap dipakai.</p>
+ <div class="pv-grup">Kualitas kaca frost-crystal</div>
+ <label for="pv-kaca">Geser untuk mengatur blur, bening, dan kilau kaca · <b id="pv-kaca-nilai">${s.kaca}</b></label>
+ <input type="range" class="pv-range" id="pv-kaca" min="0" max="100" step="1" value="${s.kaca}" aria-label="Kualitas kaca frost-crystal">
+ <div style="display:flex;justify-content:space-between" class="muted"><span>Ringan</span><span>Seimbang (45)</span><span>Kristal</span></div>
+ <div class="pv-pratinjau" aria-hidden="true">${puSulurSvg}<b>Pratinjau kaca</b><div class="muted">Kartu ini berubah langsung saat slider digeser.</div></div>
+ <div class="pv-grup">Aksen warna sulur</div>
+ <div class="pv-swatch" role="group" aria-label="Pilihan aksen warna">${sw}</div>
+ <div class="pv-grup">Gaya ikon</div>
+ <div class="pv-seg" role="group" aria-label="Pilihan gaya ikon">${ikon}</div>
+ <div class="pv-grup">Getar halus</div>
+ <label class="pu-switch"><input type="checkbox" id="pv-getar"${s.getar?" checked":""}> Getar beda rasa untuk pindah menu, sukses, dan peringatan</label>
+ <p class="muted" style="margin-top:6px">Menghormati pengaturan kurangi gerakan di HP. Sirene/getar alarm SOS tetap jalan demi keselamatan.</p>
+ <div class="pv-grup">Hemat baterai visual</div>
+ <div class="pv-seg" role="group" aria-label="Pilihan hemat baterai visual">${hemat}</div>
+ <p class="muted" id="pv-baterai-status" style="margin-top:8px">${esc(pvBateraiTeks({mode:s.hemat,baterai:pvBaterai}))}</p>
+ <p class="muted" style="margin-top:10px">Di aplikasi Android, tekan lama ikon Siaga Delta untuk pintasan Absen, SOS (membuka form, tidak langsung mengirim), dan Cari.</p>
+ <button data-a="pvreset" style="margin-top:12px">Kembalikan tampilan bawaan</button></div>`;
+}
+function pvSetelahRender(){
+ pvTerap();pvIslandGambar();pvSharedJalankan();
+}
+function pvMulai(){
+ pvTerap();pvBateraiMulai();pvSharedPasang();pvIslandGambar();
+ clearInterval(pvIslandInt);
+ pvIslandInt=setInterval(pvIslandGambar,1000);
+}
+setTimeout(pvMulai,0);
 
 function homeHero(){const P=st.role==="pengurus";let pct=0,big="",sub="",chip="";
  if(P){const t=today(),n=D.anggota.length,h=D.absensi.filter(l=>l.tgl===t&&isH(l)).length;pct=n?Math.round(h*100/n):0;big=pct+"%";sub=D.sesi.some(x=>x.tgl===t)?h+" dari "+n+" anggota hadir hari ini":"Belum ada absensi hari ini"}
@@ -3776,8 +4161,8 @@ function idcPeng(){const k=kodePeng(),a=k&&D.anggota.find(x=>x.kode===k);
 function homeTab(){return sessCard()+idcPeng()+homeHero()+izinPengCard()+homeTiles()}
 let gulirHalus=false;const gerakKurang=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 const dynpill=document.createElement("div");dynpill.id="dynpill";dynpill.setAttribute("aria-hidden","true");document.body.appendChild(dynpill);let dynT=0;
-function dynTampil(teks){try{dynpill.innerHTML='<span class="dp-dot"></span>'+esc(teks);dynpill.classList.add("tampil");clearTimeout(dynT);dynT=setTimeout(()=>dynpill.classList.remove("tampil"),1400)}catch(e){}}
-function navGo(k){if(k==="menu")return menuBuka();gulirHalus=true;dynTampil({home:"Beranda",presensi:"Presensi",scan:"Scan QR",kas:"Kas",riw:"Riwayat",lib:"Perpustakaan"}[k]||"Siaga Delta");
+function dynTampil(teks){try{pvMenuTampil(teks)}catch(e){}}
+function navGo(k){if(k==="menu")return menuBuka();try{pvGetar("menu")}catch(e){}gulirHalus=true;dynTampil({home:"Beranda",presensi:"Presensi",scan:"Scan QR",kas:"Kas",riw:"Riwayat",lib:"Perpustakaan"}[k]||"Siaga Delta");
  st.scr=null;st.about=false;st.prof=false;st.pform=false;st.aform=false;st.lib=false;
  if(st.role==="pengurus"){st.tab=k;st.cf=null;st.tabHide=false}else if(k==="lib")st.lib=true;else st.mtab=k;
  render()}
@@ -3785,7 +4170,7 @@ const bnav=document.createElement("nav");bnav.id="bnav";bnav.hidden=true;bnav.se
 bnav.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)navGo(b.dataset.v)});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(!id)return;const t=document.getElementById(id);if(!t)return;e.preventDefault();t.scrollIntoView({behavior:gerakKurang()?"auto":"smooth",block:"start"})});
 let bnS={cx:0,t:0},bnRaf=0,bnHas=false;
-const bnRM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const bnRM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||window.__pvHemat===true;
 function bnavPaint(){const pl=bnav.querySelector(".bn-pill");if(!pl||!bnav.clientWidth)return;
  pl.style.transform=`translate3d(${(bnS.cx-33).toFixed(1)}px,0,0) scaleX(${(0.86+0.14*bnS.t).toFixed(3)})`;pl.style.opacity=bnS.t.toFixed(2)}
 function bnavMove(){const on=bnav.querySelector(".bn.on"),W=bnav.clientWidth;if(!W)return;
@@ -3849,7 +4234,7 @@ function cariTerap(){app.querySelectorAll("[data-cari]").forEach(i=>{const q=i.v
 app.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-cari]");if(!i)return;Q[i.dataset.cari]=i.value;cariTerap()});
 function focusRef(){const a=document.activeElement;if(!a||a===document.body||a===app||!app.contains(a))return null;const q=x=>String(x).replace(/["\\]/g,"\\$&");if(a.id)return "#"+CSS.escape(a.id);const da=a.getAttribute("data-a");if(da){const dv=a.getAttribute("data-v");return '[data-a="'+q(da)+'"]'+(dv!=null?'[data-v="'+q(dv)+'"]':"")}for(const at of a.attributes)if(at.name.startsWith("data-")&&at.name!=="data-v")return "["+at.name+'="'+q(at.value)+'"]';return null}
 function focusPulih(r){if(!r)return;try{const e=app.querySelector(r);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}catch(x){}}
-function render0(f=true){const fr=focusRef();if(authReady)splashHide();stopScan();document.body.classList.toggle("authbg",!st.role);const tx=($("tabs")||{}).scrollLeft||0;app.className=f?"fresh":"";app.innerHTML=!st.role?(st.daftar?daftarScreen():st.akt?aktScreen():login()):st.role==="menunggu"?pendScreen():needWa()?waGate():M.on&&st.role==="anggota"?maint():st.scr?scrScreen():st.about?aboutScreen():st.lib&&st.role==="anggota"?libScreen():st.prof?profilScreen():st.role==="anggota"?anggota():pengurus();tabsPulih(tx);focusPulih(fr);cariTerap();bnavDraw();cbarDraw();p17Masuk(f);p17Hitung();setTimeout(bnavCek,60);if(f){scrollTo({top:0,left:0,behavior:gulirHalus&&!gerakKurang()?"smooth":"instant"});gulirHalus=false;lastY=0;shownY=0}puSetelahRender()}
+function render0(f=true){const fr=focusRef();if(authReady)splashHide();stopScan();document.body.classList.toggle("authbg",!st.role);const tx=($("tabs")||{}).scrollLeft||0;app.className=f?"fresh":"";app.innerHTML=!st.role?(st.daftar?daftarScreen():st.akt?aktScreen():login()):st.role==="menunggu"?pendScreen():needWa()?waGate():M.on&&st.role==="anggota"?maint():st.scr?scrScreen():st.about?aboutScreen():st.lib&&st.role==="anggota"?libScreen():st.prof?profilScreen():st.role==="anggota"?anggota():pengurus();tabsPulih(tx);focusPulih(fr);cariTerap();bnavDraw();cbarDraw();p17Masuk(f);p17Hitung();setTimeout(bnavCek,60);if(f){scrollTo({top:0,left:0,behavior:gulirHalus&&!gerakKurang()?"smooth":"instant"});gulirHalus=false;lastY=0;shownY=0}puSetelahRender();try{pvSetelahRender()}catch(e){}}
 
 /* Scan */
 let stream=null,raf=0,lastC="",lastAt=0;
@@ -4166,7 +4551,7 @@ menu:()=>menuBuka(),
  closeabout:()=>{st.about=false;render()},
  tema:d=>{try{d.v?localStorage.setItem("pmr_tema",d.v):localStorage.removeItem("pmr_tema")}catch(e){}if(d.v)document.documentElement.setAttribute("data-theme",d.v);else document.documentElement.removeAttribute("data-theme");app.querySelectorAll("[data-a=tema]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===d.v));if(window.temaSync)window.temaSync()},
  async cekupd(){st.abm="Memeriksa…";render(false);try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}),j=await r.json();st.abm=j.v&&j.v!==VERSI?"Versi baru tersedia ("+j.v+"). Aplikasi akan dimuat ulang.":"Anda sudah memakai versi terbaru."}catch(e){st.abm="Tidak bisa memeriksa pembaruan. Periksa koneksi internet."}render(false)},
- tab:d=>{st.tab=d.v;st.cf=null;st.tabHide=false;render()},
+ tab:d=>{try{pvGetar("menu")}catch(e){}st.tab=d.v;st.cf=null;st.tabHide=false;render()},
  tabshow:()=>{shownY=scrollY;tabsGone(false)},
  async absen(){if(st.absenBusy)return;const me=D.anggota.find(x=>x.kode===st.me);if(!me)return;
   if(!isOpen()){st.msg="Absensi belum dibuka.";return render(false)}
@@ -4636,6 +5021,10 @@ app.addEventListener("click",e=>{if(_pass)return;const b=e.target.closest('[data
  if(!b||b.disabled||!c||bnRM())return;e.stopImmediatePropagation();e.preventDefault();_mo=true;c.classList.add("mo");
  setTimeout(()=>{_mo=false;if(!b.isConnected)return;_pass=true;try{b.click()}finally{_pass=false}},430)},true);
 Object.assign(A,{
+ pvaksen:d=>{if(PV_AKSEN.some(a=>a.id===d.v)){pvSet.aksen=d.v;pvSimpan();pvTerap();pvGetar("sukses");render(false)}},
+ pvikon:d=>{if(PV_IKON.some(a=>a.id===d.v)){pvSet.ikon=d.v;pvSimpan();pvTerap();pvGetar("sukses");render(false)}},
+ pvhemat:d=>{if(["auto","on","off"].includes(d.v)){pvSet.hemat=d.v;pvSimpan();pvTerap();pvGetar("sukses");render(false)}},
+ pvreset:()=>{pvSet={...PV_BAWAAN};pvSimpan();pvTerap();pvGetar("sukses");st.msg="Tampilan dikembalikan ke bawaan.";render(false)},
  puprofilbagikan:()=>{puProfilBagikan().catch(()=>{st.msg="Gambar profil gagal dibuat.";render(false)})},
  pumusimtutup:d=>{try{localStorage.setItem("pmr_musim_tutup",d.v+"-"+today().slice(0,4))}catch(e){}render(false)},
  pumusimsimpan:()=>{try{
@@ -4651,8 +5040,10 @@ Object.assign(A,{
    else if(jenis==="agenda")menuGo("agd");
    else if(jenis==="pengumuman")menuGo("png")}
 });
-app.addEventListener("input",e=>{if(e.target&&e.target.id==="pu-q"){puQ=e.target.value;
+app.addEventListener("input",e=>{if(e.target&&e.target.id==="pv-kaca"){pvSet.kaca=Math.min(100,Math.max(0,+e.target.value||0));pvSimpan();pvTerap();return}
+ if(e.target&&e.target.id==="pu-q"){puQ=e.target.value;
  const h=$("pu-hasil");if(h)h.innerHTML=puCariHasilHtml()}});
+app.addEventListener("change",e=>{if(e.target&&e.target.id==="pv-getar"){pvSet.getar=!!e.target.checked;pvSimpan();pvTerap();if(pvSet.getar)pvGetar("sukses")}});
 app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
 app.addEventListener("input",e=>{if(e.target.id==="locradius"&&$("locradv"))$("locradv").textContent=e.target.value});
 app.addEventListener("change",e=>{const t=e.target;if(t.dataset.sts&&t.value){tandai(t.dataset.sts,t.value,today());t.blur()}if(t.dataset.rs){tandai(t.dataset.rs,t.value,st.rd);t.blur()}if(t.id==="rtgl"){st.rd=t.value;render(false)}if(t.id==="lapbulan"&&/^\d{4}-\d{2}$/.test(t.value)){st.lapBulan=t.value;render(false)}if(t.dataset.ck)updateDoc(doc(db,"absensi",t.dataset.ck),{kas:+t.value}).catch(fail);if(t.id==="fotoin"&&t.files[0]){fotoBaca(t.files[0]);t.value=""}if(t.id==="pfoto"&&t.files[0]){potongFoto(t.files[0],d=>setDoc(doc(db,"profil",pid()),{foto:d},{merge:true}).catch(fail));t.value=""}});
@@ -4697,7 +5088,7 @@ var rm=matchMedia("(prefers-reduced-motion: reduce)");
 document.addEventListener("pointerdown",function(e){try{
 if(rm.matches)return;
 var h=e.target&&e.target.closest?e.target.closest(".tile,#bnav .bn,.primary,.mi"):null;
-if(h&&!h.disabled&&h.getAttribute("aria-disabled")!=="true"&&e.pointerType!=="mouse"&&window.getar)window.getar(8);
+if(h&&!h.disabled&&h.getAttribute("aria-disabled")!=="true"&&e.pointerType!=="mouse"&&window.pvGetar)window.pvGetar("sentuh");else if(window.getar)window.getar(8);
 var t=e.target&&e.target.closest?e.target.closest(".tile,.mi,.bn,.primary,.gbtn"):null;
 if(!t||t.disabled)return;
 var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement("span");

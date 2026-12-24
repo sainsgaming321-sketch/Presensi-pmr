@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pintasan tekan lama ikon Siaga Delta (2.73.0): Absen, SOS, Cari.
+     SOS hanya membuka form SOS di aplikasi, tidak mengirim langsung.
+     Tujuan diteruskan MainActivity ke aplikasi setelah login. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="absen"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_absen"
+        android:shortcutShortLabel="@string/shortcut_absen_short"
+        android:shortcutLongLabel="@string/shortcut_absen_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="siaga://shortcut/absen"
+            android:targetPackage="id.sch.delta.siaga"
+            android:targetClass="id.sch.delta.siaga.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="sos"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_sos"
+        android:shortcutShortLabel="@string/shortcut_sos_short"
+        android:shortcutLongLabel="@string/shortcut_sos_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="siaga://shortcut/sos"
+            android:targetPackage="id.sch.delta.siaga"
+            android:targetClass="id.sch.delta.siaga.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="cari"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_cari"
+        android:shortcutShortLabel="@string/shortcut_cari_short"
+        android:shortcutLongLabel="@string/shortcut_cari_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="siaga://shortcut/cari"
+            android:targetPackage="id.sch.delta.siaga"
+            android:targetClass="id.sch.delta.siaga.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+</shortcuts>
