@@ -209,7 +209,7 @@ const penanda = [
   ["widget sync JS", "SiagaWidget"], ["mode fokus", "puFokusBuka"],
   ["gesture", "puPasangGesture"], ["musiman", "puMusimUntuk"],
   ["profil hidup", "puProfilCard"], ["cari global", "puCariView"],
-  ["versi 2.72.0", 'VERSI="2.72.0"'], ["cache 2.72.0", 'CACHE_APP="pmr-v2.72.0"']
+  ["versi 2.72.1", 'VERSI="2.72.1"'], ["cache 2.72.1", 'CACHE_APP="pmr-v2.72.1"']
 ];
 penanda.forEach(([nama, teks]) => uji("penanda " + nama, () => ada(teks)));
 uji("tanpa simbol delta segitiga di blok baru", () => {
@@ -245,11 +245,43 @@ uji("layout widget id lengkap", () => {
     benar(l.includes(id), id);
 });
 uji("versi selaras version.json + gradle + changelog", () => {
-  sama(JSON.parse(readFileSync(join(root, "public/version.json"), "utf8")).v, "2.72.0");
+  sama(JSON.parse(readFileSync(join(root, "public/version.json"), "utf8")).v, "2.72.1");
   benar(readFileSync(join(root, "android/app/build.gradle"), "utf8")
-    .includes('versionName "2.72.0"'));
-  benar(readFileSync(join(root, "CHANGELOG.md"), "utf8").includes("## 2.72.0"));
+    .includes('versionName "2.72.1"'));
+  benar(readFileSync(join(root, "CHANGELOG.md"), "utf8").includes("## 2.72.1"));
 });
 
+/* --- 2.72.1: pill terlihat, arc/dot hilang, menu tidak dobel --- */
+uji("arc/dot nav dihapus total", () => {
+  for (const t of ["bn-arc", "bn-svg", "#bnav .bn .dt", 'class="dt"'])
+    benar(!html.includes(t), "masih ada " + t);
+});
+uji("bnavPaint tidak menunggu arc, offset pill 33", () => {
+  const f = html.slice(html.indexOf("function bnavPaint"), html.indexOf("function bnavMove"));
+  benar(!f.includes("svg"), "paint masih menunggu svg");
+  benar(f.includes("bnS.cx-33"), "offset pill bukan 33");
+  benar(f.includes("pl.style.opacity"), "opacity pill tidak diatur");
+});
+uji("pill besar jelas 66x46 gradasi pekat", () => {
+  ada("#bnav .bn-pill{top:6px;width:66px;height:46px");
+  ada("linear-gradient(150deg,#fb4d6d,#e01e37 45%,#7c5cff)");
+});
+uji("menu samping satu pintu per fitur", () => {
+  const menu = html.slice(html.indexOf("function menuDraw"), html.indexOf("function menuKlik"));
+  for (const t of ['it("prof"', 'it("notif"', 'it("fitur"', 'it("about"', 'it("out"'])
+    sama(menu.split(t).length - 1, 1, t);
+  for (const t of ['it("cari"', 'it("fokus"', 'it("profilhidup"', 'data-m="prof"'])
+    benar(!menu.includes(t), "menu dobel " + t);
+});
+uji("bar pintasan cepat beranda dihapus", () => {
+  benar(!html.includes("puCepatCard"), "puCepatCard masih ada");
+  benar(!html.includes("puprofilhidup"), "pintasan profil hidup masih ada");
+});
+uji("cari/fokus satu tile per peran, profil via Profil saya", () => {
+  sama(html.split('["cari","cari","Cari"').length - 1, 2, "tile cari pengurus+anggota");
+  sama(html.split('["fokus","fokus","Mode fokus"').length - 1, 2, "tile fokus pengurus+anggota");
+  benar(html.includes("profilCard()+puProfilCard()+puMusimCard()"), "profil hidup tidak menyatu di Profil saya");
+  benar(!html.includes("Profil anggota hidup"), "label profil dobel masih ada");
+});
 console.log(`\nHasil: ${lolos} lolos, ${gagal} gagal dari ${lolos + gagal} uji.`);
 if (gagal) { console.log(gagalList.map(x => " - " + x).join("\n")); process.exit(1); }

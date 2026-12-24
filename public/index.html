@@ -306,28 +306,24 @@ html.collapsed #cbar{transform:none;opacity:1;pointer-events:auto}
 /* kartu: satu warna aksen */
 main>.card{--ca:var(--accent);background:var(--surface)}
 .card>h2:first-child::before{content:"";display:inline-block;width:5px;height:1.05em;border-radius:3px;background:var(--ca,var(--accent));margin-right:10px;vertical-align:-.18em}
-/* Menu bawah kaca dengan lengkung aktif */
+/* Menu bawah kaca: satu pill meluncur (tanpa arc/dot) */
 body.hasnav main{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 body.hasnav #sosfab{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #bnav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;height:74px;display:block;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #bnav .bn-glass{position:absolute;inset:0;border-radius:37px;overflow:hidden;background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:0 14px 32px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.4)}
-#bnav .bn-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
-#bnav .bn-arc{fill:none;stroke:url(#bng);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px var(--teal)) drop-shadow(0 0 10px color-mix(in srgb,var(--teal) 60%,transparent))}
 #bnav .bn-row{position:absolute;inset:0;display:flex;align-items:stretch;padding:0 6px}
 #bnav .bn{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:10px 0 0;border:0;background:none;box-shadow:none;border-radius:18px;color:var(--nvl);font-size:.75rem;font-weight:600;-webkit-tap-highlight-color:transparent}
 #bnav .bn:hover{border:0}
 #bnav .bn .bi{display:grid;place-items:center;padding:0;border-radius:0;background:none;transition:transform .34s cubic-bezier(.34,1.56,.64,1),color .2s}
 #bnav .bn .bi svg{width:24px;height:24px;display:block}
-#bnav .bn .dt{display:block;width:5px;height:5px;margin:3px 0 2px;border-radius:50%;background:transparent;transition:background .25s,box-shadow .25s}
 #bnav .bn .bl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .2s}
 #bnav .bn.on{color:var(--nvl-on)}
 #bnav .bn.on .bi{background:none;transform:scale(1.1)}
-#bnav .bn.on .dt{background:var(--teal)}
 #bnav .bn .bg{top:11px;left:calc(50% + 7px)}
 #bnav.lift{left:12px;right:12px;bottom:calc(56px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;box-shadow:none}
 body.navlift main{padding-bottom:calc(166px + env(safe-area-inset-bottom,0px))}
 body.navlift #sosfab{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
-@media (prefers-reduced-motion:reduce){#bnav .bn .bi,#bnav .bn .dt{transition:none}}
+@media (prefers-reduced-motion:reduce){#bnav .bn .bi{transition:none}}
 /* Layar masuk kaca */
 body.authbg{--bg:#0e1424;--surface:rgba(255,255,255,.07);--ink:#eef1f8;--muted:#b9c2d6;--line:rgba(255,255,255,.16);--soft:rgba(255,90,110,.16);--accent:#ff5a6e;--accent2:#c8102e;--accent-ink:#2b0008;--danger:#ff7a8f;--g-card:rgba(255,255,255,.07);--g-card2:rgba(255,255,255,.10);--g-line:rgba(255,255,255,.15);--g-sh:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12);--g-base:#0E1424;--ctl-border:rgba(255,255,255,.22);--gl:rgba(255,255,255,.07);--gl2:rgba(255,255,255,.03);--glb:rgba(255,255,255,.15);--gli:rgba(255,255,255,.22);--glo:rgba(255,255,255,.04);--gsh:0 10px 30px rgba(0,0,0,.38),0 2px 6px rgba(0,0,0,.2);--inb:#6b7794;background:#0e1424}
 body.authbg::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(900px 520px at 88% -8%,rgba(200,16,46,.5),transparent 62%),radial-gradient(760px 520px at -12% 108%,rgba(34,211,238,.3),transparent 62%),linear-gradient(160deg,#0e1424,#07142e 55%,#0e1424)}
@@ -1006,7 +1002,6 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(78px + env(safe-area-inset-t
 #cbar{position:fixed;z-index:55;transform:translate3d(0,-110%,0);will-change:transform,opacity}
 html.collapsed #cbar{transform:translate3d(0,0,0)}
 #bnav .bn.on .bl{font-weight:800}
-#bnav .bn.on .dt{box-shadow:0 0 8px var(--teal)}
 body.hasnav main{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 body.hasnav #sosfab{bottom:calc(106px + env(safe-area-inset-bottom,0px));z-index:80}
 body.navlift main{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}
@@ -1244,7 +1239,6 @@ button:active{transform:scale(.97);transition-duration:.08s}
 }
 /* ===== Paket 23: logo B Aurora Glass, nav satu efek, splash besar ===== */
 @media screen{
-#bnav .bn-arc,#bnav .bn-svg,#bnav .bn .dt{display:none!important}
 .sp-logo{width:min(68vw,280px);margin:0 auto 22px}
 .sp-t{font-size:clamp(1.7rem,7.5vw,2.4rem)}
 .sp-s{font-size:.72rem}
@@ -1319,10 +1313,22 @@ html.dalam-app .fresh>*{animation:pageIn22 .3s cubic-bezier(.22,1,.36,1) backwar
 #bnav .bn.on,#bnav .bn.on .bl{color:#fff}
 :root[data-theme="dark"] #bnav .bn-glass{background:linear-gradient(155deg,rgba(38,52,96,.92),rgba(20,28,58,.94) 55%,rgba(64,24,52,.92));border-color:rgba(160,200,255,.5);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 1.5px 0 0 rgba(34,211,238,.6),inset -1.5px 0 0 rgba(251,77,109,.55),0 24px 48px rgba(0,0,0,.6),0 0 28px rgba(124,92,255,.3)}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) #bnav .bn-glass{background:linear-gradient(155deg,rgba(38,52,96,.92),rgba(20,28,58,.94) 55%,rgba(64,24,52,.92));border-color:rgba(160,200,255,.5);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 1.5px 0 0 rgba(34,211,238,.6),inset -1.5px 0 0 rgba(251,77,109,.55),0 24px 48px rgba(0,0,0,.6),0 0 28px rgba(124,92,255,.3)}}
-#bnav .bn-arc,#bnav .bn-svg,#bnav .bn .dt{display:none!important}
 @media print{#bnav{display:none!important}}
 }
 
+/* ===== Paket 26: pill nav BENAR-BENAR terlihat, satu menu fitur (2.72.1) =====
+   Akar bug: bnavPaint lama berhenti karena menunggu elemen arc SVG
+   yang sudah tidak dirender, jadi pill selamanya opacity 0 dan yang
+   terlihat hanya sisa kurva/dot. Sekarang arc/dot dihapus total dari
+   CSS+JS; satu-satunya indikator adalah pill ini. Pill dibuat lebih
+   besar (66x46) dengan gradasi merah-ungu pekat + tepi terang agar
+   jelas di mode terang maupun gelap; label tab aktif putih di atasnya. */
+@media screen{
+#bnav .bn-pill{top:6px;width:66px;height:46px;opacity:0;background:linear-gradient(150deg,#fb4d6d,#e01e37 45%,#7c5cff);border:1.5px solid rgba(255,255,255,.85);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -8px 14px rgba(90,0,40,.35),0 10px 24px rgba(224,30,55,.55),0 0 24px rgba(251,77,109,.6)}
+#bnav .bn{z-index:1}
+#bnav .bn.on,#bnav .bn.on .bl{color:#fff;font-weight:800}
+@media print{#bnav{display:none!important}}
+}
 /* ===== Paket Unggul 2.72.0: fokus, gesture, musiman, profil hidup, cari ===== */
 html{overscroll-behavior-y:contain}
 .pu-banner{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;margin:14px 0;color:#fff;background:linear-gradient(135deg,#0a1730,#7c1d3f 58%,#c8102e);box-shadow:0 14px 32px rgba(11,21,48,.28)}
@@ -1385,7 +1391,7 @@ html{overscroll-behavior-y:contain}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.72.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.72.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1530,7 +1536,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.72.0",PEMBUAT="Rannsky";
+const VERSI="2.72.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2863,9 +2869,8 @@ function fiturView(){const pg=st.role==="pengurus",F=[
  ["bell","SOS dan notifikasi","Kirim sinyal darurat — tersimpan dan terkirim otomatis saat internet kembali bila sedang offline — dan terima pemberitahuan."],
  ["cari","Pencarian global","Cari anggota, materi, kegiatan, agenda, dan pengumuman sesuai hak akses Anda."],
   ["fokus","Mode fokus latihan","Timer latihan, daftar hadir cepat, dan tombol SOS besar dalam satu layar khusus."],
-  ["user","Profil anggota hidup","Foto, badge, streak, piagam, dan riwayat dalam satu kartu yang bisa dibagikan sebagai gambar."],
+  ["user","Profil saya","Foto, data diri, badge, streak, piagam, dan riwayat dalam satu kartu yang bisa dibagikan sebagai gambar."],
   ["cal","Tema musiman & widget","Banner sulur HUT PMI/Ramadhan/hari besar (bisa dimatikan) dan widget Android jadwal latihan + streak + SOS."],
-  ["user","Profil","Atur foto dan data diri kamu."],
  ["home","Navigasi sticky & gulir mulus","Menu bawah selalu menempel terlihat saat digulir, header ringkas muncul di atas, dan semua guliran berpindah dengan halus."],
  ["info","Tema terang & gelap","Toggle matahari dan bulan sabit di Tentang aplikasi: matahari bersinar saat terang, bulan sabit bersinar saat gelap, atau ikuti pengaturan HP."]];
  return `<div class="fgrid">${F.map(f=>`<div class="card fc"><span class="fic">${IC[f[0]]||IC.info}</span><div class="ft">${esc(f[1])}</div><div class="muted fd">${esc(f[2])}</div></div>`).join("")}</div>`}
@@ -2874,13 +2879,13 @@ function menuTutup(){const o=document.getElementById("menuov");if(o){o.classList
 function menuDraw(){const o=document.getElementById("menuov");if(!o)return;const n=pngBaru(),
  it=(k,ic,t,b,c)=>`<button class="mi${c?" "+c:""}" data-m="${k}"><span class="mic">${IC[ic]}</span><span class="mt">${t}</span>${b?`<span class="mb">${b}</span>`:""}</button>`,
  rl=st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole());
- o.innerHTML=`<div class="mbd" data-m="x"></div><nav class="mp" aria-label="Menu"><div class="mh"><button class="mhp" data-m="prof" aria-label="Buka profil saya" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;background:transparent;border:0;box-shadow:none;padding:4px;margin:-4px;text-align:left;color:inherit;cursor:pointer;border-radius:14px">${av(myName()||"?",pid(),"big-av")}<span style="flex:1;min-width:0;display:block"><b style="display:block">${esc(myName()||"Pengguna")}</b><span class="muted" style="display:block">${rl}</span></span></button><button class="mx" data-m="x" aria-label="Tutup menu" style="padding:8px 12px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)">${IC.x}<span>Tutup</span></button></div>
- <div class="mgl">Akun</div>${it("prof","user","Profil saya")}${it("notif","bell","Notifikasi")}${it("cari","cari","Pencarian global")}${it("fokus","fokus","Mode fokus latihan")}${it("profilhidup","user","Profil anggota hidup")}${it("fitur","vote","Fitur aplikasi")}${it("about","info","Tentang aplikasi")}${it("out","out","Keluar","","dg").replace(/<span class="mic">[\s\S]*?<\/span>/,'<span class="exi" aria-hidden="true"><span class="dr"><span class="lf"></span></span><span class="pl"></span></span>')}</nav>`}
+ o.innerHTML=`<div class="mbd" data-m="x"></div><nav class="mp" aria-label="Menu"><div class="mh"><span class="mhp" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:4px;margin:-4px;text-align:left;color:inherit">${av(myName()||"?",pid(),"big-av")}<span style="flex:1;min-width:0;display:block"><b style="display:block">${esc(myName()||"Pengguna")}</b><span class="muted" style="display:block">${rl}</span></span></span><button class="mx" data-m="x" aria-label="Tutup menu" style="padding:8px 12px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)">${IC.x}<span>Tutup</span></button></div>
+ <div class="mgl">Akun</div>${it("prof","user","Profil saya")}${it("notif","bell","Notifikasi")}${it("fitur","vote","Fitur aplikasi")}${it("about","info","Tentang aplikasi")}${it("out","out","Keluar","","dg").replace(/<span class="mic">[\s\S]*?<\/span>/,'<span class="exi" aria-hidden="true"><span class="dr"><span class="lf"></span></span><span class="pl"></span></span>')}</nav>`}
 function menuKlik(e){const b=e.target.closest("[data-m]");if(!b)return;menuGo(b.dataset.m)}
 function menuKeluar(){const o=document.getElementById("menuov"),b=o&&o.querySelector('[data-m="out"]');if(st.keluar)return;if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return A.out();b.classList.add("go");st.keluar=true;setTimeout(()=>{st.keluar=false;A.out()},620)}
 function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;gulirHalus=true;
  st.scr=null;st.about=false;st.prof=false;st.lib=false;st.pform=false;st.aform=false;st.kform=false;st.kegform=false;st.pikform=false;st.pgform=false;
- if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"||k==="keg"||k==="asp"||k==="piagam"||k==="cari"||k==="profilhidup"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
+ if(k==="png"||k==="agd"||k==="str"||k==="ttd"||k==="stat"||k==="kuis"||k==="keg"||k==="asp"||k==="piagam"||k==="cari"){st.scr=k;if(k==="ttd"){st.tform=false;subTtdJika()}if(k==="png")pngTandai();if(k==="kuis"){st.kerja=null;st.kjawab={};st.hasilKuis=null}render()}
  else if(k==="pem"){st.scr="pem";st.pemFrom="";st.pemform=false;st.cd=null;render()}
  else if(k==="lib"){if(st.role==="pengurus")st.tab="lib";else st.lib=true;render()}
  else if(k==="fokus"){puFokusBuka()}
@@ -2891,8 +2896,8 @@ function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")retur
  else if(k==="out"){A.out()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menuTutup()});
 
-function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",kuis:"Kuis & badge",keg:"Kegiatan & piket",asp:"Aspirasi",piagam:"Piagam",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi",cari:"Pencarian global",profilhidup:"Profil anggota hidup"}[k],m=st.msg;st.msg="";
- return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,kuis:kuisView,keg:kegView,asp:aspView,piagam:piagamView,ttd:ttdView,fitur:fiturView,notif:notifView,cari:puCariView,profilhidup:()=>puProfilCard()+puMusimCard()}[k])()}
+function scrScreen(){const k=st.scr,t={png:"Pengumuman",pem:"Pemilihan",agd:"Agenda kegiatan",str:"Struktur kepengurusan",stat:"Statistik & laporan",kuis:"Kuis & badge",keg:"Kegiatan & piket",asp:"Aspirasi",piagam:"Piagam",ttd:"Tanda tangan digital",fitur:"Fitur aplikasi",notif:"Notifikasi",cari:"Pencarian global"}[k],m=st.msg;st.msg="";
+ return `<div class="top" style="align-items:center"><button data-a="${k==="pem"&&st.pemFrom==="png"?"pemback":"scrback"}">← Kembali</button></div><h1 style="margin:14px 2px 0">${t}</h1>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+({png:pngView,pem:pemView,agd:agdView,str:strView,stat:statView,kuis:kuisView,keg:kegView,asp:aspView,piagam:piagamView,ttd:ttdView,fitur:fiturView,notif:notifView,cari:puCariView}[k])()}
 
 const pngItem=(p,adm)=>`<div class="pn${p.kategori==="Pemilihan"?" pnk":""}"${p.kategori==="Pemilihan"?` data-a="pemopen" role="button" tabindex="0"`:""}><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span><span class="pill${p.kategori==="Penting"?" no":""}">${esc(p.kategori||"Umum")}</span>${p.pin?` <span class="pill no">Disematkan</span>`:""}</span><span class="muted">${p.tgl?fmtD(p.tgl):""}</span></div><h2 style="margin:8px 0 4px">${esc(p.judul)}</h2><div style="white-space:pre-wrap;word-break:break-word">${esc(p.isi||"")}</div><p class="muted" style="margin-top:8px">Oleh ${esc(p.oleh||"Pengurus")}</p>${p.kategori==="Pemilihan"?`<button class="primary" data-a="pemopen" style="margin-top:10px;width:100%;padding:11px">Lihat calon dan beri suara ›</button>`:""}${adm?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button data-a="ppin" data-v="${esc(p.id)}">${p.pin?"Lepas sematan":"Sematkan"}</button>${st.cf==="n:"+p.id?`<button class="primary" data-a="pdel" data-v="${esc(p.id)}">Ya, hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="pdelx" data-v="${esc(p.id)}">Hapus</button>`}</div>`:""}</div>`;
 function pngView(){const adm=st.role==="pengurus",F=st.pk||"Semua",L=[...D.png].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||((b.waktu&&b.waktu.seconds)||9e9)-((a.waktu&&a.waktu.seconds)||9e9)).filter(p=>F==="Semua"||p.kategori===F);
@@ -3306,7 +3311,6 @@ const kontakCard=()=>isUtama()?`<div class="card"><h2>Nomor WhatsApp kontak</h2>
    termuat sesuai hak akses yang berlaku. */
 IC.cari=ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>');
 IC.fokus=ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>');
-IC.profilhidup=IC.user;
 const puNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
 /* Pencarian global murni. hak={pengurus,bisaPerpus,kodeSaya}.
    Anggota hanya menemukan dirinya sendiri di hasil "anggota" (nama anggota
@@ -3426,12 +3430,6 @@ function puMusimCard(){
  <label for="pu-ram-awal">Awal Ramadhan</label><input id="pu-ram-awal" type="date" value="${esc(p.ramadhanAwal)}">
  <label for="pu-ram-akhir">Akhir Ramadhan</label><input id="pu-ram-akhir" type="date" value="${esc(p.ramadhanAkhir)}">
  <button class="primary" data-a="pumusimsimpan">Simpan tema musiman</button></div>`;
-}
-function puCepatCard(){
- return `<nav class="pu-cepat" aria-label="Pintasan cepat">
- <button data-a="pufokus">${IC.fokus}<span>Mode fokus</span></button>
- <button data-a="pucari">${IC.cari}<span>Cari</span></button>
- <button data-a="puprofilhidup">${IC.user}<span>Profil hidup</span></button></nav>`;
 }
 function puProfilSaya(){
  const ang=st.role==="anggota";
@@ -3739,7 +3737,7 @@ function puSetelahRender(){
    if(diBeranda&&!$("pu-beranda")){
     const hero=app.querySelector(".hero");
     if(hero){const d=document.createElement("div");d.id="pu-beranda";
-     d.innerHTML=puMusimBanner()+puCepatCard();hero.after(d)}
+     d.innerHTML=puMusimBanner();hero.after(d)}
    }
    let tujuan="";try{tujuan=sessionStorage.getItem("pmr_tujuan_widget")||"";sessionStorage.removeItem("pmr_tujuan_widget")}catch(e){}
    if(tujuan==="sos")setTimeout(()=>sosForm(),350);
@@ -3788,9 +3786,8 @@ bnav.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)navG
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(!id)return;const t=document.getElementById(id);if(!t)return;e.preventDefault();t.scrollIntoView({behavior:gerakKurang()?"auto":"smooth",block:"start"})});
 let bnS={cx:0,t:0},bnRaf=0,bnHas=false;
 const bnRM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-function bnavPaint(){const sv=bnav.querySelector(".bn-svg");if(!sv)return;const W=bnav.clientWidth,H=bnav.clientHeight;if(!W)return;
- sv.setAttribute("viewBox",`0 0 ${W} ${H}`);const g=sv.querySelector("linearGradient");if(g){g.setAttribute("x2",W)}
-const pl=bnav.querySelector(".bn-pill");if(pl){pl.style.transform=`translate3d(${(bnS.cx-31).toFixed(1)}px,0,0) scaleX(${(0.86+0.14*bnS.t).toFixed(3)})`;pl.style.opacity=bnS.t.toFixed(2)}}
+function bnavPaint(){const pl=bnav.querySelector(".bn-pill");if(!pl||!bnav.clientWidth)return;
+ pl.style.transform=`translate3d(${(bnS.cx-33).toFixed(1)}px,0,0) scaleX(${(0.86+0.14*bnS.t).toFixed(3)})`;pl.style.opacity=bnS.t.toFixed(2)}
 function bnavMove(){const on=bnav.querySelector(".bn.on"),W=bnav.clientWidth;if(!W)return;
  const tx=on?on.offsetLeft+on.offsetWidth/2:bnS.cx,tt=on?1:0;
  if(!bnHas){bnS={cx:tx,t:tt};bnHas=true;bnavPaint();return}
@@ -4639,9 +4636,6 @@ app.addEventListener("click",e=>{if(_pass)return;const b=e.target.closest('[data
  if(!b||b.disabled||!c||bnRM())return;e.stopImmediatePropagation();e.preventDefault();_mo=true;c.classList.add("mo");
  setTimeout(()=>{_mo=false;if(!b.isConnected)return;_pass=true;try{b.click()}finally{_pass=false}},430)},true);
 Object.assign(A,{
- pufokus:()=>puFokusBuka(),
- pucari:()=>menuGo("cari"),
- puprofilhidup:()=>menuGo("profilhidup"),
  puprofilbagikan:()=>{puProfilBagikan().catch(()=>{st.msg="Gambar profil gagal dibuat.";render(false)})},
  pumusimtutup:d=>{try{localStorage.setItem("pmr_musim_tutup",d.v+"-"+today().slice(0,4))}catch(e){}render(false)},
  pumusimsimpan:()=>{try{
