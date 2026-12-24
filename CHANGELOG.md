@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.71.1 — Kanal notifikasi v3, kanal lama dibersihkan
+
+- Kanal `sos_v3`/`info_v3` importance 5 menggantikan v2 yang di sebagian
+  perangkat terbaca importance 3 sehingga banner tidak tampil.
+- Kanal lama `sos`, `info`, `sos_v2`, `info_v2` dihapus otomatis setelah
+  kanal v3 terdaftar, agar kategori notifikasi tidak menumpuk.
+- Worker `pmr-sos` dan manifest diarahkan ke kanal v3.
+
 ## [Belum dirilis]
 
 ## 2.71.0 — Efek viral benar-benar terlihat

@@ -1313,7 +1313,7 @@ html.dalam-app .fresh>*{animation:pageIn22 .3s cubic-bezier(.22,1,.36,1) backwar
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.71.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.71.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1458,7 +1458,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.71.0",PEMBUAT="Rannsky";
+const VERSI="2.71.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2515,18 +2515,25 @@ async function pushSimpan(t,platform){if(!st.uid)throw new Error("Belum masuk ak
  pushDiag.error=tanpaPlatform&&platform==="android"?"Token tersimpan tanpa penanda Android (aturan Firestore lama). Terbitkan aturan terbaru lalu tekan Coba lagi.":"";
  pushDiagSimpan();
  if(tanpaPlatform&&platform==="android")throw new Error(pushDiag.error)}
-/* Kanal v2: Android melarang aplikasi menaikkan importance kanal lama,
-   jadi kanal baru kepentingan maksimum. Tanpa sound:"default" (plugin
-   mengharapkan nama berkas res/raw; nilai itu bisa membisukan kanal). */
+/* Kanal v3: di perangkat Rann kanal v2 terbaca importance 3 (banner tidak
+   tampil) dan Android melarang aplikasi menaikkan importance kanal lama,
+   jadi dibuat kanal v3 importance 5. Setelah v3 terbukti terdaftar, kanal
+   lama (sos/info/sos_v2/info_v2) dihapus agar kategori tidak menumpuk.
+   Tanpa sound:"default" (plugin mengharapkan nama berkas res/raw). */
 let pushKanalDiag="";
 async function pushChannel(P){const daftar=[
- {id:"sos_v2",name:"SOS PMR",description:"Sinyal SOS anggota yang membutuhkan bantuan",importance:5,visibility:1,vibration:true,lights:true,lightColor:"#c8102e"},
- {id:"info_v2",name:"Info PMR",description:"Pengumuman, agenda, dan keputusan izin",importance:5,visibility:1,vibration:true,lights:true,lightColor:"#c8102e"}];
+ {id:"sos_v3",name:"SOS PMR",description:"Sinyal SOS anggota yang membutuhkan bantuan",importance:5,visibility:1,vibration:true,lights:true,lightColor:"#c8102e"},
+ {id:"info_v3",name:"Info PMR",description:"Pengumuman, agenda, dan keputusan izin",importance:5,visibility:1,vibration:true,lights:true,lightColor:"#c8102e"}];
  const gagal=[];
  for(const k of daftar){try{await P.createChannel(k)}catch(e){gagal.push(k.id+": "+String((e&&e.message)||e).slice(0,80))}}
- try{const r=await P.listChannels();const ch=(r&&r.channels)||[];
-  pushKanalDiag=ch.filter(c=>c.id==="sos_v2"||c.id==="info_v2").map(c=>c.id+" (importance "+c.importance+")").join(", ")||"kanal v2 belum terdaftar";
+ let ch=[];
+ try{const r=await P.listChannels();ch=(r&&r.channels)||[];
+  pushKanalDiag=ch.filter(c=>c.id==="sos_v3"||c.id==="info_v3").map(c=>c.id+" (importance "+c.importance+")").join(", ")||"kanal v3 belum terdaftar";
  }catch(e){pushKanalDiag="daftar kanal tidak terbaca: "+String((e&&e.message)||e).slice(0,80)}
+ /* Hapus kanal lama HANYA bila kedua kanal v3 sudah terdaftar. */
+ const v3Siap=["sos_v3","info_v3"].every(id=>ch.some(c=>c.id===id));
+ if(v3Siap&&P.deleteChannel){for(const id of ["sos","info","sos_v2","info_v2"]){
+  if(ch.some(c=>c.id===id)){try{await P.deleteChannel({id})}catch(e){}}}}
  if(gagal.length){pushDiag.error="Kanal notifikasi gagal dibuat ("+gagal.join("; ")+").";pushDiagSimpan()}}
 /* Listener WAJIB selesai terpasang sebelum register(): token FCM yang sudah
    tersimpan di perangkat bisa terkirim sangat cepat, dan event yang datang
