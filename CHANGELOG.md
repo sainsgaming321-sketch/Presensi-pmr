@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.71.2 — Banner saat aplikasi terbuka + bypass mode senyap
+
+- `presentationOptions` ditambah `alert`: notifikasi tampil sebagai
+  banner sistem juga saat aplikasi terbuka (sebelumnya hanya pesan
+  di dalam aplikasi).
+- Kanal `sos_v4`/`info_v4` importance 5 dibuat native di MainActivity
+  dengan `setBypassDnd(true)` agar SOS/info tetap muncul saat mode
+  senyap/DND — aktif setelah pengguna mengizinkan akses kebijakan
+  notifikasi sekali di pengaturan HP (aturan Android).
+- Kanal lama `sos`, `info`, `sos_v2`, `info_v2`, `sos_v3`, `info_v3`
+  dihapus otomatis setelah kanal v4 terdaftar, agar tidak menumpuk.
+- Worker `pmr-sos` dan manifest diarahkan ke kanal v4.
+
 ## 2.71.1 — Kanal notifikasi v3, kanal lama dibersihkan
 
 - Kanal `sos_v3`/`info_v3` importance 5 menggantikan v2 yang di sebagian

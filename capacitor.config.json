@@ -9,6 +9,7 @@
   "plugins": {
     "PushNotifications": {
       "presentationOptions": [
+        "alert",
         "badge",
         "sound"
       ]
