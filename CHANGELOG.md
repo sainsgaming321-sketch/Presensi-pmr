@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.76.0 — Pasang, ganti, dan copot jabatan
+
+- Menu kepengurusan kini bisa memasang jabatan ke anggota (termasuk
+  sekbid), mengganti jabatan pengurus dari Daftar pengurus, dan
+  mencopot jabatan kembali jadi anggota biasa tanpa menghapus akun,
+  PIN, riwayat absensi, atau kas.
+- Jabatan tersimpan di field `jabatan`; peran akses BPH diturunkan
+  darinya. Pasang jabatan BPH hanya oleh ketua.
+- Pengaman: tidak bisa mengubah jabatan sendiri atau pengembang,
+  ketua terakhir tidak bisa dicopot/diganti. Semua perubahan tercatat
+  di jejak audit. Aturan Firestore tidak berubah.
+
 ## 2.75.1 — Audit menyeluruh sebelum disebar ke anggota
 
 - KRITIS: Worker pmr-sos menolak semua id SOS aplikasi (`sos-<uuid>`)
