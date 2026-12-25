@@ -1528,7 +1528,7 @@ html[data-musim="hkn"] body:not(.authbg)::before{background:radial-gradient(55vm
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.75.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.75.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1592,12 +1592,12 @@ const setDoc=(...a)=>offHidup()?_setDoc(...a):offTolak(),updateDoc=(...a)=>offHi
 const writeBatch=x=>{const b=_writeBatch(x),c=b.commit.bind(b);b.commit=()=>offHidup()?c():offTolak();return b};
 const em=e=>!e?"":(e.code==="offline"||!offHidup()||/unavailable|network-request-failed|deadline-exceeded/.test(e.code||""))?"tidak ada internet":e.code==="permission-denied"?"ditolak sistem (izin/aturan belum sesuai)":e.code?String(e.code):"terjadi kesalahan, coba lagi";
 const KAS=2000,DOM="@anggota-pmr.com",$=id=>document.getElementById(id),app=$("app");
-const rp=n=>"Rp"+n.toLocaleString("id-ID");
+const rp=n=>"Rp"+(+n||0).toLocaleString("id-ID");
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const today=()=>iso(new Date());
 const nowT=()=>new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":");
 const fmtD=s=>new Date(s+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const OWNER=["jakff18@gmail.com"];
 const isOwner=()=>OWNER.includes(st.email);
 /* BPH (Badan Pengurus Harian): ketua, wakil ketua, bendahara, sekretaris. "utama" = data lama, tetap dianggap BPH. */
@@ -1673,7 +1673,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.75.0",PEMBUAT="Rannsky";
+const VERSI="2.75.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -1684,7 +1684,7 @@ let D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],mate
 /* Data */
 const isOpen=()=>D.sesi.some(s=>s.tgl===today()&&s.buka);
 const done=k=>D.absensi.some(l=>l.tgl===today()&&l.kode===k);
-const paid=k=>D.absensi.filter(l=>l.kode===k).reduce((s,l)=>s+l.kas,0);
+const paid=k=>D.absensi.filter(l=>l.kode===k).reduce((s,l)=>s+(+l.kas||0),0);
 const joinOf=k=>(D.anggota.find(a=>a.kode===k)||{}).j||"";
 const owed=k=>Math.max(0,KAS*D.sesi.filter(s=>s.tgl>=joinOf(k)).length-paid(k));
 const SL={hadir:"Hadir",izin:"Izin",sakit:"Sakit",alpa:"Alpa"},stOf=l=>l.status||"hadir",isH=l=>stOf(l)==="hadir";
@@ -2271,11 +2271,12 @@ const ANTRE_KEY="pmr-absen-antre";
 const antreBaca=()=>{try{return JSON.parse(localStorage.getItem(ANTRE_KEY)||"[]")}catch(e){return[]}};
 const antreSimpan=q=>{try{localStorage.setItem(ANTRE_KEY,JSON.stringify(q))}catch(e){}};
 async function antreKirim(){if(!offHidup())return;let q=antreBaca();if(!q.length)return;
- const sisa=[];for(const it of q){try{await _setDoc(doc(db,"absensi",it.id),it.data)}catch(e){if(e&&e.code!=="permission-denied")sisa.push(it)}}
- antreSimpan(sisa)}
+ const sisa=[];let gagal=0;for(const it of q){try{await _setDoc(doc(db,"absensi",it.id),it.data)}catch(e){if(e&&e.code==="permission-denied")gagal++;else sisa.push(it)}}
+ antreSimpan(sisa);
+ if(gagal){st.msg=gagal+" antrean absensi offline tidak diterima server (absensi tanggal itu mungkin sudah ditutup atau sudah tercatat). Periksa riwayat Anda, lalu hubungi kepengurusan bila kehadiran belum tercatat.";if(st.role)render(false)}}
 addEventListener("online",()=>{antreKirim()});
 async function catat(a,kas,by,extra){if(!isOpen())throw {code:"closed"};const t=today();const data={tgl:t,kode:a.kode,nama:a.nama,jam:nowT(),kas,by,status:"hadir",...(extra||{})};try{await setDoc(doc(db,"absensi",t+"_"+a.kode),data)}catch(e){if(e&&e.code==="offline"&&by==="anggota"){const q=antreBaca().filter(x=>x.id!==t+"_"+a.kode);q.push({id:t+"_"+a.kode,data});antreSimpan(q);return {antre:true}}throw e}suaraAbsen()}
-function ledger(){const by={};D.absensi.filter(isH).forEach(l=>{(by[l.tgl]=by[l.tgl]||{n:0,s:0}).n++;by[l.tgl].s+=l.kas});
+function ledger(){const by={};D.absensi.filter(isH).forEach(l=>{(by[l.tgl]=by[l.tgl]||{n:0,s:0}).n++;by[l.tgl].s+=(+l.kas||0)});
  const rows=Object.entries(by).map(([d,v])=>({d,ket:`Kas absensi (${v.n} anggota)`,in:v.s,out:0}));
  D.tx.forEach(t=>rows.push({d:t.tgl,ket:t.ket,in:t.jenis==="masuk"?t.jumlah:0,out:t.jenis==="keluar"?t.jumlah:0,id:t.id}));
  rows.sort((a,b)=>a.d.localeCompare(b.d));let s=0;rows.forEach(r=>{s+=r.in-r.out;r.saldo=s});return rows}
@@ -2416,7 +2417,7 @@ function manualCard(){if(!st.manualBoleh)return "";
  <button class="primary" data-a="ajukanmanual">Kirim pengajuan absen manual</button></div>`}
 function izinCard(){const P=D.izin.filter(x=>x.status==="menunggu").sort((a,b)=>a.tgl.localeCompare(b.tgl));if(!P.length)return "";
  return `<div class="card"><h2>Pengajuan izin, sakit, dan absen manual (${P.length})</h2><div class="wrap"><table><tbody>${P.map(x=>`<tr><td>${esc(x.nama)}<div class="muted" style="white-space:normal;max-width:240px">${fmtD(x.tgl)} · ${x.jenis==="sakit"?"Sakit":x.jenis==="manual"?"Absen manual":"Izin"}${x.alasan?" · "+esc(x.alasan):""}</div></td><td class="r"><button class="primary" data-a="izinok" data-v="${esc(x.id)}">Setujui</button> <button data-a="izintolak" data-v="${esc(x.id)}">Tolak</button></td></tr>`).join("")}</tbody></table></div></div>`}
-function presensi(){const t=today(),TA=D.absensi.filter(l=>l.tgl===t),h=TA.filter(isH).length,kh=TA.reduce((s,l)=>s+l.kas,0),iz=TA.filter(l=>stOf(l)==="izin").length,sk=TA.filter(l=>stOf(l)==="sakit").length;
+function presensi(){const t=today(),TA=D.absensi.filter(l=>l.tgl===t),h=TA.filter(isH).length,kh=TA.reduce((s,l)=>s+(+l.kas||0),0),iz=TA.filter(l=>stOf(l)==="izin").length,sk=TA.filter(l=>stOf(l)==="sakit").length;
  return izinCard()+lokasiCard()+`<div class="card"><div class="stats"><div class="stat">${IC.check}<b>${h}</b><span class="muted">Hadir</span></div><div class="stat">${IC.clock}<b>${D.anggota.filter(a=>!done(a.kode)).length}</b><span class="muted">Belum</span></div><div class="stat">${IC.wallet}<b>${rp(kh)}</b><span class="muted">Kas hari ini</span></div></div><div class="bar"><i style="width:${D.anggota.length?Math.round(h*100/D.anggota.length):0}%"></i></div>${iz||sk?`<p class="muted" style="margin-top:10px">Izin ${iz}, sakit ${sk}.</p>`:""}</div>
  <div class="card"><h2>Presensi hari ini</h2>${cariBox("hari")}<div class="wrap"><table class="rc"><thead><tr><th>Nama</th><th>Status</th><th>Jam</th><th>Jarak</th><th>Kas hari ini</th><th class="r">Kewajiban</th><th></th></tr></thead><tbody>
  ${[...D.anggota].sort((a,b)=>a.kode.localeCompare(b.kode)).map(a=>{const l=D.absensi.find(x=>x.tgl===t&&x.kode===a.kode);return `<tr><td class="nm">${av(a.nama,a.kode)}${esc(a.nama)}</td><td data-label="Status">${l?pill(stOf(l)):`<span class="pill bl">Belum</span>`}</td><td data-label="Jam">${l?l.jam:"-"}</td><td data-label="Jarak">${l?(l.manual?"Manual":l.jarakMeter!=null?l.jarakMeter+" m"+(l.curiga?" · perlu dicek":""):"-"):"-"}</td><td data-label="Kas hari ini">${l&&isH(l)?kasSel(l):"-"}</td><td class="r" data-label="Kewajiban">${owed(a.kode)?rp(owed(a.kode)):"-"}</td><td class="r act">${l?`<button data-a="undo" data-v="${esc(l.id)}">Batalkan</button>`:!isOpen()?"":`<button data-a="hadir" data-v="${esc(a.kode)}">Catat hadir</button>`} <select class="ksel" data-sts="${esc(a.kode)}" aria-label="Tandai ${esc(a.nama)}"><option value="">Tandai…</option><option value="izin">Izin</option><option value="sakit">Sakit</option></select> ${waAda(a)?waBtn(waLink(a.wa,waPesan(a,l)),"WhatsApp","Kirim WhatsApp tentang "+a.nama):`<span class="muted" style="font-size:.8rem">No. WA kosong</span>`}</td></tr>`}).join("")}
@@ -2791,6 +2792,20 @@ const FMURL="./vendor/firebase-messaging.js";
 async function pushAmbilToken(){const FM=await import(FMURL);if(!(await FM.isSupported()))throw new Error("Peramban ini belum mendukung notifikasi.");
  const reg=await navigator.serviceWorker.register("firebase-messaging-sw.js",{scope:"./"});await navigator.serviceWorker.ready;
  const t=await FM.getToken(FM.getMessaging(fb),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});if(!t)throw new Error("Perangkat tidak memberikan token notifikasi.");return t}
+/* Pesan push web saat aplikasi TERBUKA (foreground) tidak melewati service
+   worker; tanpa onMessage, notifikasi uji/info di web hilang diam-diam
+   padahal teks aplikasi menjanjikan banner uji muncul. SOS foreground
+   tetap ditangani layar SOS dalam aplikasi. */
+let pushWebJanji=null;
+function pushWebPasang(){if(pushWebJanji)return pushWebJanji;
+ pushWebJanji=(async()=>{const FM=await import(FMURL);
+  if(!(await FM.isSupported())||typeof FM.onMessage!=="function")return false;
+  FM.onMessage(FM.getMessaging(fb),p=>{const d=(p&&p.data)||{};
+   if(d.type==="sos"){if(d.sosId&&typeof sosTampil==="function")sosTampil(d.sosId)}
+   else if(d.type==="uji"){try{getar([300,150,300])}catch(e){}st.pmsg="Notifikasi uji diterima di perangkat ini. Jalur push berfungsi.";if(st.scr!=="notif")st.msg=st.pmsg;render(false)}
+   else if(d.judul){st.pmsg=d.judul+(d.isi?": "+d.isi:"");if(st.scr==="notif")render(false)}});
+  return true})().catch(()=>{pushWebJanji=null;return false});
+ return pushWebJanji}
 async function pushSimpan(t,platform){if(!st.uid)throw new Error("Belum masuk akun, token belum bisa disimpan.");
  const isi={uid:st.uid,token:t,role:st.role||"",ua:navigator.userAgent.slice(0,120),ts:Date.now()};
  let tanpaPlatform=false;
@@ -2874,13 +2889,13 @@ async function pushAktifkan(){const P=pushNative();
   await pushNativeDaftar();return}
  if(!PUSH_OK())throw new Error("Fitur ini belum disiapkan oleh pengembang.");if(!pushDukung())throw new Error("Peramban ini belum mendukung notifikasi.");
  const izin=await Notification.requestPermission();if(izin!=="granted")throw new Error("Izin notifikasi tidak diberikan. Aktifkan lewat pengaturan situs di peramban, lalu coba lagi.");
- await pushSimpan(await pushAmbilToken(),"web")}
+ pushWebPasang();await pushSimpan(await pushAmbilToken(),"web")}
 async function pushSegarkan(){if(!st.uid)return;const P=pushNative();
  if(P){try{await pushNativePasang();const izin=await P.checkPermissions();pushIzinNative=izin.receive;
   if(izin.receive==="granted")await pushNativeDaftar();
   else{pushDiag.tersimpan=false;pushDiag.error=izin.receive==="denied"?"Izin notifikasi ditolak di HP ini.":"Izin notifikasi belum diberikan.";pushDiagSimpan()}}
   catch(e){pushDiag.tersimpan=false;pushDiag.error=(e&&e.message)||"Gagal mendaftarkan token notifikasi.";pushDiagSimpan()}return}
- if(!PUSH_OK()||!pushDukung()||Notification.permission!=="granted")return;try{await pushSimpan(await pushAmbilToken(),"web")}catch(e){}}
+ if(!PUSH_OK()||!pushDukung()||Notification.permission!=="granted")return;pushWebPasang();try{await pushSimpan(await pushAmbilToken(),"web")}catch(e){}}
 const pushDaftar=(k,id)=>{if(!PUSH_URL||!id)return;try{fetch(PUSH_URL+"/daftar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k,id}),keepalive:true}).catch(()=>{})}catch(e){}};
 async function pushLepas(){const P=pushNative();
  if(pushTok){try{await deleteDoc(doc(db,"pushtoken",pushId(pushTok)))}catch(e){}}
@@ -2992,6 +3007,8 @@ async function sosAntreKirim(){
  try{
   for(const it of [...q]){
    if(!it||!it.id||!it.data||it.data.uid!==st.uid)continue;
+   if(Date.now()-(it.kejadian||0)>7*24*3600*1000){q=q.filter(x=>x.id!==it.id);sosAntreSimpan(q);
+    st.msg="Satu SOS tersimpan sudah lebih dari 7 hari dan tidak lagi bisa dikirim. Untuk keadaan darurat, telepon 112 atau kepengurusan.";continue}
    try{
     await _setDoc(doc(db,"sos",it.id),{...it.data,aktif:true,waktu:serverTimestamp(),kejadian:new Date(it.kejadian||Date.now())});
     q=q.filter(x=>x.id!==it.id);sosAntreSimpan(q);
@@ -3381,7 +3398,7 @@ function lapHitung(inp){
  return {bulan,label:lapLabelBulan(bulan),anggotaAktif:anggota.length,pengurusAktif:peng.length,
   pertemuan,total,rows,top,kas,seri};
 }
-const lapCsvSel=v=>{const t=String(v==null?"":v);return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+const lapCsvSel=v=>{let t=String(v==null?"":v);if(typeof v!=="number"&&/^[=+\-@\t\r]/.test(t))t="'"+t;return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
 function lapCsv(L){
  const baris=a=>a.map(lapCsvSel).join(",");
  const out=[baris(["Laporan Presensi PMR",L.label]),"",
@@ -3669,6 +3686,7 @@ function puPartikelGambarBentuk(ctx,b){
 }
 function puPartikelBerhenti(){
  if(puPartikelState.raf)cancelAnimationFrame(puPartikelState.raf);
+ if(puPartikelState.ukuran)removeEventListener("resize",puPartikelState.ukuran);
  puPartikelState={raf:0,butir:[],jenis:"",jalan:false};
  const c=document.getElementById("pu-partikel");if(c)c.remove();
 }
@@ -3696,7 +3714,7 @@ function puPartikelMulai(){
    vputar:acak(-.02,.02),alpha:acak(.75,1),bentuk:konfig.bentuk,
    warna:konfig.warna[Math.floor(Math.random()*konfig.warna.length)]});
   puPartikelState={raf:0,butir:Array.from({length:konfig.jumlah},()=>buat(true)),
-   jenis:m.partikel,jalan:true};
+   jenis:m.partikel,jalan:true,ukuran};
   const langkah=()=>{
    if(!puPartikelState.jalan||!c.isConnected)return;
    ctx.clearRect(0,0,W,H);
@@ -4890,7 +4908,7 @@ menu:()=>menuBuka(),
  async maint(){try{await setDoc(doc(db,"pengaturan","status"),{maintenance:!M.on,pesan:($("mpesan")||{}).value||""})}catch(e){fail(e)}},
  pfotobtn:()=>$("pfoto").click(),
  pfotohapus:()=>setDoc(doc(db,"profil",pid()),{foto:""},{merge:true}).catch(fail),
- async simpanprof(){const n=$("pnama").value.replace(/[<>"&']/g,"").replace(/\s+/g," ").trim(),b=$("pbio").value.replace(/[<>]/g,"").trim().slice(0,120);
+ async simpanprof(){const n=$("pnama").value.replace(/[<>"&']/g,"").replace(/\s+/g," ").trim().slice(0,60),b=$("pbio").value.replace(/[<>]/g,"").trim().slice(0,120);
   if(!n){st.msg="Nama tidak boleh kosong.";return render(false)}
   if(st.role==="anggota"&&D.anggota.some(a=>a.kode!==st.me&&a.nama.toLowerCase()===n.toLowerCase())){st.msg="Nama itu sudah dipakai anggota lain.";return render(false)}
   try{await setDoc(doc(db,"profil",pid()),{bio:b},{merge:true});

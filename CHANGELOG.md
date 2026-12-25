@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.75.1 — Audit menyeluruh sebelum disebar ke anggota
+
+- KRITIS: Worker pmr-sos menolak semua id SOS aplikasi (`sos-<uuid>`)
+  karena regex id tidak mengizinkan strip, sehingga notifikasi push
+  SOS ke perangkat tertutup tidak pernah terkirim. Regex diperbaiki
+  dan id di-encode di path Firestore. Worker pmr-sos WAJIB di-deploy
+  ulang agar perbaikan ini hidup.
+- Notifikasi uji di web kini tampil juga saat aplikasi tertutup
+  (service worker menangani tipe `uji`) dan saat aplikasi terbuka
+  (handler foreground `onMessage` yang sebelumnya tidak ada).
+- Antrean offline lebih jujur: absensi offline yang ditolak server
+  (sesi sudah ditutup/sudah tercatat) kini memberi pesan, bukan
+  hilang diam; SOS tersimpan lebih dari 7 hari (batas aturan
+  Firestore) dibuang dengan pesan, bukan macet di antrean selamanya.
+- Ketahanan data lama/kosong: `esc` tidak lagi menampilkan teks
+  "null/undefined", `rp` dan penjumlahan kas tidak lagi crash/NaN
+  bila field kas kosong, nama profil dibatasi 60 karakter.
+- Ekspor CSV laporan kebal injeksi formula (sel diawali `= + - @`
+  dikutip aman; angka negatif tetap angka).
+- Listener resize canvas partikel musiman dibersihkan saat berhenti
+  (tidak menumpuk), dan logo Siaga Delta masuk cache offline.
+- Matriks audit baru `scripts/uji-2751.mjs`: sintaks, versi selaras,
+  koleksi + whitelist field kode-vs-rules, kontrak id SOS/CORS/kanal
+  klien-Worker, duplikasi menu, dan fungsi murni rawan crash.
+  Tanpa perubahan firestore.rules dan tanpa mengubah akses
+  perpustakaan.
+
 ## 2.75.0 — Materi pelengkap PMR Wira untuk Tanya Materi AI
 
 - Paket 15 materi ringkas orisinal (gerakan/prinsip/Tri Bakti,

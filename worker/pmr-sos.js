@@ -146,7 +146,11 @@ async function kirim(req, env, cors) {
   if (!m) return json({ error: "auth" }, 401, cors);
   let body; try { body = await req.json() } catch (e) { return json({ error: "body" }, 400, cors) }
   const id = String(body.sosId || ""), part = Number.isInteger(body.part) ? body.part : 0;
-  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || part < 0 || part > 20) return json({ error: "param" }, 400, cors);
+  /* Id SOS aplikasi berbentuk "sos-<uuid>" (atau "sos-<waktu>-<acak>" bila
+     crypto.randomUUID tidak ada), jadi strip WAJIB diizinkan. Regex lama
+     /^[A-Za-z0-9]{10,40}$/ menolak semua id itu -> push SOS tidak pernah
+     terkirim (400 param). Tetap ketat: tanpa garis miring/titik. */
+  if (!/^[A-Za-z0-9-]{10,60}$/.test(id) || part < 0 || part > 20) return json({ error: "param" }, 400, cors);
   const user = await verify(m[1], env);
   if (!user) return json({ error: "token" }, 401, cors);
 
@@ -154,7 +158,7 @@ async function kirim(req, env, cors) {
     base = "https://firestore.googleapis.com/v1/projects/" + pid + "/databases/(default)/documents",
     at = await accessToken(env), H = { Authorization: "Bearer " + at, "Content-Type": "application/json" };
 
-  const r1 = await fetch(base + "/sos/" + id, { headers: H });
+  const r1 = await fetch(base + "/sos/" + encodeURIComponent(id), { headers: H });
   if (r1.status === 404) return json({ error: "sos_tidak_ada" }, 404, cors);
   if (!r1.ok) throw new Error("sos " + r1.status);
   const d1 = await r1.json(), f = dd(d1);
@@ -171,7 +175,7 @@ async function kirim(req, env, cors) {
   if (part === 0 && !(await gerbang(base, H, "sos_" + user.uid, JEDA_SOS_MS, 0, id))) return json({ error: "terlalu_sering" }, 409, cors);
 
   /* Tandai bagian ini lebih dulu (dengan prasyarat waktu ubah) agar tidak terkirim dua kali. */
-  const r2 = await fetch(base + "/sos/" + id + "?updateMask.fieldPaths=pushDone&currentDocument.updateTime=" + encodeURIComponent(d1.updateTime),
+  const r2 = await fetch(base + "/sos/" + encodeURIComponent(id) + "?updateMask.fieldPaths=pushDone&currentDocument.updateTime=" + encodeURIComponent(d1.updateTime),
     { method: "PATCH", headers: H, body: JSON.stringify({ fields: { pushDone: { integerValue: String(part) } } }) });
   if (!r2.ok) { if (r2.status === 400 || r2.status === 409 || r2.status === 412) return json({ ok: true, dup: true, next: null }, 200, cors); throw new Error("patch " + r2.status) }
 
