@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.75.0 — Materi pelengkap PMR Wira untuk Tanya Materi AI
+
+- Paket 15 materi ringkas orisinal (gerakan/prinsip/Tri Bakti,
+  pertolongan pertama, pingsan, perdarahan/balut, RJP/CPR/AED,
+  tersedak, bidai, luka bakar, mimisan/kejang/demam/keracunan,
+  tandu, donor darah, sanitasi/DBD, kesehatan remaja,
+  kesiapsiagaan bencana, kepemimpinan/perawatan keluarga) dengan
+  4 video pendamping dari IFRC, Kemenkes RI, dan BNPB/PMI.
+- Tombol sekali klik pengurus di Perpustakaan untuk memasukkan
+  paket; judul yang sudah ada dilewati, materi lama dan akses
+  perpustakaan tidak diubah.
+- Pencarian Tanya Materi diperkuat sinonim dan bobot isi/frasa,
+  contoh pertanyaan ditambah. Tanpa perubahan rules/Worker.
+
 ## 2.74.1 — Salju musiman terlihat + toggle rapi
 
 - Partikel musiman diperkuat (lebih banyak, lebih besar, lebih terang, lapisan di atas latar di bawah menu bawah/SOS/modal) agar salju Natal benar-benar terlihat jatuh.
