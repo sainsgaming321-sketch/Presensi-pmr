@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.73.2 — Banner permission-denied dibersihkan
+
+- Langganan koleksi opsional yang ditolak aturan (mis. rules produksi
+  belum diterbitkan ulang) kini degrade diam dan dicatat untuk
+  diagnostik, tanpa banner mentah "Gagal memuat data
+  (permission-denied)". Hanya kegagalan data inti
+  (anggota/sesi/absensi) yang memberi pesan ramah tanpa kode mentah.
+  Data inti tetap jalan. Rules repo sudah memuat materiteks dan
+  koleksi fitur; terbitkan rules terbaru agar semua koleksi terbaca.
+
 ## 2.73.1 — Pill menu bawah tepat tengah
 
 - Pill indikator menu bawah digeser ke tengah vertikal (top 8px,
