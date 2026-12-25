@@ -34,18 +34,25 @@ public class MainActivity extends BridgeActivity {
 
     /**
      * Ketukan widget membuka aplikasi dengan data siaga://widget/sos
-     * atau siaga://widget/absen. Tujuannya dititipkan ke plugin dan
+     * atau siaga://widget/absen; pintasan tekan lama ikon memakai
+     * siaga://shortcut/absen, siaga://shortcut/sos, dan
+     * siaga://shortcut/cari. Tujuannya dititipkan ke plugin dan
      * dibaca aplikasi (ambilTujuan) setelah siap/login, sekali saja.
+     * SOS hanya membuka form SOS, tidak pernah mengirim langsung.
      */
     private void tangkapTujuanWidget(Intent intent) {
         if (intent == null) return;
         Uri data = intent.getData();
         if (data == null || !"siaga".equals(data.getScheme())) return;
+        String induk = data.getHost();
+        if (!"widget".equals(induk) && !"shortcut".equals(induk)) return;
         String jalur = data.getPath();
         if ("/sos".equals(jalur)) {
             SiagaWidgetPlugin.tujuanTertunda = "sos";
         } else if ("/absen".equals(jalur)) {
             SiagaWidgetPlugin.tujuanTertunda = "absen";
+        } else if ("/cari".equals(jalur)) {
+            SiagaWidgetPlugin.tujuanTertunda = "cari";
         }
     }
 

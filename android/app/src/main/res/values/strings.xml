@@ -5,4 +5,10 @@
     <string name="package_name">id.sch.delta.siaga</string>
     <string name="custom_url_scheme">id.sch.delta.siaga</string>
     <string name="widget_siaga_deskripsi">Jadwal latihan berikutnya, streak, dan tombol SOS PMR Delta</string>
+    <string name="shortcut_absen_short">Absen</string>
+    <string name="shortcut_absen_long">Absen sekarang</string>
+    <string name="shortcut_sos_short">SOS</string>
+    <string name="shortcut_sos_long">Buka form SOS</string>
+    <string name="shortcut_cari_short">Cari</string>
+    <string name="shortcut_cari_long">Cari di Siaga Delta</string>
 </resources>

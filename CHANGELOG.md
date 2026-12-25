@@ -1,5 +1,39 @@
 # Changelog
 
+## 2.73.0 — Paket Viral: kaca frost-crystal, aksen sulur, island hidup
+
+Tujuh fitur, semua pengaturan baru satu tempat di Profil > Tampilan
+& rasa, tersimpan di perangkat. Tanpa koleksi, Firestore rules, atau
+Worker baru. Teknik animasi/gaya diadaptasi dari aplikasi viral open
+source; kode, aset, dan branding tidak disalin (lihat ATRIBUSI.md).
+
+- **Slider kualitas kaca frost-crystal**: blur, bening permukaan,
+  kilau specular, dan saturasi kaca diatur satu slider dengan
+  pratinjau langsung. Bawaan 45 aman untuk Poco; tersimpan lokal.
+- **Tema ikon + aksen sulur**: lima aksen warna (Merah PMR, Nila,
+  Zamrud, Emas sulur, Ungu nebula) dengan kontras terang/gelap
+  terpisah dan empat gaya ikon (Sulur daun, Bulat, Kotak, Garis).
+  Identitas sulur daun tetap; brand merah PMR dan tombol SOS tidak
+  berubah. Pill menu bawah tetap satu dan mengikuti aksen.
+- **Dynamic island hidup**: pill atas berubah mengikuti prioritas
+  SOS > timer mode fokus > countdown kegiatan/agenda terdekat >
+  nama menu. Sembunyi saat banner SOS/offline tampil agar tidak
+  dobel; timer tetap terlihat setelah layar fokus ditutup.
+- **Shared element kartu ke layar**: kartu/tile yang diketuk
+  bertransisi ke judul layar tujuan (View Transitions di web,
+  FLIP sederhana di aplikasi), mati saat kurangi gerakan/hemat.
+- **Haptic halus beda rasa**: pola getar berbeda untuk pindah menu,
+  sukses, dan peringatan; bisa dimatikan dan menghormati kurangi
+  gerakan. Alarm SOS tetap seperti sebelumnya demi keselamatan.
+- **Hemat baterai visual**: otomatis dari Battery API bila ada
+  (baterai 25% ke bawah dan tidak mengisi daya) atau manual
+  Otomatis/Selalu hemat/Mati. Nebula diam dan redup, blur dan
+  animasi dipangkas. Bila Battery API tidak ada, statusnya
+  ditampilkan jujur di pengaturan.
+- **Pintasan tekan lama ikon Android**: Absen, SOS, dan Cari dari
+  ikon Siaga Delta (shortcuts.xml + deep link siaga://shortcut/...).
+  SOS hanya membuka form setelah login, tidak mengirim langsung.
+
 ## 2.72.1 — Pill menu bawah terlihat, menu fitur tidak dobel
 
 - **Akar bug pill**: `bnavPaint` berhenti karena menunggu elemen arc

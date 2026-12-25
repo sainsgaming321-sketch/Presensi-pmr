@@ -22,6 +22,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Pintasan tekan lama ikon + deep link siaga://shortcut/...
+                 dan siaga://widget/... (2.73.0). SOS hanya membuka form. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="siaga" android:host="shortcut" />
+                <data android:scheme="siaga" android:host="widget" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
         </activity>
 
         <!-- Widget layar utama Siaga Delta (2.72.0): jadwal latihan,

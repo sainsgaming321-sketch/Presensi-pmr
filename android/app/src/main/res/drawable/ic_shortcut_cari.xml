@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon pintasan Cari: kaca pembesar putih di lingkaran nila,
+     aksen sulur emas di sudut. Gambar vektor orisinal Siaga Delta. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#3730A3"
+        android:pathData="M24,2a22,22 0 1,0 0.001,0z" />
+    <path
+        android:strokeColor="#E8B85C"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M36,10c3,1 5,4 4,7" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M21,14a7.5,7.5 0 1,0 0.001,0zM26.8,26.8L34,34" />
+</vector>
