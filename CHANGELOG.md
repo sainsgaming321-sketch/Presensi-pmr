@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.73.1 — Pill menu bawah tepat tengah
+
+- Pill indikator menu bawah digeser ke tengah vertikal (top 8px,
+  tinggi 58px pada nav 74px) agar sejajar membungkus ikon + label
+  tab aktif; sebelumnya 8px terlalu ke atas. Satu pill saja,
+  tanpa arc/dot/kurva. Tanpa perubahan rules/Worker.
+
 ## 2.73.0 — Paket Viral: kaca frost-crystal, aksen sulur, island hidup
 
 Tujuh fitur, semua pengaturan baru satu tempat di Profil > Tampilan
