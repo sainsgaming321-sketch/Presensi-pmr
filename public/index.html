@@ -1382,8 +1382,11 @@ html{overscroll-behavior-y:contain}
 .pu-cari-hasil:last-child{border-bottom:0}
 .pu-cari-hasil b{display:block}
 .pu-cari-grup{margin:16px 0 2px;font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.pu-switch{display:flex;gap:10px;align-items:center;font-weight:600}
-.pu-switch input{width:auto;margin:0}
+.pu-switch{display:flex;gap:12px;align-items:center;font-weight:600;min-height:44px}
+.pu-switch input[type="checkbox"]{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;min-height:30px;margin:0;padding:0;border-radius:999px;border:1px solid var(--ctl-border);background:rgba(120,130,160,.35);position:relative;cursor:pointer;transition:background .25s;box-shadow:none}
+.pu-switch input[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.pu-switch input[type="checkbox"]:checked{background:linear-gradient(135deg,#e01e37,#7c5cff)}
+.pu-switch input[type="checkbox"]:checked::after{transform:translateX(22px)}
 @media (prefers-reduced-motion:reduce){#pu-tarik.putar svg{animation:none}#sosfab.pu-tahan{transform:none}}
 @media print{#pu-fokus,#pu-soskonfirm,#pu-tarik,.pu-cepat,.pu-banner{display:none!important}}
 
@@ -1500,7 +1503,7 @@ input[type="range"].pv-range{width:100%;accent-color:var(--accent);margin:8px 0 
    Canvas pointer-events none di bawah nav/SOS/modal, mati saat hemat
    baterai / kurangi gerakan / cetak. */
 @media screen{
-#pu-partikel{position:fixed;inset:0;z-index:40;pointer-events:none}
+#pu-partikel{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none;opacity:1}
 html[data-musim="natal"] body:not(.authbg)::before{background:radial-gradient(55vmax 55vmax at 8% 0%,rgba(16,122,87,.30),transparent 62%),radial-gradient(50vmax 50vmax at 96% 12%,rgba(200,16,46,.26),transparent 60%),radial-gradient(46vmax 46vmax at 50% 108%,rgba(186,230,253,.20),transparent 62%)}
 html[data-musim="tahunbaru"] body:not(.authbg)::before{background:radial-gradient(55vmax 55vmax at 12% 0%,rgba(124,92,255,.32),transparent 62%),radial-gradient(50vmax 50vmax at 92% 8%,rgba(232,184,92,.28),transparent 60%),radial-gradient(46vmax 46vmax at 50% 108%,rgba(251,77,109,.22),transparent 62%)}
 html[data-musim="ramadhan"] body:not(.authbg)::before{background:radial-gradient(55vmax 55vmax at 10% 0%,rgba(11,92,70,.34),transparent 62%),radial-gradient(48vmax 48vmax at 94% 10%,rgba(232,184,92,.24),transparent 60%)}
@@ -1525,7 +1528,7 @@ html[data-musim="hkn"] body:not(.authbg)::before{background:radial-gradient(55vm
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.74.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.74.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1670,7 +1673,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.74.0",PEMBUAT="Rannsky";
+const VERSI="2.74.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -3556,7 +3559,7 @@ function puProfilData(inp){
    Jumlah dibatasi agar ringan di HP anggota (Poco). */
 function puPartikelKonfig(jenis){
  const K={
-  salju:{bentuk:"salju",warna:["#ffffff","#e0f2fe","#bae6fd"],jumlah:64},
+  salju:{bentuk:"salju",warna:["#ffffff","#ffffff","#e0f2fe","#bae6fd"],jumlah:96},
   confetti:{bentuk:"confetti",warna:["#fb4d6d","#e8b85c","#7c5cff","#34d399","#38bdf8"],jumlah:56},
   daun:{bentuk:"daun",warna:["#7fb069","#a7c957","#e8b85c","#fb4d6d"],jumlah:40},
   bintang:{bentuk:"bintang",warna:["#ffeeb0","#e8b85c","#ffffff"],jumlah:46},
@@ -3582,7 +3585,7 @@ function puMusimSekarang(){return puMusimUntuk(today(),puMusimPengaturan())}
    dimatikan, hemat baterai, kurangi gerakan, atau tab disembunyikan. */
 var puPartikelState={raf:0,butir:[],jenis:"",jalan:false};
 function puPartikelGambarBentuk(ctx,b){
- ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.putar);ctx.globalAlpha=b.alpha;ctx.fillStyle=b.warna;ctx.strokeStyle=b.warna;
+ ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.putar);ctx.globalAlpha=b.alpha;ctx.fillStyle=b.warna;ctx.strokeStyle=b.warna;ctx.shadowColor=b.warna;ctx.shadowBlur=b.bentuk==="salju"?8:4;
  const r=b.r;
  if(b.bentuk==="salju"){ctx.beginPath();ctx.arc(0,0,r*.45,0,7);ctx.fill();
   ctx.lineWidth=Math.max(1,r*.22);ctx.lineCap="round";
@@ -3611,7 +3614,7 @@ function puPartikelMulai(){
   if(m&&p.aktif)document.documentElement.dataset.musim=m.id;
   else delete document.documentElement.dataset.musim;
   if(!puPartikelBoleh(m,p,hemat,gerak)||document.hidden){puPartikelBerhenti();return}
-  if(puPartikelState.jalan&&puPartikelState.jenis===m.partikel)return;
+  if(puPartikelState.jalan&&puPartikelState.jenis===m.partikel&&document.getElementById("pu-partikel"))return;
   puPartikelBerhenti();
   const konfig=puPartikelKonfig(m.partikel);
   const c=document.createElement("canvas");c.id="pu-partikel";c.setAttribute("aria-hidden","true");
@@ -3621,9 +3624,9 @@ function puPartikelMulai(){
   const ukuran=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
   ukuran();addEventListener("resize",ukuran);
   const acak=(a,b)=>a+Math.random()*(b-a);
-  const buat=awal=>({x:acak(0,W),y:awal?acak(0,H):acak(-40,-8),r:acak(3,7.5),
+  const buat=awal=>({x:acak(0,W),y:awal?acak(0,H):acak(-40,-8),r:acak(4,10),
    vy:acak(.45,1.35),vx:acak(-.35,.35),goyang:acak(0,6.28),putar:acak(0,6.28),
-   vputar:acak(-.02,.02),alpha:acak(.45,.95),bentuk:konfig.bentuk,
+   vputar:acak(-.02,.02),alpha:acak(.75,1),bentuk:konfig.bentuk,
    warna:konfig.warna[Math.floor(Math.random()*konfig.warna.length)]});
   puPartikelState={raf:0,butir:Array.from({length:konfig.jumlah},()=>buat(true)),
    jenis:m.partikel,jalan:true};

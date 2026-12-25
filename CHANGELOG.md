@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.74.1 — Salju musiman terlihat + toggle rapi
+
+- Partikel musiman diperkuat (lebih banyak, lebih besar, lebih terang, lapisan di atas latar di bawah menu bawah/SOS/modal) agar salju Natal benar-benar terlihat jatuh.
+- Toggle tema/partikel/getar menjadi saklar rapi, tidak memanjang vertikal.
+
 ## 2.74.0 — Partikel musiman jatuh + latar musiman
 
 - Tema musiman tidak lagi hanya banner: latar aplikasi berubah halus
