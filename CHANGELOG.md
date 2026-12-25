@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.74.0 — Partikel musiman jatuh + latar musiman
+
+- Tema musiman tidak lagi hanya banner: latar aplikasi berubah halus
+  mengikuti musim dan partikel jatuh di atasnya — salju Natal
+  (18–26 Desember), confetti Tahun Baru, bintang Ramadhan (rentang
+  diatur sendiri), daun sulur HUT PMI, palang merah Hari Palang
+  Merah Sedunia, merah-putih HUT RI, bintang Hari Pahlawan, daun
+  Hari Kesehatan Nasional.
+- Toggle "Partikel jatuh musiman" di Profil > Tema musiman PMR,
+  tersimpan di perangkat, pratinjau langsung saat digeser.
+- Canvas ringan pointer-events none di bawah menu bawah/SOS/modal;
+  berhenti sendiri saat tema/partikel dimatikan, hemat baterai
+  visual, kurangi gerakan, tab disembunyikan, atau mencetak.
+  Tanpa perubahan rules/Worker.
+
 ## 2.73.2 — Banner permission-denied dibersihkan
 
 - Langganan koleksi opsional yang ditolak aturan (mis. rules produksi
