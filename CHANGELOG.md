@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.77.1 — Kartu daftar HP + struktur jabatan 2026/2027
+
+- Daftar anggota, pengurus, aktivasi, dan pendaftar menjadi kartu
+  responsif di HP: nama di atas, kelas/angkatan/status/WhatsApp
+  tersusun, tombol aksi sejajar di bawah, tanpa kolom bertumpuk atau
+  geser mendatar paksa.
+- Kelola susunan struktur: pilihan atasan selebar barisnya, tombol
+  naik/turun/hapus sejajar di bawahnya. Baris sertijab juga bertumpuk
+  rapi di HP.
+- Pilihan jabatan mengikuti struktur PMR Delta 2026/2027: Ketua;
+  Wakil Ketua 1–2; Sekretaris 1–2; Bendahara 1–2; Ketua Sekbid dan
+  Sekbid Humas, Kesehatan, Kebersihan, serta Kedisiplinan.
+- Semua varian BPH tetap akses BPH; ketua sekbid dan anggota sekbid
+  akses pengurus terbatas. Slot bernomor dan ketua sekbid hanya boleh
+  diisi satu orang pada pasang/ganti jabatan dan sertijab; anggota
+  sekbid biasa boleh banyak. Nama pengurus tidak dipasang otomatis.
+- firestore.rules memvalidasi jabatan baru dan tetap menerima jabatan
+  lama. Rules perlu diterbitkan ulang agar validasi server hidup.
+
 ## 2.77.0 — Satu orang satu akun satu QR + sertijab
 
 - Login utama kini satu pintu nama + PIN untuk anggota dan

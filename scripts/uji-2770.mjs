@@ -5,7 +5,8 @@ let ok=0,gagal=0;const t=(n,c)=>{c?ok++:(gagal++,console.log('GAGAL',n))};
 const BPH={ketua:"Ketua",wakil:"Wakil Ketua",bendahara:"Bendahara",sekretaris:"Sekretaris",utama:"BPH"};
 const isBph=x=>Object.prototype.hasOwnProperty.call(BPH,x);
 const akunAng=p=>/^agt\d+(?:v\d+)?@anggota-pmr\.com$/.test(String(p&&p.email||""));
-const JABATAN=["Ketua","Wakil Ketua","Sekretaris","Bendahara","Sekbid Pendidikan & Pelatihan","Sekbid Kesehatan & UKS","Sekbid Humas & Publikasi","Sekbid Sosial & Pengabdian","Sekbid Perlengkapan & Logistik","Pengurus"];
+const JABATAN=["Ketua","Wakil Ketua 1","Wakil Ketua 2","Sekretaris 1","Sekretaris 2","Bendahara 1","Bendahara 2","Ketua Sekbid Humas","Sekbid Humas","Ketua Sekbid Kesehatan","Sekbid Kesehatan","Ketua Sekbid Kebersihan","Sekbid Kebersihan","Ketua Sekbid Kedisiplinan","Sekbid Kedisiplinan","Pengurus"];
+const jabatanUnik=j=>["Ketua","Wakil Ketua 1","Wakil Ketua 2","Sekretaris 1","Sekretaris 2","Bendahara 1","Bendahara 2","Ketua Sekbid Humas","Ketua Sekbid Kesehatan","Ketua Sekbid Kebersihan","Ketua Sekbid Kedisiplinan"].includes(j);
 const start=h.indexOf('const statusAnggota='),end=h.indexOf('const JABR=',start);
 eval(h.slice(start,end)+';globalThis.__uji={statusAnggota,akunAktif,kelas12,tingkatKelas,angkatanDariKelas,angkatanOk,legacyPengurus,sertijabRencana}');
 const {statusAnggota,akunAktif,kelas12,tingkatKelas,angkatanDariKelas,angkatanOk,legacyPengurus,sertijabRencana}=globalThis.__uji;
@@ -28,7 +29,7 @@ t('angkatan awal tahun ajaran',angkatanDariKelas('10.1',new Date(2027,6,1))==='2
 t('angkatan invalid',angkatanDariKelas('kelas bebas',new Date(2026,11,26))===''&&!angkatanOk('26')&&angkatanOk('2026'));
 t('legacy email',legacyPengurus(P[1],['owner@example.com']));
 t('PIN bukan legacy',!legacyPengurus(P[0],[]));
-let plan=sertijabRencana(A,P,{'2':'Ketua','3':'Sekbid Humas & Publikasi'},['1'],'u1','agt1@anggota-pmr.com',[],true);
+let plan=sertijabRencana(A,P,{'2':'Ketua','3':'Sekbid Humas'},['1'],'u1','agt1@anggota-pmr.com',[],true);
 t('sertijab valid',plan.ok&&plan.ringkas.ketua==='Ketua Baru');
 t('alumni dicatat',plan.ok&&plan.alumni.length===1&&plan.alumni[0].kode==='1');
 t('pengurus lama dicopot',plan.ok&&plan.copot.some(p=>p.id==='legacy'));
@@ -42,7 +43,7 @@ t('alumni sekaligus pengurus ditolak',!sertijabRencana(A,P,{'2':'Ketua'},['2'],'
 t('ketua lama alumni dengan ketua baru boleh',sertijabRencana(A,P,{'2':'Ketua'},['1'],'u1','x',[],true).ok);
 t('diri tercopot sesudah ketua baru boleh',sertijabRencana(A,P,{'2':'Ketua'},[],'u1','x',[],false).ok);
 t('owner boleh menjalankan',sertijabRencana(A,P,{'2':'Ketua'},['1'],'owner','owner@example.com',['owner@example.com'],false).ok);
-for(const m of ['Nama + PIN','Pengembang / akun lama','Satu akun untuk anggota dan kepengurusan','Satukan akun kepengurusan lama','Sertijab / pergantian periode','QR berganti otomatis dan bukan alat login','statusAnggota','periodeMulai','migrasi_akun','sertijab','2.77.0'])t('marker '+m,h.includes(m));
+for(const m of ['Nama + PIN','Pengembang / akun lama','Satu akun untuk anggota dan kepengurusan','Satukan akun kepengurusan lama','Sertijab / pergantian periode','QR berganti otomatis dan bukan alat login','statusAnggota','periodeMulai','migrasi_akun','sertijab','2.77.1'])t('marker '+m,h.includes(m));
 t('tidak ada tambah pengurus email',!h.includes('<h2>Tambah pengurus</h2>'));
 t('login alumni disaring',h.includes('x.uid&&akunAktif(x)&&!x.tanpaAkun'));
 t('scan alumni ditolak',h.includes('QR-nya tidak bisa dipakai absen lagi'));
