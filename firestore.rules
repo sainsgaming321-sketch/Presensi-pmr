@@ -72,8 +72,11 @@ service cloud.firestore {
       allow create: if utama() && pengurusOk() && (ketua() || !istimewa(request.resource.data));
       allow update: if utama() && pengurusOk() && (ketua() || (!istimewa(resource.data) && !istimewa(request.resource.data)));
       allow delete: if utama() && (ketua() || !istimewa(resource.data));
-      // Pengurus non-BPH boleh menghapus akunnya sendiri. BPH dan pengembang tidak bisa.
-      allow delete: if request.auth != null && request.auth.uid == id && !owner() && !istimewa(resource.data);
+      // Hapus permanen satu orang (2.78.0): ketua/BPH boleh menghapus
+      // dokumen pengurus dirinya sendiri dalam batch yang sama dengan
+      // kartu anggota + seluruh riwayatnya. Pengembang tidak bisa.
+      // Jalur pemulihan tetap ada lewat akun pengembang.
+      allow delete: if request.auth != null && request.auth.uid == id && !owner() && utama();
       // Pengurus boleh mengganti namanya sendiri.
       allow update: if request.auth != null && request.auth.uid == id
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama','wa'])
@@ -83,7 +86,9 @@ service cloud.firestore {
     match /anggota/{id} {
       allow read: if true;
       allow create, update: if pengurus() && anggotaOk();
-      allow delete: if pengurus();
+      // Hapus permanen hanya BPH/pengembang, tersinkron dengan pengurus
+      // dan seluruh riwayat orang itu dalam batch aplikasi.
+      allow delete: if utama();
       // Anggota boleh mengganti namanya sendiri. Nomor WhatsApp ada di koleksi kontak.
       allow update: if login() && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama','akunDihapus'])
@@ -156,7 +161,7 @@ service cloud.firestore {
     // Permintaan reset PIN / kata sandi: siapa saja boleh mengirim (tidak bisa membaca),
     // hanya pemilik yang boleh membaca, menyetujui, atau menghapus.
     match /permintaan/{id} {
-      allow read, update, delete: if owner();
+      allow read, update, delete: if utama();
       allow create: if request.resource.data.waktu == request.time
         && (
           (request.resource.data.keys().hasOnly(['jenis','kode','waktu'])
@@ -322,7 +327,8 @@ service cloud.firestore {
     // Token notifikasi perangkat (untuk notifikasi SOS saat aplikasi tertutup).
     // Setiap pengguna hanya mengelola token miliknya; pengiriman dilakukan server dengan akun layanan.
     match /pushtoken/{id} {
-      allow read: if login() && resource.data.uid == request.auth.uid;
+      // Pengurus utama membaca untuk menghapus token saat hapus permanen.
+      allow read: if utama() || (login() && resource.data.uid == request.auth.uid);
       allow create, update: if login()
         && request.resource.data.keys().hasOnly(['uid','token','role','ua','ts','platform'])
         && request.resource.data.uid == request.auth.uid
@@ -365,6 +371,10 @@ service cloud.firestore {
     }
 
     // Pengumuman dan agenda: semua yang login boleh membaca; pengurus yang menulis.
+    // Query collection-group respon untuk hapus permanen satu orang.
+    match /{path=**}/respon/{rid} {
+      allow read, delete: if pengurus();
+    }
     match /pengumuman/{id} {
       allow read: if login();
       allow create: if pengurus()
@@ -377,6 +387,10 @@ service cloud.firestore {
         && request.resource.data.waktu == request.time;
       allow update: if pengurus()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pin']);
+      // Hapus permanen: kosongkan nama penulis tanpa menghapus isi.
+      allow update: if utama()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['oleh'])
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 60;
       allow delete: if pengurus();
     }
     match /agenda/{id} {
@@ -755,6 +769,7 @@ service cloud.firestore {
     }
     // Gambar tanda tangan dan paraf pribadi: hanya pemiliknya (pengurus) yang bisa membaca dan mengubah.
     match /tandatangan/{id} {
+      allow delete: if utama();
       allow read, write: if login() && id == request.auth.uid && pengurus()
         && (request.method == 'delete' || (
           request.resource.data.keys().hasOnly(['ttd','paraf'])
@@ -768,14 +783,16 @@ service cloud.firestore {
     // Catatan verifikasi: siapa saja boleh memeriksa satu kode, hanya pengurus utama yang membuat.
     match /ttdverif/{id} {
       allow get: if true;
-      allow list: if utama();
+      allow list, delete: if utama();
       allow create: if utama()
         && request.resource.data.keys().hasOnly(['judul','hash','oleh','jabatan','waktu'])
         && request.resource.data.waktu == request.time;
     }
 
     // Jejak perubahan (catatan kas, absensi manual, reset data).
-    // Pengurus mencatat, hanya pengurus utama yang membaca. Catatan tidak bisa diubah atau dihapus.
+    // Pengurus mencatat, hanya pengurus utama yang membaca. Catatan
+    // tidak bisa diubah; hanya pengurus utama yang menghapusnya saat
+    // hapus permanen satu orang agar tidak ada riwayat akun tertinggal.
     match /jejak/{id} {
       allow read: if utama();
       allow create: if pengurus()
@@ -784,7 +801,8 @@ service cloud.firestore {
         && request.resource.data.oleh == request.auth.token.email.lower()
         && request.resource.data.aksi is string && request.resource.data.aksi.size() <= 30
         && request.resource.data.ket is string && request.resource.data.ket.size() <= 200;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if utama();
     }
   }
 }
