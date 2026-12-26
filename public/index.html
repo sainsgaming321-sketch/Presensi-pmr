@@ -1567,7 +1567,7 @@ main{scroll-padding-bottom:calc(280px + env(safe-area-inset-bottom,0px))}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.79.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.79.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1822,7 +1822,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.79.0",PEMBUAT="Rannsky";
+const VERSI="2.79.1",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -3948,17 +3948,22 @@ function puPartikelMulai(){
   puPartikelState.raf=requestAnimationFrame(langkah);
  }catch(e){}
 }
+function puMusimBannerTutupHariIni(m){
+ try{return localStorage.getItem("pmr_musim_tutup")===(m.id+"-"+today())}catch(e){return false}
+}
 function puMusimBanner(){
  const m=puMusimSekarang();if(!m)return "";
- try{if(localStorage.getItem("pmr_musim_tutup")===(m.id+"-"+today().slice(0,4)))return ""}catch(e){}
+ if(puMusimBannerTutupHariIni(m))return "";
  return `<section class="pu-banner" data-musim="${m.id}" aria-label="Tema musiman ${esc(m.nama)}">${puSulurSvg}<button class="pu-tutup" data-a="pumusimtutup" data-v="${m.id}" aria-label="Tutup banner musiman">×</button><h2>${esc(m.nama)}</h2><p>${esc(m.ket)}</p></section>`;
 }
 function puMusimCard(){
  const p=puMusimPengaturan(),m=puMusimSekarang();
  return `<div class="card"><h2>Tema musiman PMR</h2>
  <p class="muted" style="margin-bottom:12px">Latar dan partikel jatuh berubah mengikuti musim: salju Natal, confetti Tahun Baru, daun sulur HUT PMI, Hari Palang Merah Sedunia (8 Mei), merah-putih HUT RI, dan hari besar lain.${m?` Sedang aktif: <b>${esc(m.nama)}</b>.`:" Saat ini tidak ada tema musiman yang aktif."}</p>
- <label class="pu-switch"><input type="checkbox" id="pu-musim-aktif"${p.aktif?" checked":""}> Tampilkan tema musiman</label>
+ <label class="pu-switch"><input type="checkbox" id="pu-musim-aktif"${p.aktif?" checked":""}> Tampilkan tema musiman (banner di Beranda + latar)</label>
  <label class="pu-switch" style="margin-top:10px"><input type="checkbox" id="pu-musim-partikel"${p.partikel?" checked":""}> Partikel jatuh musiman (salju, daun, bintang)</label>
+ <p class="muted" style="margin:8px 0 0;font-size:.86rem">Banner musiman tampil di Beranda selama masa tema. Menutup banner hanya menyembunyikannya hari itu; besok tampil lagi. Toggle partikel hanya mengatur partikel jatuh, tidak menyembunyikan banner.</p>
+ ${m&&puMusimBannerTutupHariIni(m)?`<button data-a="pumusimtampil" style="margin-top:10px">Tampilkan lagi banner ${esc(m.nama)} hari ini</button>`:""}
  <p class="muted" style="margin:8px 0 0;font-size:.86rem">Partikel berhenti sendiri saat hemat baterai visual atau kurangi gerakan menyala.</p>
  <p class="muted" style="margin:14px 0 8px">Ramadhan: tanggalnya mengikuti pengumuman resmi pemerintah, jadi atur sendiri rentangnya di sini. Kosongkan bila tidak ingin tema Ramadhan.</p>
  <label for="pu-ram-awal">Awal Ramadhan</label><input id="pu-ram-awal" type="date" value="${esc(p.ramadhanAwal)}">
@@ -5635,9 +5640,11 @@ Object.assign(A,{
  pvhemat:d=>{if(["auto","on","off"].includes(d.v)){pvSet.hemat=d.v;pvSimpan();pvTerap();pvGetar("sukses");render(false)}},
  pvreset:()=>{pvSet={...PV_BAWAAN};pvSimpan();pvTerap();pvGetar("sukses");st.msg="Tampilan dikembalikan ke bawaan.";render(false)},
  puprofilbagikan:()=>{puProfilBagikan().catch(()=>{st.msg="Gambar profil gagal dibuat.";render(false)})},
- pumusimtutup:d=>{try{localStorage.setItem("pmr_musim_tutup",d.v+"-"+today().slice(0,4))}catch(e){}render(false)},
+ pumusimtutup:d=>{try{localStorage.setItem("pmr_musim_tutup",d.v+"-"+today())}catch(e){}st.msg="Banner musiman ditutup untuk hari ini. Besok tampil lagi, atau tampilkan lagi dari Profil > Tema musiman PMR.";render(false)},
+ pumusimtampil:()=>{try{localStorage.removeItem("pmr_musim_tutup")}catch(e){}st.msg="Banner musiman ditampilkan lagi di Beranda.";render(false)},
  pumusimsimpan:()=>{try{
    localStorage.setItem("pmr_musim",($("pu-musim-aktif")||{}).checked?"1":"0");
+   if(($("pu-musim-aktif")||{}).checked)localStorage.removeItem("pmr_musim_tutup");
    localStorage.setItem("pmr_musim_partikel",($("pu-musim-partikel")||{}).checked?"1":"0");
    const a=($("pu-ram-awal")||{}).value||"",b=($("pu-ram-akhir")||{}).value||"";
    if((a&&!b)||(b&&!a)||(a&&b&&b<a)){st.msg="Rentang Ramadhan belum lengkap: isi awal dan akhir, akhir tidak boleh sebelum awal.";return render(false)}
@@ -5653,7 +5660,7 @@ Object.assign(A,{
 app.addEventListener("input",e=>{if(e.target&&e.target.id==="pv-kaca"){pvSet.kaca=Math.min(100,Math.max(0,+e.target.value||0));pvSimpan();pvTerap();return}
  if(e.target&&e.target.id==="pu-q"){puQ=e.target.value;
  const h=$("pu-hasil");if(h)h.innerHTML=puCariHasilHtml()}});
-app.addEventListener("change",e=>{if(e.target&&(e.target.id==="pu-musim-partikel"||e.target.id==="pu-musim-aktif")){try{localStorage.setItem(e.target.id==="pu-musim-partikel"?"pmr_musim_partikel":"pmr_musim",e.target.checked?"1":"0")}catch(x){}puPartikelMulai();return}
+app.addEventListener("change",e=>{if(e.target&&(e.target.id==="pu-musim-partikel"||e.target.id==="pu-musim-aktif")){try{localStorage.setItem(e.target.id==="pu-musim-partikel"?"pmr_musim_partikel":"pmr_musim",e.target.checked?"1":"0");if(e.target.id==="pu-musim-aktif"&&e.target.checked)localStorage.removeItem("pmr_musim_tutup")}catch(x){}puPartikelMulai();if(e.target.id==="pu-musim-aktif")render(false);return}
  if(e.target&&e.target.id==="pv-getar"){pvSet.getar=!!e.target.checked;pvSimpan();pvTerap();if(pvSet.getar)pvGetar("sukses")}});
 app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled&&A[b.dataset.a]){if(!/x$/.test(b.dataset.a)&&b.dataset.a!=="batal")FORM_DIRTY.clear();A[b.dataset.a](b.dataset)}});
 app.addEventListener("input",e=>{if(e.target.id==="locradius"&&$("locradv"))$("locradv").textContent=e.target.value});

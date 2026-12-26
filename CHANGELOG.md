@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.79.1 — Banner musiman tampil lagi di aplikasi
+
+- Menutup banner musiman kini hanya menyembunyikannya hari itu (sebelumnya tersimpan per tahun, jadi sekali ditutup hilang semusim di HP).
+- Profil > Tema musiman PMR: penjelasan toggle banner vs partikel dan tombol "Tampilkan lagi banner" bila banner ditutup hari ini; menyalakan tema musiman juga menampilkan banner lagi.
+
 ## 2.79.0 — Bersih fitur lama sistem PIN
 
 - Keamanan akun: akun PIN (termasuk yang berjabatan) kini ganti PIN, bukan kata sandi; kata sandi hanya pengembang/akun email lama.
