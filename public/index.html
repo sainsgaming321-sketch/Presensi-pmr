@@ -1544,7 +1544,7 @@ html[data-musim="hkn"] body:not(.authbg)::before{background:radial-gradient(55vm
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.77.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.77.2";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1743,7 +1743,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.77.1",PEMBUAT="Rannsky";
+const VERSI="2.77.2",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2362,15 +2362,44 @@ async function buatAkun(n,pin){for(let v=1;v<10;v++){const email=`agt${n}${v>1?"
  throw new Error("Akun terlalu banyak dibuat ulang")}
 
 /* Auth & realtime */
+/* 2.77.2 anti-glitch masuk akun baru: snapshot awal datang bertahap.
+   Data tetap disimpan seketika, tetapi render penuh digabung sampai
+   ledakan snapshot awal tenang (maksimal 1,1 detik). Effect tidak
+   diubah; yang dicegah hanya innerHTML/kaca/pill dibuat ulang belasan
+   kali dalam beberapa frame. */
+let authGen=0,masukSampai=0,refreshRaf=0,refreshTimer=0,refreshSejak=0;
+const refreshBatal=()=>{cancelAnimationFrame(refreshRaf);clearTimeout(refreshTimer);refreshRaf=0;refreshTimer=0;refreshSejak=0};
+const refreshJadwal=()=>{
+ const jalan=()=>{refreshRaf=0;refreshTimer=0;refreshSejak=0;
+  if(busyEl()&&softRefresh())return;
+  if(busyEl()||uiSibuk){st.dirty=true;return}
+  render(false)};
+ const sisa=masukSampai-Date.now();
+ if(sisa>0){
+  /* Selama masuk: tunggu 120 ms tanpa snapshot baru, tetapi jangan
+     melewati batas masukSampai agar skeleton tidak menggantung. */
+  clearTimeout(refreshTimer);cancelAnimationFrame(refreshRaf);refreshRaf=0;
+  refreshTimer=setTimeout(()=>{refreshTimer=0;refreshRaf=requestAnimationFrame(jalan)},Math.min(120,sisa));
+  return;
+ }
+ /* Refresh biasa juga digabung 50 ms (maksimal tertunda 250 ms)
+    agar snapshot beruntun tidak mengganti seluruh kaca tiap frame. */
+ if(!refreshSejak)refreshSejak=Date.now();
+ clearTimeout(refreshTimer);cancelAnimationFrame(refreshRaf);refreshRaf=0;
+ refreshTimer=setTimeout(()=>{refreshTimer=0;refreshRaf=requestAnimationFrame(jalan)},
+  Math.min(50,Math.max(0,250-(Date.now()-refreshSejak))));
+};
 async function loadLogin(){try{const s=await getDocs(collection(db,"anggota"));loginList=s.docs.map(d=>d.data()).filter(x=>x.uid&&akunAktif(x)&&!x.tanpaAkun).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),"id"));loginErr=""}catch(e){loginList=[];loginErr=e.code||e.message||"error"}}
-onAuthStateChanged(auth,async u=>{authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[],aspirasi:[],piagam:[]};
+onAuthStateChanged(auth,async u=>{const gen=++authGen;refreshBatal();masukSampai=0;authReady=true;sosBerhenti();unsub.forEach(f=>f());unsub=[];if(unM){unM();unM=null}if(vUn){vUn();vUn=null}vFor="";suaraOn=false;ttdOn=false;D={anggota:[],sesi:[],absensi:[],tx:[],peng:[],profil:[],req:[],izin:[],materi:[],akses:[],pdf:[],akt:[],rhs:[],sos:[],png:[],agd:[],str:[],pem:[],cal:[],sua:[],jejak:[],kuis:[],kuishasil:[],kegiatan:[],rsvp:[],piket:[],aspirasi:[],piagam:[]};
  if(!u){MENU_Q="";st.daftar=false;st.akt=false;st.aok=false;st.lib=false;st.msg="";st.prof=false;st.hapus=false;st.role=null;st.me=null;if(st.hapusOk){st.hapusOk=false;st.err="Akun Anda sudah dihapus."}render();loadLogin().then(()=>{const a=document.activeElement;if(!st.role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render(false)});return}
  const m=u.email.match(/^agt(\d+)(?:v\d+)?@anggota-pmr\.com$/);
  let hib=false;if(m){try{hib=(await getDoc(doc(db,"pengurus",u.uid))).exists()}catch(e){}
-  try{const ad=await getDoc(doc(db,"anggota",kodeDariNo(m[1])));if(ad.exists()&&!akunAktif(ad.data())){st.err="Akun ini sudah "+statusAnggota(ad.data())+" dan tidak bisa login lagi. Riwayat tetap tersimpan; hubungi kepengurusan bila ini keliru.";await signOut(auth);return}}catch(e){}}
+  try{const ad=await getDoc(doc(db,"anggota",kodeDariNo(m[1])));if(gen!==authGen)return;if(ad.exists()&&!akunAktif(ad.data())){st.err="Akun ini sudah "+statusAnggota(ad.data())+" dan tidak bisa login lagi. Riwayat tetap tersimpan; hubungi kepengurusan bila ini keliru.";await signOut(auth);return}}catch(e){}}
+ if(gen!==authGen)return;
  if(!m&&!OWNER.includes((u.email||"").toLowerCase())){let ada=true;try{ada=(await getDoc(doc(db,"pengurus",u.uid))).exists()}catch(e){}
+  if(gen!==authGen)return;
   if(!ada){MENU_Q="";st.role="menunggu";st.me=null;st.uid=u.uid;st.email=(u.email||"").toLowerCase();st.pend="";st.preq=undefined;render();pendMuat();return}}
- st.role=(m&&!hib)?"anggota":"pengurus";st.me=m?kodeDariNo(m[1]):null;if(m)unsub.push(onSnapshot(doc(db,"pengurus",u.uid),x=>{if(x.exists()!==hib&&!st.rld){st.rld=true;st.msg="Peran Anda berubah. Memuat ulang...";render(false);setTimeout(()=>location.reload(),1200)}},()=>{}));st.uid=u.uid;st.email=(u.email||"").toLowerCase();st.tab="home";st.mtab="home";st.err="";st.izm="";st.about=false;st.scr=null;skelOff=false;clearTimeout(skelT);skelT=setTimeout(()=>{skelOff=true;try{refresh()}catch(e){}},8000);cuMap.clear();
+ masukSampai=Date.now()+1100;st.role=(m&&!hib)?"anggota":"pengurus";st.me=m?kodeDariNo(m[1]):null;if(m)unsub.push(onSnapshot(doc(db,"pengurus",u.uid),x=>{if(x.exists()!==hib&&!st.rld){st.rld=true;st.msg="Peran Anda berubah. Memuat ulang...";render(false);setTimeout(()=>location.reload(),1200)}},()=>{}));st.uid=u.uid;st.email=(u.email||"").toLowerCase();st.tab="home";st.mtab="home";st.err="";st.izm="";st.about=false;st.scr=null;skelOff=false;clearTimeout(skelT);skelT=setTimeout(()=>{skelOff=true;try{refresh()}catch(e){}},8000);cuMap.clear();
  /* Koleksi inti: anggota/sesi/absensi. Koleksi lain bersifat opsional:
     bila aturan produksi belum diterbitkan ulang atau peran tidak berhak,
     langganan opsional ditolak -> degrade diam (daftar kosong, dicatat di
@@ -2415,7 +2444,7 @@ addEventListener("touchstart",uiMulai,{passive:true});addEventListener("touchend
 addEventListener("scroll",()=>{uiMulai();uiSelesai()},{passive:true});
 function refresh(){try{puWidgetSinkron()}catch(e){}if(stream&&st.tab==="scan"){const n=$("cnt");if(n)n.textContent=hadirN()+" dari "+D.anggota.length+" hadir";const sc=document.querySelector(".card.sess");if(sc)sc.outerHTML=sessCard();const o=isOpen();document.querySelectorAll(".chip").forEach(c=>{if(/^Absensi (dibuka|ditutup)$/.test(c.textContent.trim())){c.textContent=o?"Absensi dibuka":"Absensi ditutup";c.classList.toggle("on",o)}});return}
  if(busyEl()&&softRefresh())return;
- if(busyEl()||uiSibuk){st.dirty=true;return}render(false)}
+ if(busyEl()||uiSibuk){st.dirty=true;return}refreshJadwal()}
 /* Saat kolom "Cari nama" terfokus, render penuh ditunda sehingga status tidak ikut berubah. Di sini hanya kartu dan tabel yang diganti di tempat; kolom cari tidak disentuh, jadi ketikan dan keyboard aman. Bila susunan halaman berbeda, kembali ke cara lama (ditunda). */
 function softRefresh(){const a=document.activeElement;if(!a||!a.matches||!a.matches("input[data-cari]")||!app.contains(a))return false;
  if(st.role!=="pengurus"||st.scr||st.about||st.lib||st.prof||needWa()||(M.on&&st.role==="anggota"))return false;
@@ -4291,17 +4320,21 @@ var pvBaterai=null,pvMenuTeks="",pvMenuSampai=0,pvTimerSelesaiSampai=0,pvShared=
 const pvGerakKurang=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function pvHematAktif(){return pvHematPutus({mode:pvSet.hemat,baterai:pvBaterai}).aktif}
 function pvSimpan(){try{localStorage.setItem("pmr_pv",JSON.stringify(pvSet))}catch(e){}}
+let pvTerapSig="";
 function pvTerap(){
  try{
   const hemat=pvHematAktif(),v=pvKacaVars(pvSet.kaca,hemat,pvGerakKurang()),r=document.documentElement;
-  r.style.setProperty("--pv-blur",v.blur+"px");
-  r.style.setProperty("--pv-op",String(v.op));
-  r.style.setProperty("--pv-spec",String(v.spec));
-  r.style.setProperty("--pv-sat",String(v.sat));
-  r.setAttribute("data-aksen",pvSet.aksen);
-  r.setAttribute("data-ikon",pvSet.ikon);
-  document.body.classList.toggle("pv-hemat",hemat);
-  window.__pvHemat=hemat;
+  const sig=[pvSet.kaca,pvSet.aksen,pvSet.ikon,hemat,v.blur,v.op,v.spec,v.sat].join("|");
+  if(sig!==pvTerapSig){pvTerapSig=sig;
+   r.style.setProperty("--pv-blur",v.blur+"px");
+   r.style.setProperty("--pv-op",String(v.op));
+   r.style.setProperty("--pv-spec",String(v.spec));
+   r.style.setProperty("--pv-sat",String(v.sat));
+   r.setAttribute("data-aksen",pvSet.aksen);
+   r.setAttribute("data-ikon",pvSet.ikon);
+   document.body.classList.toggle("pv-hemat",hemat);
+   window.__pvHemat=hemat;
+  }
   const lab=$("pv-kaca-nilai");if(lab)lab.textContent=pvSet.kaca+" · blur "+v.blur+"px";
   const bs=$("pv-baterai-status");
   if(bs)bs.textContent=pvBateraiTeks({mode:pvSet.hemat,baterai:pvBaterai});
@@ -4326,10 +4359,11 @@ function pvBateraiMulai(){
  }catch(e){pvBaterai=null;pvTerap()}
 }
 /* --- Dynamic island hidup --- */
+let pvIslandSig="";
 function pvIslandGambar(){
  try{
   const el=document.getElementById("dynpill");if(!el)return;
-  if(!st.role){el.classList.remove("tampil");return}
+  if(!st.role){pvIslandSig="";el.classList.remove("tampil");return}
   const act=(D.sos||[])[0];
   const antre=typeof sosAntreBaca==="function"
    ?sosAntreBaca().filter(x=>x.data&&x.data.uid===st.uid).length:0;
@@ -4351,9 +4385,10 @@ function pvIslandGambar(){
    ||(offpill&&!offpill.hidden&&offpill.classList.contains("on")));
   const pilih=pvIslandPilih({sos,timer,countdown:cd?cd.teks:"",
    menu:Date.now()<pvMenuSampai?pvMenuTeks:"",banner});
-  if(!pilih.tampil||$("pu-fokus")){el.classList.remove("tampil");return}
-  el.dataset.jenis=pilih.jenis;
-  el.innerHTML='<span class="dp-dot"></span><span class="dp-teks">'+esc(pilih.teks)+"</span>";
+  if(!pilih.tampil||$("pu-fokus")){pvIslandSig="";el.classList.remove("tampil");return}
+  const sig=pilih.jenis+"|"+pilih.teks;
+  if(sig!==pvIslandSig){pvIslandSig=sig;el.dataset.jenis=pilih.jenis;
+   el.innerHTML='<span class="dp-dot"></span><span class="dp-teks">'+esc(pilih.teks)+"</span>"}
   el.classList.add("tampil");
  }catch(e){}
 }
@@ -4493,13 +4528,17 @@ function bnavMove(){const on=bnav.querySelector(".bn.on"),W=bnav.clientWidth;if(
   bnS={cx:s0.cx+(tx-s0.cx)*e,t:Math.max(0,Math.min(1,s0.t+(tt-s0.t)*e2))};bnavPaint();if(k<1)bnRaf=requestAnimationFrame(step);else{bnS={cx:tx,t:tt};bnavPaint()}};
  bnRaf=requestAnimationFrame(step)}
 addEventListener("resize",()=>{if(!bnav.hidden){const on=bnav.querySelector(".bn.on");if(on&&bnav.clientWidth){bnS={cx:on.offsetLeft+on.offsetWidth/2,t:1};bnavPaint()}}});
-function bnavDraw(){const P=st.role==="pengurus",on=(P||(st.role==="anggota"&&!M.on))&&!needWa();bnav.hidden=!on;document.body.classList.toggle("hasnav",on);if(!on){bnav.innerHTML="";bnHas=false;return}
+let bnavSig="";
+function bnavDraw(){const P=st.role==="pengurus",on=(P||(st.role==="anggota"&&!M.on))&&!needWa();bnav.hidden=!on;document.body.classList.toggle("hasnav",on);if(!on){if(bnavSig){bnav.innerHTML="";bnHas=false;bnavSig=""}return false}
  const cur=(st.scr||st.about||st.prof)?"":st.lib?"lib":P?st.tab:(st.mtab||"home"),pz=P?D.izin.filter(x=>x.status==="menunggu").length:0,
- it=(k,i,t)=>`<button class="bn${cur===k?" on":""}" data-v="${k}" aria-label="${t}"${cur===k?' aria-current="page"':""}><span class="bi">${IC[i]}</span><span class="bl">${t}</span>${k==="presensi"&&pz?`<i class="bg">${pz}</i>`:""}</button>`,
+ sig=(P?"p":"a")+"|"+cur+"|"+pz;
+ if(sig===bnavSig&&bnav.querySelector(".bn-pill")){bnavPaint();return false}
+ bnavSig=sig;
+ const it=(k,i,t)=>`<button class="bn${cur===k?" on":""}" data-v="${k}" aria-label="${t}"${cur===k?' aria-current="page"':""}><span class="bi">${IC[i]}</span><span class="bl">${t}</span>${k==="presensi"&&pz?`<i class="bg">${pz}</i>`:""}</button>`,
  items=P?it("home","home","Beranda")+it("presensi","presensi","Presensi")+it("scan","scan","Scan QR")+it("kas","kas","Kas")+it("menu","menu","Menu")
   :it("home","home","Beranda")+it("riw","clock","Riwayat")+it("lib","lib","Perpustakaan")+it("menu","menu","Menu");
  bnav.innerHTML=`<div class="bn-glass"><i class="bn-pill" aria-hidden="true"></i></div><div class="bn-row">${items}</div>`;
- bnavPaint();bnavMove()}
+ bnavPaint();bnavMove();return true}
 /* Jika ada elemen lain (mis. panel "Powered by Netlify") yang menutupi menu bawah, menu diangkat otomatis. */
 function bnavCek(){if(bnav.hidden)return;bnav.classList.remove("lift");document.body.classList.remove("navlift");
  const r=bnav.getBoundingClientRect();let kena=false;
@@ -4508,8 +4547,11 @@ function bnavCek(){if(bnav.hidden)return;bnav.classList.remove("lift");document.
 addEventListener("load",()=>{setTimeout(bnavCek,1200);setTimeout(bnavCek,4000)});addEventListener("resize",()=>setTimeout(bnavCek,100));
 const cbar=document.createElement("div");cbar.id="cbar";cbar.hidden=true;document.body.appendChild(cbar);
 cbar.addEventListener("click",e=>{if(e.target.closest("[data-v=menu]"))menuBuka()});
-function cbarDraw(){const on=(st.role==="pengurus"||(st.role==="anggota"&&!M.on))&&!needWa();cbar.hidden=!on;if(!on){cbar.innerHTML="";return}
- const h=document.querySelector("#app .hero h1");cbar.innerHTML=`<span class="cl">${IC.cross}</span><b>${esc(h?h.textContent:"Presensi PMR")}</b>`}
+let cbarSig="";
+function cbarDraw(){const on=(st.role==="pengurus"||(st.role==="anggota"&&!M.on))&&!needWa();cbar.hidden=!on;if(!on){if(cbarSig){cbar.innerHTML="";cbarSig=""}return}
+ const h=document.querySelector("#app .hero h1"),judul=h?h.textContent:"Presensi PMR";
+ if(judul===cbarSig&&cbar.innerHTML)return;cbarSig=judul;
+ cbar.innerHTML=`<span class="cl">${IC.cross}</span><b>${esc(judul)}</b>`}
 let _cl=false;addEventListener("scroll",()=>{if(_cl)return;_cl=true;requestAnimationFrame(()=>{document.documentElement.classList.toggle("collapsed",scrollY>90);_cl=false})},{passive:true});
 let vtKey=null;
 function render(f=true){const key=(st.role||"")+"|"+(st.daftar?"d":st.akt?"a":"")+"|"+(st.scr||"")+"|"+(st.tab||""),pindah=vtKey!==null&&key!==vtKey&&f;vtKey=key;
@@ -4519,17 +4561,19 @@ function render(f=true){const key=(st.role||"")+"|"+(st.daftar?"d":st.akt?"a":""
 
 /* Paket 17: skeleton saat data utama dimuat, kartu masuk berurutan, hitung angka statistik */
 let p17S=false,skelOff=false,skelT=0;const cuMap=new Map(),p17Rm=matchMedia("(prefers-reduced-motion: reduce)");
-const skelAktif=()=>{if(skelOff||navigator.onLine===false)return false;const o=D._ok||{};return !(o.anggota&&o.sesi&&o.absensi&&(st.role!=="pengurus"||o.peng))};
+const skelAktif=()=>{if(skelOff||navigator.onLine===false)return false;const o=D._ok||{};return !(o.anggota&&o.sesi&&o.absensi&&KWok&&(st.role!=="pengurus"||o.peng))};
 function skelHal(){const P=st.role==="pengurus",home=P?st.tab==="home":(!st.mtab||st.mtab==="home"),k=(n,c)=>Array.from({length:n},c).join("");
  return `<div class="p17-skw" role="status" aria-busy="true" aria-label="Memuat data">`+(home?
   (P?`<div class="card"><div class="skl skl-t m"></div><div class="skl skl-t s"></div><div class="skl" style="height:44px;width:140px;margin-top:12px"></div></div>`:"")+`<div class="card rg"><div class="rg-b"><div class="skl skl-ring"></div><div class="rg-x"><div class="skl skl-t m"></div><div class="skl skl-t s"></div></div></div></div>`+(P?`<div class="skl skl-t s" style="margin:18px 4px 8px"></div>`:`<div class="card"><div class="skl skl-b"></div></div>`)+`<div class="p17-grid">${k(P?12:6,()=>'<div class="skl skl-tile"></div>')}</div>`
   :`<div class="card">${k(6,()=>'<div class="skl skl-t"></div>')}</div>`)+`</div>`}
 function p17Masuk(f){try{const was=p17S;p17S=!!app.querySelector(".p17-skw");
- if(!st.role||st.role==="menunggu"||p17Rm.matches)return;
- if(!(f||(was&&!p17S)))return;
- let i=0;app.querySelectorAll(".card,.tile").forEach(el=>{if(i>=12)return;el.style.setProperty("--d",(i*40)+"ms");el.classList.add("p17-in");i++})}catch(e){}}
+ const transisi=was&&!p17S;
+ if(!st.role||st.role==="menunggu"||p17Rm.matches)return transisi;
+ if(!(f||transisi))return transisi;
+ let i=0;app.querySelectorAll(".card,.tile").forEach(el=>{if(i>=12)return;el.style.setProperty("--d",(i*40)+"ms");el.classList.add("p17-in");i++});
+ return transisi}catch(e){return false}}
 const cuNum=/^(Rp)?(-?\d[\d.]*)(%?)$/;
-function p17Hitung(){try{if(!st.role||st.role==="menunggu"||p17S)return;
+function p17Hitung(boleh){try{if(!boleh||!st.role||st.role==="menunggu"||p17S)return;
  app.querySelectorAll(".stat b,.rg-r b").forEach((el,ix)=>{const txt=el.textContent.trim(),m=cuNum.exec(txt);if(!m)return;
   const to=parseInt(m[2].replace(/\./g,""),10);if(isNaN(to))return;
   const lab=el.closest(".rg-r")?"ring":((el.parentElement.querySelector("span")||{}).textContent||"")+ix,key=st.role+"|"+(st.role==="pengurus"?st.tab:st.mtab)+"|"+lab,had=cuMap.has(key),from=had?cuMap.get(key):0;cuMap.set(key,to);
@@ -4545,7 +4589,7 @@ function cariTerap(){app.querySelectorAll("[data-cari]").forEach(i=>{const q=i.v
 app.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-cari]");if(!i)return;Q[i.dataset.cari]=i.value;cariTerap()});
 function focusRef(){const a=document.activeElement;if(!a||a===document.body||a===app||!app.contains(a))return null;const q=x=>String(x).replace(/["\\]/g,"\\$&");if(a.id)return "#"+CSS.escape(a.id);const da=a.getAttribute("data-a");if(da){const dv=a.getAttribute("data-v");return '[data-a="'+q(da)+'"]'+(dv!=null?'[data-v="'+q(dv)+'"]':"")}for(const at of a.attributes)if(at.name.startsWith("data-")&&at.name!=="data-v")return "["+at.name+'="'+q(at.value)+'"]';return null}
 function focusPulih(r){if(!r)return;try{const e=app.querySelector(r);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}catch(x){}}
-function render0(f=true){const fr=focusRef();if(authReady)splashHide();stopScan();document.body.classList.toggle("authbg",!st.role);const tx=($("tabs")||{}).scrollLeft||0;app.className=f?"fresh":"";app.innerHTML=!st.role?(st.daftar?daftarScreen():st.akt?aktScreen():login()):st.role==="menunggu"?pendScreen():needWa()?waGate():M.on&&st.role==="anggota"?maint():st.scr?scrScreen():st.about?aboutScreen():st.lib&&st.role==="anggota"?libScreen():st.prof?profilScreen():st.role==="anggota"?anggota():pengurus();tabsPulih(tx);focusPulih(fr);cariTerap();bnavDraw();cbarDraw();p17Masuk(f);p17Hitung();setTimeout(bnavCek,60);if(f){scrollTo({top:0,left:0,behavior:gulirHalus&&!gerakKurang()?"smooth":"instant"});gulirHalus=false;lastY=0;shownY=0}puSetelahRender();try{pvSetelahRender()}catch(e){}}
+function render0(f=true){const fr=focusRef();if(authReady)splashHide();stopScan();document.body.classList.toggle("authbg",!st.role);const tx=($("tabs")||{}).scrollLeft||0;app.className=f?"fresh":"";app.innerHTML=!st.role?(st.daftar?daftarScreen():st.akt?aktScreen():login()):st.role==="menunggu"?pendScreen():needWa()?waGate():M.on&&st.role==="anggota"?maint():st.scr?scrScreen():st.about?aboutScreen():st.lib&&st.role==="anggota"?libScreen():st.prof?profilScreen():st.role==="anggota"?anggota():pengurus();tabsPulih(tx);focusPulih(fr);cariTerap();const navBaru=bnavDraw();cbarDraw();const dariSkel=p17Masuk(f);p17Hitung(f||dariSkel);if(navBaru)setTimeout(bnavCek,60);if(f){scrollTo({top:0,left:0,behavior:gulirHalus&&!gerakKurang()?"smooth":"instant"});gulirHalus=false;lastY=0;shownY=0}puSetelahRender();try{pvSetelahRender()}catch(e){}}
 
 /* Scan */
 let stream=null,raf=0,lastC="",lastAt=0;
