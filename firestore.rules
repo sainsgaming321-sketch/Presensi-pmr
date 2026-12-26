@@ -17,7 +17,11 @@ service cloud.firestore {
     function tanggalOk(v) { return v == '' || (v is string && v.size() == 10); }
     function pengurusOk() {
       return (!('jabatan' in request.resource.data)
-          || request.resource.data.jabatan in ['Ketua','Wakil Ketua','Sekretaris','Bendahara','Pengurus','Pengurus lainnya',
+          || request.resource.data.jabatan in ['Ketua','Wakil Ketua 1','Wakil Ketua 2',
+             'Sekretaris 1','Sekretaris 2','Bendahara 1','Bendahara 2',
+             'Ketua Sekbid Humas','Sekbid Humas','Ketua Sekbid Kesehatan','Sekbid Kesehatan',
+             'Ketua Sekbid Kebersihan','Sekbid Kebersihan','Ketua Sekbid Kedisiplinan','Sekbid Kedisiplinan',
+             'Pengurus','Pengurus lainnya','Wakil Ketua','Sekretaris','Bendahara',
              'Sekbid Pendidikan & Pelatihan','Sekbid Kesehatan & UKS','Sekbid Humas & Publikasi',
              'Sekbid Sosial & Pengabdian','Sekbid Perlengkapan & Logistik'])
         && (!('periodeMulai' in request.resource.data) || tanggalOk(request.resource.data.periodeMulai))
