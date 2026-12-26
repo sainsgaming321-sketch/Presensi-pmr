@@ -1536,7 +1536,7 @@ html[data-musim="hkn"] body:not(.authbg)::before{background:radial-gradient(55vm
 }
 
 
-/* ===== Audit tester 2.78.2: SOS/banner/tabel tidak menimpa ===== */
+/* ===== Audit tester 2.78.3: SOS/banner/tabel tidak menimpa ===== */
 body.hasnav main{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))}
 body.navlift main{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px))}
 main{scroll-padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))}
@@ -1551,6 +1551,13 @@ main{scroll-padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))}
  table.rc td.act .pill{display:grid;place-items:center;min-height:48px;text-align:center}
 }
 @media print{#sosfab{display:none!important}}
+/* ===== Sisa audit tester 2.78.3 ===== */
+html{scroll-padding-bottom:calc(280px + env(safe-area-inset-bottom,0px))}
+body.hasnav main{padding-bottom:calc(280px + env(safe-area-inset-bottom,0px))!important}
+body.navlift main{padding-bottom:calc(324px + env(safe-area-inset-bottom,0px))!important}
+main{scroll-padding-bottom:calc(280px + env(safe-area-inset-bottom,0px))}
+.pu-banner .pu-tutup{position:absolute!important;right:10px!important;top:10px!important;width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;border-radius:50%!important;background:#0a1730!important;color:#fff!important;border:2px solid rgba(255,255,255,.85)!important;font-size:1.4rem!important;font-weight:800!important;line-height:1!important;display:grid!important;place-items:center!important;opacity:1!important;visibility:visible!important}
+#pu-fokus .pu-keluar,#pu-soskonfirm .pu-keluar{background:#0a1730!important;color:#fff!important;border:2px solid rgba(255,255,255,.8)!important;opacity:1!important;visibility:visible!important}
 </style>
 </head>
 <body>
@@ -1560,7 +1567,7 @@ main{scroll-padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.78.2";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.78.3";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1797,7 +1804,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.78.2",PEMBUAT="Rannsky";
+const VERSI="2.78.3",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -3660,7 +3667,9 @@ function statView(){
  ${D.sesi.length?`<button class="wabtn" data-a="warekap" style="width:100%;padding:12px;border:0;cursor:pointer">Kirim rekap pertemuan terakhir</button>`:`<p class="muted">Belum ada pertemuan.</p>`}</div>`;
 }
 function strView(){const u=isUtama(),dasar=[...D.str].sort((a,b)=>(a.urut||0)-(b.urut||0)),bl=u?strBelum():[];
- const tambahan=D.peng.filter(p=>!OWNER.includes(p.email)&&p.nama&&p.statusJabatan!=="selesai"&&!dasar.some(x=>nmk(x.nama)===nmk(p.nama))).map((p,i)=>({id:"peng:"+p.id,nama:p.nama,jabatan:jabatanLabel(p),urut:1000+strLv(jabatanLabel(p))*100+i,periodeMulai:p.periodeMulai||""}));
+ const dariPeng=D.peng.filter(p=>!OWNER.includes(p.email)&&p.nama&&p.statusJabatan!=="selesai"&&!dasar.some(x=>nmk(x.nama)===nmk(p.nama))).map(p=>({id:"peng:"+p.id,nama:p.nama,jabatan:jabatanLabel(p),periodeMulai:p.periodeMulai||""}));
+ const dariAng=D.anggota.filter(a=>a.nama&&a.jabatanAktif&&a.statusAnggota!=="alumni"&&a.statusAnggota!=="nonaktif"&&!dasar.some(x=>nmk(x.nama)===nmk(a.nama))&&!dariPeng.some(x=>nmk(x.nama)===nmk(a.nama))).map(a=>({id:"ang:"+(a.kode||a.uid||a.nama),nama:a.nama,jabatan:a.jabatanAktif,periodeMulai:a.periodeJabatanMulai||""}));
+ const tambahan=[...dariPeng,...dariAng].map((p,i)=>({...p,urut:1000+strLv(p.jabatan)*100+i}));
  const L=[...dasar,...tambahan].sort((a,b)=>strLv(a.jabatan)-strLv(b.jabatan)||(a.urut||0)-(b.urut||0)),PP=strParentMap(L);
  const periode=SP.periode||(D.peng.find(p=>p.periodeMulai)||{}).periodeMulai||(D.anggota.find(a=>a.periodeJabatanMulai)||{}).periodeJabatanMulai||"belum diatur";
  return `<div class="card"><h2 style="margin-bottom:4px">Periode ${esc(periode)}</h2><p class="muted" style="margin-bottom:12px">Bagan kepengurusan PMR saat ini.${st.role==="pengurus"?" Titik hijau berarti pengurus sudah mengaktifkan akun.":""}</p>${strChart(L)}</div>`+
