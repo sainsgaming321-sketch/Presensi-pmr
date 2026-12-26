@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.78.3 — Sisa audit tester
+
+- Ruang gulir bawah diperbesar dan scroll-padding ditambah supaya
+  tombol/form akhir halaman bisa digulir bebas melewati SOS melayang.
+- Tombol Keluar mode fokus dan tutup banner musiman dibuat kontras
+  tegas, teks/ikon × terlihat.
+- Bagan Struktur kini juga mengambil pengurus dari jabatan aktif di
+  kartu anggota, bukan hanya dokumen pengurus, jadi semua pengurus
+  tampil.
+
 ## 2.78.2 — Formulir tidak reset saat konfirmasi
 
 - Pilihan dropdown dan isian formulir di semua menu dipertahankan saat
