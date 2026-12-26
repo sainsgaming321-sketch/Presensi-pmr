@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.77.0 — Satu orang satu akun satu QR + sertijab
+
+- Login utama kini satu pintu nama + PIN untuk anggota dan
+  kepengurusan; jabatan terbuka otomatis dari akun yang sama.
+  Email hanya untuk pengembang, pemulihan darurat, dan akun
+  kepengurusan lama yang belum disatukan.
+- Menu kepengurusan: satukan akun email lama ke akun PIN orang yang
+  sama (PIN dibuat bila kartu lama belum punya PIN), jabatan dan QR
+  lama tetap, riwayat tidak dihapus. Tidak ada lagi tambah pengurus
+  dengan email baru.
+- Data anggota: kelas, angkatan, status aktif/alumni/nonaktif, dan
+  jabatan aktif; pengurus menyimpan periode mulai/selesai jabatan.
+- Menu Sertijab / pergantian periode dengan ringkasan konfirmasi:
+  pasang struktur baru, copot pengurus lama, jadikan kelas 12/alumni
+  tidak bisa login lagi tanpa menghapus riwayat. Pengaman ketua
+  tepat satu, diri sendiri, dan pengembang; tercatat di jejak audit.
+- QR tetap berganti otomatis sebagai kartu absensi, bukan login.
+  QR alumni ditolak saat dipindai. Reset PIN kini memindahkan
+  jabatan ke uid baru agar tidak putus.
+- firestore.rules: validasi kelas/angkatan/status/periode dan
+  penolakan absensi alumni. Rules WAJIB diterbitkan ulang dari file
+  padat yang disiapkan agar validasi server hidup.
+
 ## 2.76.0 — Pasang, ganti, dan copot jabatan
 
 - Menu kepengurusan kini bisa memasang jabatan ke anggota (termasuk

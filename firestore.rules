@@ -11,7 +11,32 @@ service cloud.firestore {
     }
     function adaPengurus() {
       return request.auth != null
-        && exists(/databases/$(database)/documents/pengurus/$(request.auth.uid));
+        && exists(/databases/$(database)/documents/pengurus/$(request.auth.uid))
+        && get(/databases/$(database)/documents/pengurus/$(request.auth.uid)).data.get('statusJabatan', 'aktif') == 'aktif';
+    }
+    function tanggalOk(v) { return v == '' || (v is string && v.size() == 10); }
+    function pengurusOk() {
+      return (!('jabatan' in request.resource.data)
+          || request.resource.data.jabatan in ['Ketua','Wakil Ketua','Sekretaris','Bendahara','Pengurus','Pengurus lainnya',
+             'Sekbid Pendidikan & Pelatihan','Sekbid Kesehatan & UKS','Sekbid Humas & Publikasi',
+             'Sekbid Sosial & Pengabdian','Sekbid Perlengkapan & Logistik'])
+        && (!('periodeMulai' in request.resource.data) || tanggalOk(request.resource.data.periodeMulai))
+        && (!('periodeSelesai' in request.resource.data) || tanggalOk(request.resource.data.periodeSelesai))
+        && (!('statusJabatan' in request.resource.data) || request.resource.data.statusJabatan in ['aktif','selesai'])
+        && (!('kodeAnggota' in request.resource.data)
+            || (request.resource.data.kodeAnggota is string && request.resource.data.kodeAnggota.size() <= 20));
+    }
+    function anggotaOk() {
+      return (!('kelas' in request.resource.data)
+          || (request.resource.data.kelas is string && request.resource.data.kelas.size() <= 20))
+        && (!('angkatan' in request.resource.data)
+          || (request.resource.data.angkatan is string && request.resource.data.angkatan.size() <= 4))
+        && (!('statusAnggota' in request.resource.data)
+          || request.resource.data.statusAnggota in ['aktif','alumni','nonaktif'])
+        && (!('jabatanAktif' in request.resource.data)
+          || (request.resource.data.jabatanAktif is string && request.resource.data.jabatanAktif.size() <= 60))
+        && (!('periodeJabatanMulai' in request.resource.data) || tanggalOk(request.resource.data.periodeJabatanMulai))
+        && (!('periodeJabatanSelesai' in request.resource.data) || tanggalOk(request.resource.data.periodeJabatanSelesai));
     }
     function pengurus() { return owner() || adaPengurus(); }
     // BPH (Badan Pengurus Harian): ketua, wakil, bendahara, sekretaris ('utama' = data lama).
@@ -40,8 +65,8 @@ service cloud.firestore {
       // Pengurus yang baru mendaftar boleh memeriksa apakah dokumennya sudah dibuat.
       allow get: if request.auth != null && request.auth.uid == id;
       // BPH mengelola pengurus biasa. Peran BPH dan akses penuh hanya bisa diberikan, diubah, atau dicabut oleh ketua (atau pengembang).
-      allow create: if utama() && (ketua() || !istimewa(request.resource.data));
-      allow update: if utama() && (ketua() || (!istimewa(resource.data) && !istimewa(request.resource.data)));
+      allow create: if utama() && pengurusOk() && (ketua() || !istimewa(request.resource.data));
+      allow update: if utama() && pengurusOk() && (ketua() || (!istimewa(resource.data) && !istimewa(request.resource.data)));
       allow delete: if utama() && (ketua() || !istimewa(resource.data));
       // Pengurus non-BPH boleh menghapus akunnya sendiri. BPH dan pengembang tidak bisa.
       allow delete: if request.auth != null && request.auth.uid == id && !owner() && !istimewa(resource.data);
@@ -53,7 +78,8 @@ service cloud.firestore {
 
     match /anggota/{id} {
       allow read: if true;
-      allow write: if pengurus();
+      allow create, update: if pengurus() && anggotaOk();
+      allow delete: if pengurus();
       // Anggota boleh mengganti namanya sendiri. Nomor WhatsApp ada di koleksi kontak.
       allow update: if login() && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama','akunDihapus'])
@@ -667,7 +693,10 @@ service cloud.firestore {
       allow read: if login();
       // Anggota hanya boleh mencatat dirinya sendiri sebagai hadir, dengan kas kelipatan 2000
       // dan batas wajar. Field lain dibatasi supaya tidak bisa dipalsukan.
-      allow create: if pengurus() || (
+      allow create: if (pengurus()
+          && (!exists(/databases/$(database)/documents/anggota/$(request.resource.data.kode))
+              || get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.get('statusAnggota', 'aktif') == 'aktif'))
+        || (
         login()
         && request.resource.data.keys().hasOnly(['tgl','kode','nama','jam','kas','by','status','jarakMeter','akurasiMeter','dalamRadius','curiga'])
         && (!('jarakMeter' in request.resource.data) || (request.resource.data.jarakMeter is int && request.resource.data.jarakMeter >= 0 && request.resource.data.jarakMeter <= 100000))
@@ -679,6 +708,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['tgl','kode','kas'])
         && id == request.resource.data.tgl + '_' + request.resource.data.kode
         && get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/anggota/$(request.resource.data.kode)).data.get('statusAnggota', 'aktif') == 'aktif'
         && sesiBuka(request.resource.data.tgl)
         && request.resource.data.kas is int
         && request.resource.data.kas >= 2000
