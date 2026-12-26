@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.78.4 — Daftar pengurus tampil
+
+- Daftar pengurus kini menggabungkan dokumen pengurus dan jabatan
+  aktif di kartu anggota, jadi pengurus yang jabatannya hanya
+  tercatat di kartu anggota tetap tampil dengan nama, jabatan, dan
+  kode. Tidak dobel; alumni/nonaktif tidak ikut.
+- Ganti dan copot jabatan untuk baris dari kartu anggota aman:
+  dokumen pengurus dibuat saat ganti jabatan, copot membersihkan
+  jabatan aktif, pengaman ketua terakhir tetap berlaku.
+
 ## 2.78.3 — Sisa audit tester
 
 - Ruang gulir bawah diperbesar dan scroll-padding ditambah supaya
