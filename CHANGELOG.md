@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.79.0 — Bersih fitur lama sistem PIN
+
+- Keamanan akun: akun PIN (termasuk yang berjabatan) kini ganti PIN, bukan kata sandi; kata sandi hanya pengembang/akun email lama.
+- Hapus akun: teks dan pengaman disesuaikan jabatan PIN; serahkan jabatan dulu sebelum hapus.
+- Profil akun PIN berjabatan menyimpan nama ke kartu anggota, tidak membuat dokumen pengurus baru.
+- Handler mati tambah pengurus email dan cabang aktivasi pengurus email dihapus; aktivasi hanya akun PIN anggota lama.
+
 ## 2.78.4 — Daftar pengurus tampil
 
 - Daftar pengurus kini menggabungkan dokumen pengurus dan jabatan

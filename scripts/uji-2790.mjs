@@ -1,0 +1,15 @@
+import fs from 'fs';const s=fs.readFileSync('public/index.html','utf8');let n=0,f=0;
+const t=(c,m)=>{n++;if(!c){f++;console.log('GAGAL',m)}};
+const akunAng=p=>/^agt\d+(?:v\d+)?@anggota-pmr\.com$/.test(String(p&&p.email||""));
+t(akunAng({email:'agt122633@anggota-pmr.com'}),'PIN berjabatan terdeteksi PIN');
+t(!akunAng({email:'dev@contoh.com'}),'email pengembang bukan PIN');
+t(s.includes('const akunPinSaya=()=>akunAng({email:st.email})'),'helper akunPinSaya');
+t(s.includes('function amanCard(){const a=akunPinSaya()'),'amanCard pakai PIN');
+t(s.includes('async gantipw(){const a=akunPinSaya()'),'gantipw pakai PIN');
+t(s.includes('async hapusakun(){const a=akunPinSaya()'),'hapusakun pakai PIN');
+t(!s.includes('async addp()'),'handler tambah pengurus email mati dihapus');
+t(!s.includes('jenis:"pengurus",nama,email:e'),'cabang aktivasi pengurus email dihapus');
+t(s.includes('if(st.me)await updateDoc(doc(db,"anggota",st.me),{nama:n})'),'simpanprof kartu anggota');
+t(s.includes('Serahkan jabatan itu ke pengganti dulu'),'teks hapus akun jabatan');
+t(s.includes('const VERSI="2.79.0"'),'versi');
+console.log(`${n-f}/${n} lolos`);process.exit(f?1:0);
