@@ -12,4 +12,12 @@ t(!s.includes('jenis:"pengurus",nama,email:e'),'cabang aktivasi pengurus email d
 t(s.includes('if(st.me)await updateDoc(doc(db,"anggota",st.me),{nama:n})'),'simpanprof kartu anggota');
 t(s.includes('Serahkan jabatan itu ke pengganti dulu'),'teks hapus akun jabatan');
 t(s.includes('const VERSI="2.79.0"'),'versi');
+t(s.includes('kegiatan:(D.rsvp||[]).filter'),'profil kegiatan nyata');
+t(s.includes('kode=st.me||""'),'profil pengurus berkode nyata');
+t(!s.includes('data-a="prof" aria-label="Buka profil"'),'avatar beranda bukan pintu profil');
+t(s.includes('Anggota lama belum punya PIN'),'label pengajuan PIN');
+t(s.includes('akun tidak dibuat dobel'),'cegah akun dobel');
+t(s.includes('Reset data besar hanya bisa dilakukan pengembang'),'reset pengembang saja');
+t(s.includes('oleh:(myName()||"Pengguna")+" ("+myJab()+")"'),'jejak nama jabatan');
+t(s.includes('Satu akun PIN'),'fitur teks PIN');
 console.log(`${n-f}/${n} lolos`);process.exit(f?1:0);
