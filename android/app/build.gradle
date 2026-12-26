@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "id.sch.delta.siaga"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 295
-        versionName "2.78.0"
+        versionCode 296
+        versionName "2.78.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

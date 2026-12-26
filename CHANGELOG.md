@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.78.1 — Pindah jabatan ketua atomik
+
+- Memasang jabatan unik yang masih terisi (termasuk Ketua) tidak lagi
+  ditolak. Pemegang lama dicopot dalam batch yang sama dengan
+  pemasangan penggantinya, jadi jabatan ketua langsung berpindah dan
+  tidak pernah ada saat tanpa ketua. Berlaku di Pasang jabatan maupun
+  ganti jabatan dari Daftar pengurus; calon yang sudah punya jabatan
+  lain juga bisa dipasang.
+- Pengaman ketua terakhir hanya menolak copot/ganti/hapus tanpa
+  pengganti. Sesudah transfer, ketua lama kembali jadi anggota biasa
+  dan bisa dihapus permanen.
+- Menu pengurus sinkron dari jabatan aktif di kartu anggota dan
+  dokumen pengurus yang terhubung lewat kode anggota, bukan hanya
+  dokumen ber-id uid, sehingga kartu lama yang dibuat ulang tetap
+  membuka menu sesuai jabatannya. Hak tulis tetap dijaga rules.
+
 ## 2.78.0 — Hapus permanen satu orang tersinkron
 
 - Tombol Hapus permanen di daftar Anggota dan Pengurus menghapus satu
