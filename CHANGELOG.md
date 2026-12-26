@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.77.2 — Anti-glitch masuk akun baru
+
+- Snapshot Firestore awal saat login akun baru tidak lagi memicu
+  render penuh belasan kali: data disimpan seketika, tampilan
+  digabung sampai ledakan snapshot tenang (maksimal 1,1 detik),
+  lalu Beranda tampil sekali dengan animasi masuk yang sama.
+- Pill menu bawah, dynamic island, dan variabel kaca tidak dibuat
+  ulang bila isinya belum berubah; hitung angka hanya berjalan saat
+  masuk halaman atau skeleton selesai.
+- Skeleton menunggu status kontak WhatsApp diketahui, sehingga
+  Beranda tidak berkedip sebelum gerbang WhatsApp tampil.
+- Callback auth lama yang selesai terlambat tidak bisa menimpa sesi
+  akun yang lebih baru.
+- Semua effect dipertahankan: curtain + liquid, nebula, liquid
+  glass/prism, dynamic island, pill, toggle, flame, ripple, dan
+  partikel musiman tidak diubah atau dilemahkan.
+
 ## 2.77.1 — Kartu daftar HP + struktur jabatan 2026/2027
 
 - Daftar anggota, pengurus, aktivasi, dan pendaftar menjadi kartu
