@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.78.0 — Hapus permanen satu orang tersinkron
+
+- Tombol Hapus permanen di daftar Anggota dan Pengurus menghapus satu
+  orang secara tersinkron: kartu anggota, dokumen pengurus/jabatan,
+  kontak, QR/rahasia, profil, token notifikasi, akses perpustakaan,
+  tanda tangan, dan seluruh riwayat terhubung (absensi, izin, kas
+  terkait, kuis, RSVP, piket, aspirasi, piagam, SOS/respon, suara,
+  calon, struktur, pendaftar/aktivasi, permintaan reset, dan jejak
+  yang menyebut orang itu). Nama penulis pada konten organisasi
+  dikosongkan tanpa menghapus isi/data orang lain.
+- Konfirmasi menyebut nama + kode dan memperingatkan riwayat hilang
+  permanen. Penghapusan batch bertahap; kartu anggota/pengurus
+  dihapus terakhir agar proses bisa diulang bila gagal di tengah.
+- Sinkronisasi pengurus tidak lagi membuat kartu anggota otomatis,
+  sehingga orang yang dihapus tidak muncul lagi dengan kode baru.
+  Kartu hanya dibuat lewat aksi eksplisit tambah/aktivasi/daftar.
+- Akun PIN yang datanya sudah dihapus atau PIN-nya sudah diganti
+  tidak bisa masuk lagi. Ketua bisa menghapus permanen dirinya
+  sendiri; jalur pemulihan tetap ada lewat pengembang, dan akun
+  pengembang tidak bisa dihapus dari aplikasi.
+- Rules: hapus anggota hanya BPH/pengembang; pengurus utama boleh
+  menghapus token push, permintaan reset, jejak, tanda tangan,
+  verifikasi tanda tangan, dan respon SOS untuk hapus permanen.
+
 ## 2.77.2 — Anti-glitch masuk akun baru
 
 - Snapshot Firestore awal saat login akun baru tidak lagi memicu
