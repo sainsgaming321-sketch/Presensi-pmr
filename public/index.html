@@ -1512,6 +1512,15 @@ input[type="range"].pv-range{width:100%;accent-color:var(--accent);margin:8px 0 
 @media print{#bnav{display:none!important}}
 }
 
+/* ===== Paket performa adaptif (2.80.0): effect tetap, gambar efisien =====
+   Containment membatasi repaint kartu; will-change hanya elemen yang
+   benar-benar bergerak; level ringan hanya memangkas blur elemen kecil,
+   kaca besar (hero/nav/modal/island) tetap blur. */
+.card,.glass-card,.hglass{contain:layout style}
+#bnav .bn-pill,#pv-island,#splash .sp-logo{will-change:transform,opacity}
+#pu-partikel{contain:strict}
+html[data-perf="2"] :where(main) :is(select,textarea,input:where(:not([type=checkbox],[type=radio],[type=range],[type=file]))){-webkit-backdrop-filter:none;backdrop-filter:none}
+html.perf-sembunyi *,html.perf-sembunyi *::before,html.perf-sembunyi *::after{animation-play-state:paused!important}
 /* ===== Paket 28: partikel musiman jatuh + latar musiman (2.74.0) =====
    Tema musiman tidak lagi hanya banner: latar berubah halus per musim
    dan partikel jatuh di canvas (salju Natal, daun sulur, bintang-bulan,
@@ -1567,7 +1576,7 @@ main{scroll-padding-bottom:calc(280px + env(safe-area-inset-bottom,0px))}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.79.1";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.80.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1822,7 +1831,7 @@ const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="ligh
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.79.1",PEMBUAT="Rannsky";
+const VERSI="2.80.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -3890,7 +3899,7 @@ function puMusimSekarang(){return puMusimUntuk(today(),puMusimPengaturan())}
    dimatikan, hemat baterai, kurangi gerakan, atau tab disembunyikan. */
 var puPartikelState={raf:0,butir:[],jenis:"",jalan:false};
 function puPartikelGambarBentuk(ctx,b){
- ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.putar);ctx.globalAlpha=b.alpha;ctx.fillStyle=b.warna;ctx.strokeStyle=b.warna;ctx.shadowColor=b.warna;ctx.shadowBlur=b.bentuk==="salju"?8:4;
+ ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.putar);ctx.globalAlpha=b.alpha;ctx.fillStyle=b.warna;ctx.strokeStyle=b.warna;ctx.shadowColor=b.warna;ctx.shadowBlur=(typeof pvPerfLevel!=="undefined"&&pvPerfLevel>=2)?0:(b.bentuk==="salju"?8:4);
  const r=b.r;
  if(b.bentuk==="salju"){ctx.beginPath();ctx.arc(0,0,r*.45,0,7);ctx.fill();
   ctx.lineWidth=Math.max(1,r*.22);ctx.lineCap="round";
@@ -3920,7 +3929,7 @@ function puPartikelMulai(){
   if(m&&p.aktif)document.documentElement.dataset.musim=m.id;
   else delete document.documentElement.dataset.musim;
   if(!puPartikelBoleh(m,p,hemat,gerak)||document.hidden){puPartikelBerhenti();return}
-  if(puPartikelState.jalan&&puPartikelState.jenis===m.partikel&&document.getElementById("pu-partikel"))return;
+  if(puPartikelState.jalan&&puPartikelState.jenis===m.partikel&&puPartikelState.perf===(typeof pvPerfLevel!=="undefined"?pvPerfLevel:0)&&document.getElementById("pu-partikel"))return;
   puPartikelBerhenti();
   const konfig=puPartikelKonfig(m.partikel);
   const c=document.createElement("canvas");c.id="pu-partikel";c.setAttribute("aria-hidden","true");
@@ -3934,8 +3943,8 @@ function puPartikelMulai(){
    vy:acak(.45,1.35),vx:acak(-.35,.35),goyang:acak(0,6.28),putar:acak(0,6.28),
    vputar:acak(-.02,.02),alpha:acak(.75,1),bentuk:konfig.bentuk,
    warna:konfig.warna[Math.floor(Math.random()*konfig.warna.length)]});
-  puPartikelState={raf:0,butir:Array.from({length:konfig.jumlah},()=>buat(true)),
-   jenis:m.partikel,jalan:true,ukuran};
+  puPartikelState={raf:0,butir:Array.from({length:Math.max(12,Math.round(konfig.jumlah*((typeof pvPerfFaktor==="function")?pvPerfFaktor(pvPerfLevel):1)))},()=>buat(true)),
+   jenis:m.partikel,jalan:true,ukuran,perf:(typeof pvPerfLevel!=="undefined"?pvPerfLevel:0)};
   const langkah=()=>{
    if(!puPartikelState.jalan||!c.isConnected)return;
    ctx.clearRect(0,0,W,H);
@@ -4326,9 +4335,19 @@ function pvPengaturanBaca(raw){
 /* Slider 0-100 -> variabel CSS. Hemat aktif memangkas blur/specular
    dan menaikkan opacity agar GPU Poco ringan; gerak kurang mematikan
    animasi pratinjau (bukan mengunci slider). */
-function pvKacaVars(kaca,hematAktif,gerakKurang){
+function pvPerfPutus(fps,level){
+ const l=Math.min(2,Math.max(0,level|0)),f=+fps;
+ if(!Number.isFinite(f)||f<=0)return l;
+ if(f<38)return Math.min(2,l+1);
+ if(f>55)return Math.max(0,l-1);
+ return l;
+}
+function pvPerfFaktor(level){return [1,0.65,0.4][Math.min(2,Math.max(0,level|0))]}
+function pvKacaVars(kaca,hematAktif,gerakKurang,perf){
  const k=Math.min(100,Math.max(0,+kaca||0));
  let blur=6+k*0.16,op=0.92-k*0.0042,spec=0.25+k*0.006,sat=1.2+k*0.008;
+ const pl=Math.min(2,Math.max(0,perf|0));
+ if(pl){blur=Math.max(5,blur*(pl===1?0.72:0.5));op=Math.min(0.94,op+pl*0.05);spec*=pl===1?0.8:0.6}
  if(hematAktif){blur=Math.min(blur,6);op=Math.max(op,0.9);spec=Math.min(spec,0.3);sat=1.15}
  const r2=v=>Math.round(v*100)/100;
  return {blur:r2(blur),op:r2(op),spec:r2(spec),sat:r2(sat),animasi:!gerakKurang&&!hematAktif};
@@ -4418,22 +4437,22 @@ function pvShortcutTujuan(url){
 }
 /* --- Keadaan + penerapan ke DOM --- */
 var pvSet=pvPengaturanBaca((()=>{try{return localStorage.getItem("pmr_pv")}catch(e){return ""}})());
-var pvBaterai=null,pvMenuTeks="",pvMenuSampai=0,pvTimerSelesaiSampai=0,pvShared=null,pvIslandInt=0;
+var pvPerfLevel=0,pvBaterai=null,pvMenuTeks="",pvMenuSampai=0,pvTimerSelesaiSampai=0,pvShared=null,pvIslandInt=0;
 const pvGerakKurang=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function pvHematAktif(){return pvHematPutus({mode:pvSet.hemat,baterai:pvBaterai}).aktif}
 function pvSimpan(){try{localStorage.setItem("pmr_pv",JSON.stringify(pvSet))}catch(e){}}
 let pvTerapSig="";
 function pvTerap(){
  try{
-  const hemat=pvHematAktif(),v=pvKacaVars(pvSet.kaca,hemat,pvGerakKurang()),r=document.documentElement;
-  const sig=[pvSet.kaca,pvSet.aksen,pvSet.ikon,hemat,v.blur,v.op,v.spec,v.sat].join("|");
+  const hemat=pvHematAktif(),v=pvKacaVars(pvSet.kaca,hemat,pvGerakKurang(),pvPerfLevel),r=document.documentElement;
+  const sig=[pvSet.kaca,pvSet.aksen,pvSet.ikon,hemat,pvPerfLevel,v.blur,v.op,v.spec,v.sat].join("|");
   if(sig!==pvTerapSig){pvTerapSig=sig;
    r.style.setProperty("--pv-blur",v.blur+"px");
    r.style.setProperty("--pv-op",String(v.op));
    r.style.setProperty("--pv-spec",String(v.spec));
    r.style.setProperty("--pv-sat",String(v.sat));
    r.setAttribute("data-aksen",pvSet.aksen);
-   r.setAttribute("data-ikon",pvSet.ikon);
+   r.setAttribute("data-ikon",pvSet.ikon);r.dataset.perf=String(pvPerfLevel);
    document.body.classList.toggle("pv-hemat",hemat);
    window.__pvHemat=hemat;
   }
@@ -4449,6 +4468,31 @@ function pvGetar(jenis){
  }catch(e){}
 }
 window.pvGetar=pvGetar;
+/* Pengukur FPS adaptif: sampel frame saat terlihat saja. Lag -> level
+   naik (blur/partikel turun halus, effect tetap ada); mulus -> level
+   turun lagi sampai kualitas penuh. Hemat baterai tetap menang. */
+function pvPerfMulai(){
+ try{
+  let frames=0,awal=0;
+  const langkah=t=>{
+   if(document.hidden){frames=0;awal=0;requestAnimationFrame(langkah);return}
+   if(!awal)awal=t;
+   frames++;
+   if(t-awal>=2000){
+    const fps=frames*1000/(t-awal),baru=pvPerfPutus(fps,pvPerfLevel);
+    frames=0;awal=t;
+    if(baru!==pvPerfLevel){pvPerfLevel=baru;pvTerap();
+     if(typeof puPartikelMulai==="function")puPartikelMulai()}
+   }
+   requestAnimationFrame(langkah);
+  };
+  requestAnimationFrame(langkah);
+  document.addEventListener("visibilitychange",()=>{
+   document.documentElement.classList.toggle("perf-sembunyi",document.hidden);
+   if(typeof puPartikelMulai==="function")puPartikelMulai();
+  });
+ }catch(e){}
+}
 function pvBateraiMulai(){
  try{
   if(!navigator.getBattery){pvTerap();return}
@@ -4576,7 +4620,7 @@ function pvSetelahRender(){
  pvTerap();pvIslandGambar();pvSharedJalankan();
 }
 function pvMulai(){
- pvTerap();pvBateraiMulai();pvSharedPasang();pvIslandGambar();
+ pvTerap();pvBateraiMulai();pvPerfMulai();pvSharedPasang();pvIslandGambar();
  clearInterval(pvIslandInt);
  pvIslandInt=setInterval(pvIslandGambar,1000);
 }

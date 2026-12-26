@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.80.0 — Performa adaptif, effect tetap
+
+- Satu paket performa: effect semua tetap terlihat (curtain liquid, nebula, liquid glass, dynamic island, pill, toggle, flame, ripple, partikel musiman), cara menggambarnya dibuat efisien dengan containment dan will-change terbatas.
+- FPS diukur saat aplikasi terlihat; bila lag, blur dan jumlah partikel turun halus otomatis, lalu naik lagi sampai kualitas penuh saat mulus. Hemat baterai tetap menang, partikel berhenti saat aplikasi disembunyikan.
+
 ## 2.79.1 — Banner musiman tampil lagi di aplikasi
 
 - Menutup banner musiman kini hanya menyembunyikannya hari itu (sebelumnya tersimpan per tahun, jadi sekali ditutup hilang semusim di HP).
