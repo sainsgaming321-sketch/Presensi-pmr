@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.78.2 — Formulir tidak reset saat konfirmasi
+
+- Pilihan dropdown dan isian formulir di semua menu dipertahankan saat
+  layar digambar ulang di halaman yang sama (tombol berubah jadi
+  konfirmasi, data Firestore masuk). Sebelumnya pilihan balik ke paling
+  atas, sehingga konfirmasi bisa membaca nilai yang salah.
+- Teks sisa ">Pasang jabatan}" di samping tombol Batal dibersihkan.
+- Banner kesalahan "messaging/unsupported-browser" di peramban yang
+  tidak mendukung notifikasi web tidak lagi ditampilkan; aplikasi tetap
+  jalan normal tanpa push web.
+
 ## 2.78.1 — Pindah jabatan ketua atomik
 
 - Memasang jabatan unik yang masih terisi (termasuk Ketua) tidak lagi
