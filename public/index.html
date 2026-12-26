@@ -1535,6 +1535,22 @@ html[data-musim="hkn"] body:not(.authbg)::before{background:radial-gradient(55vm
 @media print{#pu-partikel{display:none!important}}
 }
 
+
+/* ===== Audit tester 2.78.2: SOS/banner/tabel tidak menimpa ===== */
+body.hasnav main{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+body.navlift main{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px))}
+main{scroll-padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+#sosfab{display:grid;place-items:center;color:#fff;background:#a10c25}
+.pu-banner .pu-tutup{display:grid;place-items:center;width:38px;height:38px;padding:0;background:rgba(10,23,48,.72);color:#fff;font-size:1.35rem;line-height:1;z-index:2}
+.pu-sos-besar{color:#fff!important;background:linear-gradient(150deg,#e01e37,#8f0a22)!important}
+.pu-keluar{color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45)}
+@media (max-width:820px){
+ .wrap{max-width:100%;overflow-x:hidden}
+ .wrap>table{width:100%;max-width:100%}
+ table.rc td.act button,table.rc td.act .wabtn{min-height:48px;height:100%;padding:10px 8px;font-size:.92rem;line-height:1.25;white-space:normal;align-self:stretch}
+ table.rc td.act .pill{display:grid;place-items:center;min-height:48px;text-align:center}
+}
+@media print{#sosfab{display:none!important}}
 </style>
 </head>
 <body>
@@ -2540,7 +2556,7 @@ function anggota(){const me=D.anggota.find(x=>x.kode===st.me);
  `<div class="today t-open"><span class="live"><i></i>Absensi dibuka</span><p class="muted" style="margin-top:10px">Kas yang dibayar hari ini</p><p class="amt">${rp(full)}</p><button class="primary big" data-a="absen"${st.absenBusy?" disabled":""}>${st.absenBusy?"Mengambil lokasi…":"Absen sekarang"}</button>${mg}</div>`)+manualCard()+berandaSaya()+idc+homeHero()+`
  ${homeTiles()}`}
 
-function sessCard(){const o=isOpen();return `<div class="card sess${o?" on":""}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0"><span class="dot${o?" on":""}"></span>Absensi hari ini</h2><p class="muted">${o?"Sedang dibuka. Anggota bisa absen.":"Belum dibuka. Anggota belum bisa absen."}</p></div><button class="${o?"":"primary"}" data-a="toggle">${o?"Tutup absensi":"Buka absensi"}</button></div>`}
+function sessCard(){const o=isOpen(),cf=st.cf==="sesi";return `<div class="card sess${o?" on":""}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0"><span class="dot${o?" on":""}"></span>Absensi hari ini</h2><p class="muted">${cf?(o?"Tutup absensi hari ini? Anggota tidak bisa absen lagi.":"Buka absensi hari ini? Anggota langsung bisa absen dan kas hari ini mulai tercatat."):(o?"Sedang dibuka. Anggota bisa absen.":"Belum dibuka. Anggota belum bisa absen.")}</p></div>${cf?`<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-a="toggle">${o?"Ya, tutup":"Ya, buka"}</button><button data-a="batal">Batal</button></span>`:`<button class="${o?"":"primary"}" data-a="togglex">${o?"Tutup absensi":"Buka absensi"}</button>`}</div>`}
 const kasSel=l=>{const mx=l.kas+owed(l.kode),o=[];for(let v=KAS;v<=Math.max(mx,l.kas);v+=KAS)o.push(v);return `<select class="ksel" data-ck="${esc(l.id)}" aria-label="Kas ${esc(l.nama)}">${o.map(v=>`<option value="${v}"${v===l.kas?" selected":""}>${rp(v)}</option>`).join("")}</select>`};
 
 
@@ -2572,8 +2588,8 @@ function presensi(){const t=today(),TA=D.absensi.filter(l=>l.tgl===t),h=TA.filte
 
 function rekap(){const m=mapAbs(),K=D.anggota.filter(a=>!a.akunDihapus).sort((a,b)=>a.kode.localeCompare(b.kode)),S=D.sesi.map(s=>s.tgl).sort().reverse();
  if(!S.includes(st.rd))st.rd=S[0]||"";const rd=st.rd;
- return `<div class="card"><h2>Rekap kehadiran per anggota</h2>${cariBox("rekap")}<div class="wrap"><table><thead><tr><th>Nama</th><th class="r">Hadir</th><th class="r">Izin</th><th class="r">Sakit</th><th class="r">Alpa</th><th class="r">%</th></tr></thead><tbody>${K.map(a=>{const r=ringkas(a.kode,m);return `<tr><td>${av(a.nama,a.kode)}${esc(a.nama)}</td><td class="r">${r.hadir}</td><td class="r">${r.izin}</td><td class="r">${r.sakit}</td><td class="r">${r.alpa}</td><td class="r"><b>${r.p}%</b></td></tr>`}).join("")}</tbody></table></div>${K.length?"":`<p class="muted" style="margin-top:10px">Belum ada anggota.</p>`}</div>
- <div class="card"><h2>Detail per pertemuan</h2>${S.length?`<label for="rtgl">Tanggal</label><select id="rtgl">${S.map(d=>`<option value="${d}"${d===rd?" selected":""}>${fmtD(d)}</option>`).join("")}</select><div class="wrap"><table class="fit"><thead><tr><th>Nama</th><th>Status</th><th class="r">Kas</th></tr></thead><tbody>${K.filter(a=>joinOf(a.kode)<=rd).map(a=>{const l=m.get(rd+"_"+a.kode),v=l?stOf(l):"alpa";return `<tr><td>${esc(a.nama)}</td><td><select class="ksel" data-rs="${esc(a.kode)}" aria-label="Status ${esc(a.nama)}">${["hadir","izin","sakit","alpa"].map(o=>`<option value="${o}"${o===v?" selected":""}>${SL[o]}</option>`).join("")}</select></td><td class="r">${l&&isH(l)?rp(l.kas):"-"}</td></tr>`}).join("")}</tbody></table></div><p class="muted" style="margin-top:10px">Alpa berarti tidak ada catatan kehadiran. Mengubah ke Hadir mencatat kas ${rp(KAS)}.</p>`:`<p class="muted">Belum ada pertemuan.</p>`}</div>
+ return `<div class="card"><h2>Rekap kehadiran per anggota</h2>${cariBox("rekap")}<div class="wrap"><table class="rc rekap-rc"><thead><tr><th>Nama</th><th class="r">Hadir</th><th class="r">Izin</th><th class="r">Sakit</th><th class="r">Alpa</th><th class="r">%</th></tr></thead><tbody>${K.map(a=>{const r=ringkas(a.kode,m);return `<tr><td class="nm">${av(a.nama,a.kode)}${esc(a.nama)}</td><td data-label="Hadir">${r.hadir}</td><td data-label="Izin">${r.izin}</td><td data-label="Sakit">${r.sakit}</td><td data-label="Alpa">${r.alpa}</td><td data-label="%"><b>${r.p}%</b></td></tr>`}).join("")}</tbody></table></div>${K.length?"":`<p class="muted" style="margin-top:10px">Belum ada anggota.</p>`}</div>
+ <div class="card"><h2>Detail per pertemuan</h2>${S.length?`<label for="rtgl">Tanggal</label><select id="rtgl">${S.map(d=>`<option value="${d}"${d===rd?" selected":""}>${fmtD(d)}</option>`).join("")}</select><div class="wrap"><table class="rc rekap-rc"><thead><tr><th>Nama</th><th>Status</th><th class="r">Kas</th></tr></thead><tbody>${K.filter(a=>joinOf(a.kode)<=rd).map(a=>{const l=m.get(rd+"_"+a.kode),v=l?stOf(l):"alpa";return `<tr><td class="nm">${esc(a.nama)}</td><td data-label="Status"><select class="ksel" data-rs="${esc(a.kode)}" aria-label="Status ${esc(a.nama)}">${["hadir","izin","sakit","alpa"].map(o=>`<option value="${o}"${o===v?" selected":""}>${SL[o]}</option>`).join("")}</select></td><td data-label="Kas">${l&&isH(l)?rp(l.kas):"-"}</td></tr>`}).join("")}</tbody></table></div><p class="muted" style="margin-top:10px">Alpa berarti tidak ada catatan kehadiran. Mengubah ke Hadir mencatat kas ${rp(KAS)}.</p>`:`<p class="muted">Belum ada pertemuan.</p>`}</div>
  <div class="card"><h2>Tambah pertemuan susulan</h2><p class="muted" style="margin-bottom:12px">Untuk tanggal yang belum tercatat. Setiap anggota yang sudah terdaftar pada tanggal itu mendapat kewajiban kas ${rp(KAS)}.</p><label for="stgl">Tanggal</label><input id="stgl" type="date" max="${today()}" value="${today()}"><button class="primary" data-a="addsesi">Tambah pertemuan</button></div>`}
 
 function scan(){return `<div class="card"><h2>Scan kartu QR anggota</h2><p class="muted" id="cnt">${hadirN()} dari ${D.anggota.length} hadir</p>
@@ -3282,7 +3298,7 @@ function menuDraw(){const o=document.getElementById("menuov");if(!o)return;const
  it=(k,ic,t,b,c)=>`<button class="mi${c?" "+c:""}" data-m="${k}"><span class="mic">${IC[ic]}</span><span class="mt">${t}</span>${b?`<span class="mb">${b}</span>`:""}</button>`,
  rl=st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole());
  o.innerHTML=`<div class="mbd" data-m="x"></div><nav class="mp" aria-label="Menu"><div class="mh"><span class="mhp" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:4px;margin:-4px;text-align:left;color:inherit">${av(myName()||"?",pid(),"big-av")}<span style="flex:1;min-width:0;display:block"><b style="display:block">${esc(myName()||"Pengguna")}</b><span class="muted" style="display:block">${rl}</span></span></span><button class="mx" data-m="x" aria-label="Tutup menu" style="padding:8px 12px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)">${IC.x}<span>Tutup</span></button></div>
- <div class="mgl">Akun</div>${it("prof","user","Profil saya")}${it("notif","bell","Notifikasi")}${it("fitur","vote","Fitur aplikasi")}${it("about","info","Tentang aplikasi")}${it("out","out","Keluar","","dg").replace(/<span class="mic">[\s\S]*?<\/span>/,'<span class="exi" aria-hidden="true"><span class="dr"><span class="lf"></span></span><span class="pl"></span></span>')}</nav>`}
+ <div class="mgl">Akun</div>${it("prof","user","Profil saya")}${it("notif","bell","Notifikasi")}${it("fitur","vote","Fitur aplikasi")}${it("about","info","Tentang aplikasi")}${it("out","out","Keluar","","dg")}</nav>`}
 function menuKlik(e){const b=e.target.closest("[data-m]");if(!b)return;menuGo(b.dataset.m)}
 function menuKeluar(){const o=document.getElementById("menuov"),b=o&&o.querySelector('[data-m="out"]');if(st.keluar)return;if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return A.out();b.classList.add("go");st.keluar=true;setTimeout(()=>{st.keluar=false;A.out()},620)}
 function menuGo(k){if(k==="out")return menuKeluar();menuTutup();if(k==="x")return;try{pvGetar("menu")}catch(e){}gulirHalus=true;
@@ -3643,10 +3659,13 @@ function statView(){
  <div class="card"><h2>Kirim rekap ke WhatsApp</h2><p class="muted" style="margin-bottom:10px">Rekap pertemuan terakhir dibuka di WhatsApp; Anda pilih grupnya lalu menekan kirim.</p>
  ${D.sesi.length?`<button class="wabtn" data-a="warekap" style="width:100%;padding:12px;border:0;cursor:pointer">Kirim rekap pertemuan terakhir</button>`:`<p class="muted">Belum ada pertemuan.</p>`}</div>`;
 }
-function strView(){const u=isUtama(),L=[...D.str].sort((a,b)=>(a.urut||0)-(b.urut||0)),bl=u?strBelum():[],PP=strParentMap(L);
- return `<div class="card"><h2 style="margin-bottom:4px">Periode ${esc(SP.periode||"-")}</h2><p class="muted" style="margin-bottom:12px">Bagan kepengurusan PMR saat ini.${st.role==="pengurus"?" Titik hijau berarti pengurus sudah mengaktifkan akun.":""}</p>${strChart(L)}</div>`+
+function strView(){const u=isUtama(),dasar=[...D.str].sort((a,b)=>(a.urut||0)-(b.urut||0)),bl=u?strBelum():[];
+ const tambahan=D.peng.filter(p=>!OWNER.includes(p.email)&&p.nama&&p.statusJabatan!=="selesai"&&!dasar.some(x=>nmk(x.nama)===nmk(p.nama))).map((p,i)=>({id:"peng:"+p.id,nama:p.nama,jabatan:jabatanLabel(p),urut:1000+strLv(jabatanLabel(p))*100+i,periodeMulai:p.periodeMulai||""}));
+ const L=[...dasar,...tambahan].sort((a,b)=>strLv(a.jabatan)-strLv(b.jabatan)||(a.urut||0)-(b.urut||0)),PP=strParentMap(L);
+ const periode=SP.periode||(D.peng.find(p=>p.periodeMulai)||{}).periodeMulai||(D.anggota.find(a=>a.periodeJabatanMulai)||{}).periodeJabatanMulai||"belum diatur";
+ return `<div class="card"><h2 style="margin-bottom:4px">Periode ${esc(periode)}</h2><p class="muted" style="margin-bottom:12px">Bagan kepengurusan PMR saat ini.${st.role==="pengurus"?" Titik hijau berarti pengurus sudah mengaktifkan akun.":""}</p>${strChart(L)}</div>`+
  (bl.length?`<div class="card"><h2>Akun pengurus belum masuk bagan</h2><p class="muted" style="margin-bottom:10px">${bl.map(p=>esc(p.nama)+" ("+esc(roleLabel(p.role))+")").join(", ")}.</p><button class="primary" data-a="ssync">Masukkan ke bagan</button></div>`:"")+
- (u?`<details class="card"><summary><h2 style="display:inline">Kelola susunan</h2></summary><div style="margin-top:10px">`+L.map((x,i)=>`<div class="sr str-kelola">${av(x.nama,(strPeng(x.nama)||{}).id||(D.anggota.find(z=>nmk(z.nama)===nmk(x.nama))||{}).kode)}<div class="str-utama"><b>${esc(x.jabatan)}</b><div class="muted">${esc(x.nama)}</div><select data-sinduk="${esc(x.id)}" aria-label="Atasan ${esc(x.jabatan)}">${strOpsi(L,PP,x)}</select></div><span class="str-aksi">${i>0?`<button data-a="smove" data-v="${esc(x.id)}" data-d="-1" aria-label="Naik">↑</button>`:""}${i<L.length-1?`<button data-a="smove" data-v="${esc(x.id)}" data-d="1" aria-label="Turun">↓</button>`:""}${st.cf==="s:"+x.id?`<button class="primary" data-a="sdel" data-v="${esc(x.id)}">Ya</button><button data-a="batal">Batal</button>`:`<button data-a="sdelx" data-v="${esc(x.id)}">Hapus</button>`}</span></div>`).join("")+`</div></details>`:"")+
+ (u?`<details class="card"><summary><h2 style="display:inline">Kelola susunan</h2></summary><div style="margin-top:10px">`+dasar.map((x,i)=>`<div class="sr str-kelola">${av(x.nama,(strPeng(x.nama)||{}).id||(D.anggota.find(z=>nmk(z.nama)===nmk(x.nama))||{}).kode)}<div class="str-utama"><b>${esc(x.jabatan)}</b><div class="muted">${esc(x.nama)}</div><select data-sinduk="${esc(x.id)}" aria-label="Atasan ${esc(x.jabatan)}">${strOpsi(L,PP,x)}</select></div><span class="str-aksi">${i>0?`<button data-a="smove" data-v="${esc(x.id)}" data-d="-1" aria-label="Naik">↑</button>`:""}${i<dasar.length-1?`<button data-a="smove" data-v="${esc(x.id)}" data-d="1" aria-label="Turun">↓</button>`:""}${st.cf==="s:"+x.id?`<button class="primary" data-a="sdel" data-v="${esc(x.id)}">Ya</button><button data-a="batal">Batal</button>`:`<button data-a="sdelx" data-v="${esc(x.id)}">Hapus</button>`}</span></div>`).join("")+`</div></details>`:"")+
  (u?`<div class="card"><h2>Atur periode</h2><label for="sp">Periode kepengurusan</label><input id="sp" value="${esc(SP.periode)}" maxlength="30" placeholder="Contoh: 2026/2027" autocomplete="off"><button class="primary" data-a="sper">Simpan periode</button></div><div class="card"><h2>Tambah jabatan</h2><label for="sj">Jabatan</label><select id="sj">${jabatanOpsi("Ketua")}</select><label for="sn">Nama</label><input id="sn" maxlength="60" autocomplete="off"><label for="si">Atasan</label><select id="si">${strOpsi(L,PP,null)}</select><p class="err" id="serr" hidden></p><button class="primary" data-a="sadd">Tambah</button></div>`:`<p class="muted" style="margin:14px 4px 0">Hanya BPH yang bisa mengubah struktur.</p>`)}
 const maint=()=>`<div class="lg lgfull"><div class="logo"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff"/></svg></div><h1 class="brand" style="font-size:1.4rem">SEDANG PEMELIHARAAN</h1><p class="muted" style="max-width:320px;margin-bottom:16px">${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}</p><button data-a="out">Keluar</button></div>`;
 const maintCard=()=>isUtama()?`<div class="card"><h2>Mode pemeliharaan</h2><p class="muted" style="margin-bottom:12px">Nyalakan sebelum memperbarui aplikasi. Anggota yang sedang membuka aplikasi langsung melihat pemberitahuan dan tidak bisa masuk sampai dimatikan.</p><label for="mpesan">Pesan untuk anggota</label><input id="mpesan" value="${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}" maxlength="120" autocomplete="off"><button class="${M.on?"":"primary"}" data-a="maint">${M.on?"Matikan pemeliharaan":"Nyalakan pemeliharaan"}</button></div>`:"";
@@ -3696,7 +3715,7 @@ function homeTiles(){const P=st.role==="pengurus",n=pngBaru(),
  G=P?[["Data",[["rekap","rekap","Rekap",0,"nav"],["stat","stat","Statistik",0,"go"],["anggota","anggota","Anggota",0,"nav"]]],
   ["Keanggotaan",[["pdf","pdf","Pendaftar",0,"nav",pd],["pengurus","pengurus","Pengurus",0,"nav",rq],["str","users","Struktur",0,"go"]]],
   ["Kegiatan",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["asp","asp","Aspirasi",0,"go",ab],["piagam","piagam","Piagam",0,"go"],["cari","cari","Cari",0,"go"],["fokus","fokus","Mode fokus",0,"go"]]],
-  ["Lainnya",[["lib","lib","Perpustakaan",0,"nav"],["ttd","sign","Tanda tangan",0,"go"],["reset","reset","Sistem",0,"nav"]]]]
+  ["Lainnya",[["ttd","sign","Tanda tangan",0,"go"],["reset","reset","Sistem",0,"nav"]]]]
  :[["Informasi",[["png","mega","Pengumuman",0,"go",n],["agd","cal","Agenda",0,"go"],["str","users","Struktur",0,"go"]]],
   ["Layanan",[["keg","keg","Kegiatan & piket",0,"go"],["pem","vote","Pemilihan",0,"go"],["kuis","kuis","Kuis & badge",0,"go"],["asp","asp","Aspirasi",0,"go"],["piagam","piagam","Piagam",0,"go"],["cari","cari","Cari",0,"go"],["fokus","fokus","Mode fokus",0,"go"],["ttd","verif","Verifikasi",0,"go"]]]];
  return G.map(g=>`<div class="sec">${g[0]}</div><div class="card tgrp"><div class="tiles${g[1].length===2?" n2":""}">${g[1].map(a=>TILE(a[0],a[1],a[2],a[3],a[4],a[5])).join("")}</div></div>`).join("")}
@@ -4864,7 +4883,7 @@ const A={
   const u=URL.createObjectURL(new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/octet-stream"})),l=document.createElement("a");l.href=u;l.download="pendaftar-pmr-"+today()+".xlsx";l.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},
  pdetail:d=>{st.pdo=st.pdo===d.v?null:d.v;render(false)},
  lib:()=>{st.lib=true;render()},libback:()=>{st.lib=false;render()},
- nav:d=>navGo(d.v),go:d=>menuGo(d.v),
+ nav:d=>navGo(d.v),go:d=>menuGo(d.v),togglex:()=>{st.cf="sesi";render(false)},
  async libtoggle(){try{await setDoc(doc(db,"pengaturan","perpustakaan"),{buka:!P.buka})}catch(e){fail(e)}},
  async giveakses(){const k=($("ak")||{}).value,a=D.anggota.find(x=>x.kode===k);if(!a||!a.uid){st.msg="Pilih anggota yang sudah punya akun login dulu.";return render(false)}try{await setDoc(doc(db,"aksesperpus",a.uid),{kode:a.kode,nama:a.nama,oleh:st.email,waktu:serverTimestamp()});st.msg=a.nama+" diberi akses perpustakaan."}catch(e){return fail(e)}render(false)},
  cabut:d=>{if(!d.v||d.v==="undefined"){st.msg="Data akses tidak valid.";return render(false)}deleteDoc(doc(db,"aksesperpus",d.v)).then(()=>{st.msg="Akses dicabut.";render(false)}).catch(fail)},
@@ -5087,7 +5106,7 @@ menu:()=>menuBuka(),
    st.msg="Pengajuan absen manual terkirim. Tunggu persetujuan pengurus."}
   catch(er){st.msg=er.code==="permission-denied"?"Pengajuan untuk hari ini sudah ada.":"Gagal mengirim ("+em(er)+")."}
   render(false)},
- async toggle(){const t=today();try{if(isOpen()){D.absensi.some(l=>l.tgl===t)?await setDoc(doc(db,"sesi",t),{tgl:t,buka:false}):await deleteDoc(doc(db,"sesi",t))}else await setDoc(doc(db,"sesi",t),{tgl:t,buka:true})}catch(e){fail(e)}},
+ async toggle(){const t=today();st.cf=null;try{if(isOpen()){D.absensi.some(l=>l.tgl===t)?await setDoc(doc(db,"sesi",t),{tgl:t,buka:false}):await deleteDoc(doc(db,"sesi",t))}else await setDoc(doc(db,"sesi",t),{tgl:t,buka:true})}catch(e){fail(e)}},
  async hadir(d){const a=D.anggota.find(x=>x.kode===d.v);try{await catat(a,Math.max(owed(a.kode),KAS),"pengurus")}catch(e){fail(e)}},
  cam:()=>startScan(),
  async idcbuat(){const n=(($("idcnama")||{}).value||"").replace(/[<>"&']/g,"").replace(/\s+/g," ").trim().slice(0,40);if(!n){st.msg="Isi nama Anda terlebih dahulu.";return render(false)}

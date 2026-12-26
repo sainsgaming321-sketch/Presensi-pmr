@@ -40,4 +40,14 @@ ok(!FORM_DIRTY.has('#pin'),'password tidak disimpan');
 formCatat({target:{tagName:'SELECT',id:'x',dataset:{},value:'hilang',options:[{value:'hilang'}]}});
 els['#x']={tagName:'SELECT',id:'x',dataset:{},value:'ada',options:[{value:'ada'}]};
 formPulih();ok(els['#x'].value==='ada','nilai invalid tidak dipaksa');
+
+// audit tester
+ok(html.includes('body.hasnav main{padding-bottom:calc(196px'),'padding bawah SOS/nav');
+ok(html.includes('.pu-banner .pu-tutup{display:grid'),'tombol tutup musiman terlihat');
+ok(html.includes('pu-sos-besar{color:#fff!important'),'SOS mode fokus terlihat');
+ok(!html.includes('["lib","lib","Perpustakaan",0,"nav"]'),'tile Perpustakaan dobel hilang');
+ok((html.match(/rekap-rc/g)||[]).length>=2,'tabel rekap responsif');
+ok(html.includes('tambahan=D.peng.filter'),'struktur gabung pengurus aktif');
+ok(html.includes('data-a="togglex"')&&html.includes('Ya, buka'),'buka absensi konfirmasi');
+ok(!html.includes('class="exi"'),'ikon keluar bukan pintu plus');
 console.log(`uji-2782: ${pass} lolos, ${fail} gagal`);process.exit(fail?1:0);
