@@ -42,5 +42,5 @@ t('versi json',fs.readFileSync('public/version.json','utf8').includes('2.77.1'))
 t('versi sw',fs.readFileSync('public/firebase-messaging-sw.js','utf8').includes('pmr-v2.77.1'));
 const gradle=fs.readFileSync('android/app/build.gradle','utf8');
 t('versi android',gradle.includes('versionCode 293')&&gradle.includes('versionName "2.77.1"'));
-for(const m of ['Nama + PIN','Satukan akun kepengurusan lama','Sertijab / pergantian periode','Pasang jabatan','Copot jabatan','sos_v4','jarakMeter','materiteks','bn-pill','Partikel jatuh musiman'])t('regresi '+m,h.includes(m));
+for(const m of ['Masuk pengembang/akun lama','Kembali ke login nama + PIN','Masuk dengan nama dan PIN','Daftar anggota baru','Satukan akun kepengurusan lama','Sertijab / pergantian periode','Pasang jabatan','Copot jabatan','sos_v4','jarakMeter','materiteks','bn-pill','Partikel jatuh musiman'])t('regresi '+m,h.includes(m));
 console.log(ok+' lolos, '+gagal+' gagal');process.exit(gagal?1:0);

@@ -16,6 +16,9 @@
   akses pengurus terbatas. Slot bernomor dan ketua sekbid hanya boleh
   diisi satu orang pada pasang/ganti jabatan dan sertijab; anggota
   sekbid biasa boleh banyak. Nama pengurus tidak dipasang otomatis.
+- Login disederhanakan: langsung nama + PIN tanpa toggle besar;
+  akses pengembang/akun lama menjadi tautan kecil di bawah dan bisa
+  kembali. Pendaftaran anggota baru tetap jelas bila dibuka.
 - firestore.rules memvalidasi jabatan baru dan tetap menerima jabatan
   lama. Rules perlu diterbitkan ulang agar validasi server hidup.
 

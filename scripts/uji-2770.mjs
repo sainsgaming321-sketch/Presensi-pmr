@@ -43,7 +43,7 @@ t('alumni sekaligus pengurus ditolak',!sertijabRencana(A,P,{'2':'Ketua'},['2'],'
 t('ketua lama alumni dengan ketua baru boleh',sertijabRencana(A,P,{'2':'Ketua'},['1'],'u1','x',[],true).ok);
 t('diri tercopot sesudah ketua baru boleh',sertijabRencana(A,P,{'2':'Ketua'},[],'u1','x',[],false).ok);
 t('owner boleh menjalankan',sertijabRencana(A,P,{'2':'Ketua'},['1'],'owner','owner@example.com',['owner@example.com'],false).ok);
-for(const m of ['Nama + PIN','Pengembang / akun lama','Satu akun untuk anggota dan kepengurusan','Satukan akun kepengurusan lama','Sertijab / pergantian periode','QR berganti otomatis dan bukan alat login','statusAnggota','periodeMulai','migrasi_akun','sertijab','2.77.1'])t('marker '+m,h.includes(m));
+for(const m of ['Masuk dengan nama dan PIN','Masuk pengembang/akun lama','Kembali ke login nama + PIN','Satukan akun kepengurusan lama','Sertijab / pergantian periode','QR berganti otomatis dan bukan alat login','statusAnggota','periodeMulai','migrasi_akun','sertijab','2.77.1'])t('marker '+m,h.includes(m));
 t('tidak ada tambah pengurus email',!h.includes('<h2>Tambah pengurus</h2>'));
 t('login alumni disaring',h.includes('x.uid&&akunAktif(x)&&!x.tanpaAkun'));
 t('scan alumni ditolak',h.includes('QR-nya tidak bisa dipakai absen lagi'));
