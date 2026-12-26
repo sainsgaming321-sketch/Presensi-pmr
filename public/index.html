@@ -1567,7 +1567,7 @@ main{scroll-padding-bottom:calc(280px + env(safe-area-inset-bottom,0px))}
 <script defer src="vendor/qrcode.min.js"></script>
 <script>
 window.__t0=Date.now();try{if(window.Capacitor&&(window.Capacitor.isNativePlatform?window.Capacitor.isNativePlatform():window.Capacitor.platform&&window.Capacitor.platform!=="web"))document.documentElement.classList.add("dalam-app")}catch(e){}
-(function(){var CACHE_APP="pmr-v2.78.4";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
+(function(){var CACHE_APP="pmr-v2.79.0";try{var sw=navigator.serviceWorker,ur=function(x){return(x.active&&x.active.scriptURL)||(x.waiting&&x.waiting.scriptURL)||(x.installing&&x.installing.scriptURL)||""};
 /* Copot hanya service worker lama (sw.js dkk.), simpan firebase-messaging-sw.js. Hapus hanya cache yang bukan cache aplikasi versi sekarang. */
 var bersih=sw?sw.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return ur(x).indexOf("firebase-messaging-sw.js")<0}).map(function(x){return x.unregister()}))}).catch(function(){}):Promise.resolve();
 bersih.then(function(){if(window.caches)return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==CACHE_APP}).map(function(n){return caches.delete(n)}))})}).catch(function(){});
@@ -1644,6 +1644,7 @@ const BPH={ketua:"Ketua",wakil:"Wakil Ketua",bendahara:"Bendahara",sekretaris:"S
 const isBph=r=>Object.prototype.hasOwnProperty.call(BPH,r);
 const roleLabel=r=>isBph(r)?BPH[r]:"Pengurus";
 const akunAng=p=>/^agt\d+(?:v\d+)?@anggota-pmr\.com$/.test(String(p&&p.email||""));
+const akunPinSaya=()=>akunAng({email:st.email});
 const emTampil=p=>akunAng(p)?"Akun anggota"+(p.kodeAnggota?" ("+esc(p.kodeAnggota)+")":""):esc(p.email);
 const myPeng=()=>D.peng.find(x=>x.id===st.uid)||(st.me?D.peng.find(x=>x.kodeAnggota===st.me):null)||null;
 const myRole=()=>{const p=myPeng();return p?p.role:""};
@@ -1660,7 +1661,7 @@ const jabatanTerpakai=(j,peng,kecualiId)=>jabatanUnik(j)&&(peng||[]).find(p=>p.i
 const jabatanLabel=p=>p&&p.jabatan?String(p.jabatan):roleLabel(p&&p.role);
 const roleDariJabatan=j=>jabRole(j);
 const jabatanOpsi=cur=>{const L=JABATAN.includes(cur)||!cur?JABATAN:[cur,...JABATAN];return L.map(j=>`<option value="${esc(j)}"${cur===j?" selected":""}>${esc(j)}${isBph(roleDariJabatan(j))?" (BPH)":""}</option>`).join("")};
-/* Daftar pengurus (2.78.4): gabungan dokumen pengurus + jabatanAktif
+/* Daftar pengurus (2.79.0): gabungan dokumen pengurus + jabatanAktif
    kartu anggota aktif. Orang yang jabatannya hanya tercatat di kartu
    anggota (mis. Rann Ketua) tetap tampil; tidak dobel, alumni/nonaktif
    dan jabatan selesai tidak ikut. */
@@ -1769,7 +1770,7 @@ const bioOf=id=>((D.profil.find(p=>p.id===id)||{}).bio||"");
 const bioH=id=>bioOf(id)?`<div class="muted" style="margin:2px 0 0 42px;white-space:normal;max-width:240px">${esc(bioOf(id))}</div>`:"";
 const pid=()=>st.role==="anggota"?st.me:st.uid;
 function myName(){if(st.role==="anggota")return(D.anggota.find(x=>x.kode===st.me)||{}).nama||"";const p=D.peng.find(x=>x.id===st.uid);return p?p.nama:""}
-const myAv=()=>`<button class="avbtn" data-a="prof" aria-label="Buka profil">${av(myName()||"?",pid(),"hav")}</button>`;
+const myAv=()=>`<span class="avbtn" aria-hidden="true">${av(myName()||"?",pid(),"hav")}</span>`;
 function profilScreen(){const m=st.msg;st.msg="";return `<div class="top" style="align-items:center"><button data-a="profback">← Kembali</button></div>`+(m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+profilCard()+puProfilCard()+puMusimCard()+pvTampilanCard()+amanCard()+(st.idk?idModal():"")}
 function kecil(file,cb){const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const m=Math.min(img.width,img.height),o=Math.min(256,m),cv=document.createElement("canvas");cv.width=cv.height=o;cv.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,o,o);cb(cv.toDataURL("image/jpeg",.8))};img.src=fr.result};fr.readAsDataURL(file)}
 function potongFoto(file,cb){const fr=new FileReader();
@@ -1807,20 +1808,21 @@ function potongFoto(file,cb){const fr=new FileReader();
    o.querySelector("[data-ok]").onclick=()=>{const c=document.createElement("canvas");c.width=c.height=OUT;clamp();paint(c.getContext("2d"),OUT/V);const d=c.toDataURL("image/jpeg",.85);tutup();cb(d)};
    document.body.appendChild(o);o.querySelector("[data-ok]").focus()};
   img.src=fr.result};fr.readAsDataURL(file)}
-function amanCard(){const a=st.role==="anggota",kt=a?"PIN":"kata sandi",blokir=st.role==="pengurus"&&(isOwner()||isBph(myRole())||!!st.me),
+function amanCard(){const a=akunPinSaya(),kt=a?"PIN":"kata sandi",jabSaya=st.me?((D.anggota.find(x=>x.kode===st.me)||{}).jabatanAktif||""):"",blokir=isOwner()||!!jabSaya||(!a&&isBph(myRole())),
  inp=(id,lb,ac)=>`<label for="${id}">${lb}</label><input id="${id}" type="password" ${a?'inputmode="numeric" maxlength="6" ':''}autocomplete="${ac}">`;
  return `<div class="card"><h2>Keamanan akun</h2>${inp("pwl",(a?"PIN":"Kata sandi")+" sekarang","current-password")}${inp("pwb",a?"PIN baru (6 angka)":"Kata sandi baru (minimal 6 karakter)","new-password")}${inp("pwc","Ulangi "+kt+" baru","new-password")}<p class="err" id="amerr" role="alert" hidden></p><button class="primary" data-a="gantipw">Ganti ${kt}</button></div>
- <div class="card"><h2>Hapus akun</h2>${blokir?`<p class="muted">${st.me&&!isOwner()?"Akun ini juga akun anggota. Minta ketua mengembalikan Anda menjadi anggota biasa dulu, lalu hapus akun dari menu Profil.":"Akun BPH dan pengembang tidak bisa dihapus dari sini. Serahkan jabatan ke ketua, atau hubungi pengembang."}</p>`
+ <div class="card"><h2>Hapus akun</h2>${blokir?`<p class="muted">${isOwner()?"Akun pengembang tidak bisa dihapus dari aplikasi.":jabSaya?"Anda sedang menjabat "+esc(jabSaya)+". Serahkan jabatan itu ke pengganti dulu (menu Pengurus), sesudah jadi anggota biasa akun bisa dihapus dari sini.":"Akun BPH lama tidak bisa dihapus dari sini. Serahkan jabatan ke ketua, atau hubungi pengembang."}</p>`
  :st.hapus?`<p>Akun Anda akan dihapus dan Anda keluar dari aplikasi. Yang ikut terhapus: login, foto dan bio${a?", nomor WhatsApp, dan kunci kartu QR":", dan tanda tangan digital"}. ${a?"Catatan kehadiran dan kas tetap disimpan untuk pembukuan organisasi tanpa akun, dan bisa dihapus penuh atas permintaan Anda. ":""}Tindakan ini tidak bisa dibatalkan.</p><label for="hpw">Masukkan ${kt} untuk melanjutkan</label><input id="hpw" type="password" ${a?'inputmode="numeric" maxlength="6" ':''}autocomplete="current-password"><p class="err" id="hperr" role="alert" hidden></p><button class="primary" data-a="hapusakun">Ya, hapus akun saya</button> <button data-a="hapusbatal">Batal</button>`
  :`<p class="muted" style="margin-bottom:10px">Menghapus akun mengeluarkan Anda dan menghapus data pribadi Anda dari aplikasi.</p><button data-a="hapusmulai">Hapus akun saya</button>`} <p class="muted" style="margin-top:10px"><a href="hapus-data.html" target="_blank" rel="noopener">Tidak bisa masuk? Minta penghapusan lewat halaman web</a></p></div>`}
 function profilCard(){const pr=D.profil.find(p=>p.id===pid())||{},n=myName();
- return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${st.role==="anggota"?esc(st.me):OWNER.includes(st.email)?"Pengembang":roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
+ return `<div class="card"><h2>Profil</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${av(n||"?",pid(),"big-av")}<div><p class="muted" style="margin-bottom:6px">${OWNER.includes(st.email)?"Pengembang":st.me?esc(((D.anggota.find(x=>x.kode===st.me)||{}).jabatanAktif||"Anggota")+" · "+st.me):roleLabel(myRole())}</p><button data-a="pfotobtn">Ganti foto</button> <button data-a="idbuka" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:.88rem"><span style="width:18px;height:18px;display:inline-block">${IC.idk}</span>Kartu ID</button>${pr.foto?` <button data-a="pfotohapus">Hapus</button>`:""}<input type="file" id="pfoto" accept="image/*" hidden></div></div>
+ ${(()=>{const a=D.anggota.find(x=>x.kode===st.me);return a?`<p class="muted" style="margin-bottom:12px">${esc(a.jabatanAktif||"Anggota")} · Kode ${esc(a.kode)}${a.kelas?" · Kelas "+esc(a.kelas):""}${a.angkatan?" · Angkatan "+esc(a.angkatan):""}</p>`:""})()}
  <label for="pnama">Nama</label><input id="pnama" value="${esc(n)}" maxlength="40" autocomplete="off"><label for="pbio">Bio</label><textarea id="pbio" maxlength="120" rows="3" placeholder="Ceritakan singkat tentang Anda">${esc(pr.bio||"")}</textarea><button class="primary" data-a="simpanprof">Simpan profil</button></div>`}
 const temaNow=()=>{try{const t=localStorage.getItem("pmr_tema");return t==="light"||t==="dark"?t:""}catch(e){return ""}};
 const temaEfektif=()=>temaNow()||(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const temaPill=()=>{const gelap=temaEfektif()==="dark";return `<button type="button" id="theme-toggle" class="tema-pill" data-gelap="${gelap}" aria-pressed="${gelap}" aria-label="${gelap?"Ganti ke tema terang":"Ganti ke tema gelap"}" title="${gelap?"Tema gelap":"Tema terang"}"><span class="tema-knob" aria-hidden="true"></span><svg class="tema-ic tema-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><svg class="tema-ic tema-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7.2 7.2 0 1 0 10.6 10.6z"/></svg><span class="tema-star" style="left:16px;top:9px" aria-hidden="true">✦</span><span class="tema-star" style="left:34px;top:30px;font-size:7px" aria-hidden="true">✦</span><span class="tema-star" style="left:46px;top:12px;font-size:7px" aria-hidden="true">✦</span></button>`};
 const temaStatus=()=>{const t=temaNow();return (temaEfektif()==="dark"?"Mode gelap":"Mode terang")+(t?"":" · mengikuti HP")};
-const VERSI="2.78.4",PEMBUAT="Rannsky";
+const VERSI="2.79.0",PEMBUAT="Rannsky";
 let st={idk:false,pemId:"",pemFrom:"",pemform:false,cd:null,pjud:"Pemilihan Ketua dan Wakil Ketua PMR",pmsg:"",abm:"",about:false,izd:{},izm:"",izok:false,hasil:"",prof:false,role:null,me:null,uid:null,tab:"home",err:"",msg:"",cf:null,mode:"anggota",sel:"",busy:false,tt:"masuk",dirty:false};
 let M={on:false,pesan:""};
 let authReady=false,splashGone=false;
@@ -2744,10 +2746,10 @@ function pendScreen(){const V=st.av||{},q=st.preq,b=st.pbusy,
  return `<div class="lg"><div class="logo"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff"/></svg></div><h1 class="brand">PRESENSI PMR</h1><div class="card"><h2>Menunggu persetujuan</h2>${isi}${st.pend?`<p class="err">${esc(st.pend)}</p>`:""}<button class="primary" data-a="cekpend" style="width:100%;padding:12px">Periksa status</button><button data-a="out" style="width:100%;margin-top:10px">Keluar</button></div></div>`}
 async function pendMuat(){try{const x=await getDoc(doc(db,"aktivasi",st.uid));st.preq=x.exists()?x.data():null}catch(e){st.preq=null}if(st.role==="menunggu")render(false)}
 function aktCard(){const u=isUtama(),L=[...D.akt].sort((a,b)=>((b.waktu&&b.waktu.seconds)||0)-((a.waktu&&a.waktu.seconds)||0)),n=L.filter(x=>x.status==="baru").length;
- return `<div class="card"><h2>Aktivasi akun${n?" ("+n+" baru)":""}</h2><p style="margin-bottom:12px">${AK.buka?"Dibuka. Anggota lama dan pengurus bisa mengajukan akun lewat tombol Aktifkan akun di halaman login.":"Ditutup. Tombol Aktifkan akun di halaman login tidak tampil."}</p>${u?`<button class="${AK.buka?"":"primary"}" data-a="aktbuka">${AK.buka?"Tutup aktivasi":"Buka aktivasi"}</button>`:`<p class="muted">Hanya BPH yang bisa membuka atau menutup aktivasi.</p>`}
- ${L.length?`<div class="wrap" style="margin-top:12px"><table class="rc aktivasi-rc"><thead><tr><th>Jenis</th><th>Nama</th><th>Keterangan</th><th>Status</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td data-label="Jenis">${x.jenis==="pengurus"?"Pengurus":"Anggota lama"}</td><td class="nm"><b>${esc(x.nama)}</b></td><td class="full" data-label="Keterangan">${x.jenis==="pengurus"?esc((x.jabatan||"")+" · "+(x.email||"")):`Bergabung ${esc(x.bulan||"-")} · <a href="${esc(waLink(x.telepon||""))}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${esc(x.telepon||"")}</a>`}</td><td data-label="Status">${esc(x.status==="diterima"?"Diterima"+(x.kode?" ("+x.kode+")":""):x.status==="ditolak"?"Ditolak":"Baru")}</td><td class="act">${x.status==="baru"?`<button class="primary" data-a="aktsetuju" data-v="${esc(x.id)}"${st.busy||(x.jenis==="pengurus"&&!isOwner())?" disabled":""}>${x.jenis==="pengurus"?"Setujui":"Aktifkan"}</button> <button data-a="akttolak" data-v="${esc(x.id)}">Tolak</button> `:""}${st.cf==="k:"+x.id?`<button class="primary" data-a="akthapus" data-v="${esc(x.id)}">Ya, hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="akthapusx" data-v="${esc(x.id)}">Hapus</button>`}</td></tr>`).join("")}</tbody></table></div>${L.some(x=>x.jenis==="pengurus"&&x.status==="baru")&&!isOwner()?`<p class="muted" style="margin-top:8px">Pengajuan pengurus hanya bisa disetujui oleh pengembang.</p>`:""}`:`<p class="muted" style="margin-top:12px">Belum ada pengajuan aktivasi.</p>`}</div>`}
+ return `<div class="card"><h2>Anggota lama belum punya PIN${n?" ("+n+" baru)":""}</h2><p style="margin-bottom:12px">${AK.buka?"Dibuka. Anggota lama yang belum punya akun PIN mengajukan lewat halaman login; sesudah disetujui ia masuk dengan nama + PIN yang sama untuk anggota maupun jabatan. Ini bukan pendaftaran anggota baru.":"Ditutup. Pengajuan PIN anggota lama di halaman login tidak tampil."}</p>${u?`<button class="${AK.buka?"":"primary"}" data-a="aktbuka">${AK.buka?"Tutup pengajuan PIN":"Buka pengajuan PIN"}</button>`:`<p class="muted">Hanya BPH yang bisa membuka atau menutup pengajuan PIN.</p>`}
+ ${L.length?`<div class="wrap" style="margin-top:12px"><table class="rc aktivasi-rc"><thead><tr><th>Jenis</th><th>Nama</th><th>Keterangan</th><th>Status</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td data-label="Jenis">${x.jenis==="pengurus"?"Pengurus lama (email)":"Anggota lama"}</td><td class="nm"><b>${esc(x.nama)}</b></td><td class="full" data-label="Keterangan">${x.jenis==="pengurus"?esc((x.jabatan||"")+" · "+(x.email||"")):`Bergabung ${esc(x.bulan||"-")} · <a href="${esc(waLink(x.telepon||""))}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${esc(x.telepon||"")}</a>`}</td><td data-label="Status">${esc(x.status==="diterima"?"Diterima"+(x.kode?" ("+x.kode+")":""):x.status==="ditolak"?"Ditolak":"Baru")}</td><td class="act">${x.status==="baru"?`<button class="primary" data-a="aktsetuju" data-v="${esc(x.id)}"${st.busy||(x.jenis==="pengurus"&&!isOwner())?" disabled":""}>${x.jenis==="pengurus"?"Setujui":"Aktifkan"}</button> <button data-a="akttolak" data-v="${esc(x.id)}">Tolak</button> `:""}${st.cf==="k:"+x.id?`<button class="primary" data-a="akthapus" data-v="${esc(x.id)}">Ya, hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="akthapusx" data-v="${esc(x.id)}">Hapus</button>`}</td></tr>`).join("")}</tbody></table></div>${L.some(x=>x.jenis==="pengurus"&&x.status==="baru")&&!isOwner()?`<p class="muted" style="margin-top:8px">Pengajuan pengurus hanya bisa disetujui oleh pengembang.</p>`:""}`:`<p class="muted" style="margin-top:12px">Belum ada pengajuan PIN anggota lama.</p>`}</div>`}
 function pdfTab(){const u=isUtama(),F=st.pf||"semua",cnt=x=>D.pdf.filter(p=>p.status===x).length,L=[...D.pdf].sort((a,b)=>((b.waktu&&b.waktu.seconds)||0)-((a.waktu&&a.waktu.seconds)||0)).filter(p=>F==="semua"||p.status===F);
- return aktCard()+`<div class="card"><h2>Pendaftaran anggota baru</h2><p style="margin-bottom:12px">${PD.buka?"Dibuka. Calon anggota bisa mendaftar lewat tombol di halaman login.":"Ditutup. Tombol pendaftaran di halaman login tidak tampil."}</p>${u?`<button class="${PD.buka?"":"primary"}" data-a="pdtoggle">${PD.buka?"Tutup pendaftaran":"Buka pendaftaran"}</button>`:`<p class="muted">Hanya BPH yang bisa membuka atau menutup pendaftaran.</p>`}</div>
+ return aktCard()+`<div class="card"><h2>Pendaftaran anggota baru</h2><p style="margin-bottom:12px">${PD.buka?"Dibuka. Calon anggota yang belum pernah terdaftar mendaftar lewat halaman login. Sesudah diterima ia mendapat satu akun nama + PIN; jabatan dipasang terpisah oleh kepengurusan.":"Ditutup. Tombol pendaftaran di halaman login tidak tampil."}</p>${u?`<button class="${PD.buka?"":"primary"}" data-a="pdtoggle">${PD.buka?"Tutup pendaftaran":"Buka pendaftaran"}</button>`:`<p class="muted">Hanya BPH yang bisa membuka atau menutup pendaftaran.</p>`}</div>
  <div class="card"><div class="stats"><div class="stat"><b>${D.pdf.length}</b><span class="muted">Total</span></div><div class="stat"><b>${cnt("baru")}</b><span class="muted">Baru</span></div><div class="stat"><b>${cnt("diterima")}</b><span class="muted">Diterima</span></div></div></div>
  <div class="card"><div class="pd-head" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><h2 style="margin:0">Data pendaftar</h2><div class="pd-tools" style="display:flex;gap:8px;align-items:center"><select id="pfl" class="ksel" aria-label="Filter status">${["semua","baru","dihubungi","diterima","ditolak"].map(x=>`<option value="${x}"${x===F?" selected":""}>${x[0].toUpperCase()+x.slice(1)}</option>`).join("")}</select><button data-a="expdf">Ekspor Excel</button></div></div>
  ${L.length?`<div class="wrap"><table class="rc pendaftar-rc"><thead><tr><th>Tanggal</th><th>Nama</th><th>JK / Umur</th><th>Telepon</th><th>Asal daerah</th><th>Asal SMP</th><th>Status</th><th></th></tr></thead><tbody>${L.map(p=>`<tr><td data-label="Tanggal">${tgP(p)?fmtD(tgP(p)):"-"}</td><td class="nm"><b>${esc(p.nama)}</b></td><td data-label="JK / Umur">${esc(((p.jk||"")[0]||"-")+(p.umur?" / "+p.umur:""))}</td><td data-label="Telepon"><a href="${esc(waLink(p.telepon))}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${esc(p.telepon)}</a></td><td data-label="Asal daerah">${esc(p.daerah)}</td><td data-label="Asal SMP">${esc(p.smp)}</td><td data-label="Status"><select class="ksel" data-pst="${esc(p.id)}" aria-label="Status ${esc(p.nama)}">${["baru","dihubungi","diterima","ditolak"].map(x=>`<option value="${x}"${x===p.status?" selected":""}>${x[0].toUpperCase()+x.slice(1)}</option>`).join("")}</select></td><td class="act"><button data-a="pdetail" data-v="${esc(p.id)}">${st.pdo===p.id?"Tutup":"Detail"}</button> ${p.kode?`<span class="muted">${esc(p.kode)}</span> `:(p.status==="ditolak"?"":`<button data-a="jadi" data-v="${esc(p.id)}"${st.busy?" disabled":""}>Jadikan anggota</button> `)}${st.cf==="p:"+p.id?`<button class="primary" data-a="pdhapus" data-v="${esc(p.id)}">Ya, hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="pdhapusx" data-v="${esc(p.id)}">Hapus</button>`}</td></tr>${st.pdo===p.id?`<tr><td class="detail" colspan="8" style="white-space:normal;background:var(--bg)">${pdDet(p)}</td></tr>`:""}`).join("")}</tbody></table></div>`:`<p class="muted">Belum ada pendaftar${F==="semua"?"":" dengan status ini"}.</p>`}</div>`}
@@ -3292,7 +3294,8 @@ addEventListener("popstate",()=>{if(navSkip>0){navSkip--;return}if(navD>0)navD--
 new MutationObserver(()=>{try{navSync()}catch(e){}}).observe(document.body,{childList:true});
 function fiturView(){const pg=st.role==="pengurus",F=[
  ["presensi","Presensi & absensi lokasi","Absen saat sesi dibuka; bila diaktifkan pengurus, absen hanya diterima di dalam radius lokasi sekolah, dengan jalur absen manual bila GPS bermasalah."],
- ["scan","Scan QR","Pindai kode QR sesi untuk absen dengan cepat."],
+ ["scan","Scan QR","Pindai QR anggota yang berganti berkala untuk mencatat kehadiran; QR bukan alat login."],
+ ["user","Satu akun PIN","Anggota dan kepengurusan masuk dengan nama + PIN yang sama; jabatan adalah status akun. Email hanya untuk pengembang dan pemulihan akun lama."],
  pg?["clock","Rekap","Lihat rekap kehadiran dan ekspor ke PDF."]:["clock","Riwayat","Lihat riwayat kehadiran kamu."],
  ["kas","Kas","Catat dan pantau pemasukan dan pengeluaran kas."],
  ["mega","Pengumuman","Info terbaru dari pengurus, bisa disematkan."],
@@ -3694,13 +3697,13 @@ function strView(){const u=isUtama(),dasar=[...D.str].sort((a,b)=>(a.urut||0)-(b
  (u?`<div class="card"><h2>Atur periode</h2><label for="sp">Periode kepengurusan</label><input id="sp" value="${esc(SP.periode)}" maxlength="30" placeholder="Contoh: 2026/2027" autocomplete="off"><button class="primary" data-a="sper">Simpan periode</button></div><div class="card"><h2>Tambah jabatan</h2><label for="sj">Jabatan</label><select id="sj">${jabatanOpsi("Ketua")}</select><label for="sn">Nama</label><input id="sn" maxlength="60" autocomplete="off"><label for="si">Atasan</label><select id="si">${strOpsi(L,PP,null)}</select><p class="err" id="serr" hidden></p><button class="primary" data-a="sadd">Tambah</button></div>`:`<p class="muted" style="margin:14px 4px 0">Hanya BPH yang bisa mengubah struktur.</p>`)}
 const maint=()=>`<div class="lg lgfull"><div class="logo"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff"/></svg></div><h1 class="brand" style="font-size:1.4rem">SEDANG PEMELIHARAAN</h1><p class="muted" style="max-width:320px;margin-bottom:16px">${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}</p><button data-a="out">Keluar</button></div>`;
 const maintCard=()=>isUtama()?`<div class="card"><h2>Mode pemeliharaan</h2><p class="muted" style="margin-bottom:12px">Nyalakan sebelum memperbarui aplikasi. Anggota yang sedang membuka aplikasi langsung melihat pemberitahuan dan tidak bisa masuk sampai dimatikan.</p><label for="mpesan">Pesan untuk anggota</label><input id="mpesan" value="${esc(M.pesan||"Aplikasi sedang diperbarui. Coba lagi beberapa menit lagi.")}" maxlength="120" autocomplete="off"><button class="${M.on?"":"primary"}" data-a="maint">${M.on?"Matikan pemeliharaan":"Nyalakan pemeliharaan"}</button></div>`:"";
-const jejak=(aksi,ket)=>{try{if(st.role!=="pengurus"||!st.email)return;_addDoc(collection(db,"jejak"),{waktu:serverTimestamp(),oleh:st.email,aksi:String(aksi).slice(0,30),ket:String(ket).slice(0,200)}).catch(()=>{})}catch(_){}};
+const jejak=(aksi,ket)=>{try{if(st.role!=="pengurus"||!st.email)return;_addDoc(collection(db,"jejak"),{waktu:serverTimestamp(),oleh:(myName()||"Pengguna")+" ("+myJab()+")",aksi:String(aksi).slice(0,30),ket:String(ket).slice(0,200)}).catch(()=>{})}catch(_){}};
 const JL={tambah_kas:"Tambah kas",hapus_kas:"Hapus kas",ubah_absensi:"Ubah absensi",reset:"Reset data",buat_kuis:"Buat kuis",hapus_kuis:"Hapus kuis",buat_kegiatan:"Buat kegiatan",hapus_kegiatan:"Hapus kegiatan",buat_piket:"Tambah piket UKS",hapus_piket:"Hapus piket UKS",tindak_aspirasi:"Tindak aspirasi",balas_aspirasi:"Balas aspirasi",hapus_aspirasi:"Hapus aspirasi",terbit_piagam:"Terbitkan piagam",cabut_piagam:"Cabut piagam",aktifkan_piagam:"Aktifkan piagam",hapus_piagam:"Hapus piagam",pasang_jabatan:"Pasang jabatan",ganti_jabatan:"Ganti jabatan",copot_jabatan:"Copot jabatan",migrasi_akun:"Satukan akun",sertijab:"Sertijab"};
-const jejakCard=()=>isUtama()?`<div class="card"><h2>Jejak perubahan</h2><p class="muted" style="margin-bottom:10px">100 catatan terakhir tentang kas, absensi manual, dan reset data. Catatan tidak bisa diubah atau dihapus.</p>${D.jejak.length?`<div class="wrap"><table class="fit"><thead><tr><th>Waktu</th><th>Oleh</th><th>Perubahan</th></tr></thead><tbody>${D.jejak.map(j=>`<tr><td>${esc(tWk(j.waktu))}</td><td>${esc(j.oleh)}</td><td><b>${esc(JL[j.aksi]||j.aksi)}</b><div class="muted">${esc(j.ket)}</div></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Belum ada catatan.</p>`}</div>`:"";
+const jejakCard=()=>isUtama()?`<div class="card"><h2>Jejak perubahan</h2><p class="muted" style="margin-bottom:10px">100 catatan terakhir tentang kas, absensi manual, dan reset data. Catatan tidak bisa diubah atau dihapus.</p>${D.jejak.length?`<div class="wrap"><table class="fit"><thead><tr><th>Waktu</th><th>Oleh</th><th>Perubahan</th></tr></thead><tbody>${D.jejak.map(j=>`<tr><td>${esc(tWk(j.waktu))}</td><td>${esc(/@/.test(j.oleh||"")?((D.peng.find(x=>String(x.email||"").toLowerCase()===String(j.oleh).toLowerCase())||{}).nama||"Pengguna lama"):j.oleh)}</td><td><b>${esc(JL[j.aksi]||j.aksi)}</b><div class="muted">${esc(j.ket)}</div></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Belum ada catatan.</p>`}</div>`:"";
 const cadangan=k=>{const t=today(),B={tgl:t,jenis:k};if(k==="hari"){B.absensi=D.absensi.filter(l=>l.tgl===t)}else{if(k==="absen"||k==="semua"){B.absensi=D.absensi;B.sesi=D.sesi;B.izin=D.izin}if(k==="kas"||k==="semua")B.transaksi=D.tx;if(k==="anggota"||k==="semua")B.anggota=D.anggota.map(({wa,...r})=>r)}
  const u=URL.createObjectURL(new Blob([JSON.stringify(B,null,1)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="cadangan-pmr-"+k+"-"+t+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 const RESETS=[["hari","Absensi hari ini","Menghapus absensi dan kas yang tercatat hari ini, lalu menutup absensi. Cocok untuk mengulang atau memperbaiki kesalahan hari ini."],["absen","Semua absensi","Menghapus seluruh riwayat absensi, pertemuan, pengajuan izin, dan tunggakan anggota."],["kas","Transaksi kas","Menghapus semua pemasukan dan pengeluaran yang dicatat manual. Kas dari absensi tidak ikut terhapus."],["anggota","Daftar anggota","Menghapus semua anggota dari daftar. Riwayat absensi tetap ada."],["semua","Semua data","Menghapus semuanya: absensi, pertemuan, pengajuan izin, tunggakan, transaksi kas, dan daftar anggota."]];
-function resetTab(){return maintCard()+kontakCard()+jejakCard()+`<div class="card"><h2>Reset data</h2><p class="muted">Data tersimpan di database bersama. Yang sudah dihapus tidak bisa dikembalikan.</p></div>`+RESETS.map(([k,t,d])=>`<div class="card"><h2>${t}</h2><p class="muted" style="margin-bottom:12px">${d}</p>${st.cf==="r:"+k?`<p class="muted" style="margin-bottom:8px">Cadangan data (berkas JSON) diunduh otomatis sebelum menghapus. Ketik <b>HAPUS</b> untuk melanjutkan.</p><input id="rcf" aria-label="Ketik HAPUS untuk konfirmasi" autocomplete="off" autocapitalize="characters" placeholder="Ketik HAPUS"><button class="primary" data-a="rsy" data-v="${k}">Unduh cadangan lalu hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="rsx" data-v="${k}">Reset</button>`}</div>`).join("")}
+function resetTab(){return maintCard()+kontakCard()+jejakCard()+(!isOwner()?`<div class="card"><h2>Reset data</h2><p class="muted">Reset data besar hanya bisa dilakukan pengembang.</p></div>`: `<div class="card"><h2>Reset data</h2><p class="muted">Data tersimpan di database bersama. Yang sudah dihapus tidak bisa dikembalikan.</p></div>`+RESETS.map(([k,t,d])=>`<div class="card"><h2>${t}</h2><p class="muted" style="margin-bottom:12px">${d}</p>${st.cf==="r:"+k?`<p class="muted" style="margin-bottom:8px">Cadangan data (berkas JSON) diunduh otomatis sebelum menghapus. Ketik <b>HAPUS</b> untuk melanjutkan.</p><input id="rcf" aria-label="Ketik HAPUS untuk konfirmasi" autocomplete="off" autocapitalize="characters" placeholder="Ketik HAPUS"><button class="primary" data-a="rsy" data-v="${k}">Unduh cadangan lalu hapus</button> <button data-a="batal">Batal</button>`:`<button data-a="rsx" data-v="${k}">Reset</button>`}</div>`).join(""))}
 function pengurus(){const T=[["presensi","Presensi"+(D.izin.some(x=>x.status==="menunggu")?" ("+D.izin.filter(x=>x.status==="menunggu").length+")":"")],["scan","Scan QR"],["rekap","Rekap"],["kas","Kas"],["anggota","Anggota"],["pdf","Pendaftar"+((n=>n?" ("+n+")":"")(D.pdf.filter(p=>p.status==="baru").length+D.akt.filter(p=>p.status==="baru").length))],["pengurus","Pengurus"+(isOwner()&&D.req.length?" ("+D.req.length+")":"")],["lib","Perpustakaan"],["reset","Sistem"]],m=st.msg;st.msg="";
  return head()+`<div class="tabwrap${HIDE_TABS.includes(st.tab)?" stk":""}${HIDE_TABS.includes(st.tab)&&st.tabHide?" gone":""}" id="tabwrap"><div class="tabs" id="tabs" role="tablist">${T.map(([k,v])=>`<button role="tab" aria-selected="${st.tab===k}" data-a="tab" data-v="${k}">${IC[k]||""}<span>${v}</span></button>`).join("")}</div></div><button class="tabarrow" id="tabarrow" data-a="tabshow" aria-label="Tampilkan menu"${HIDE_TABS.includes(st.tab)&&st.tabHide?"":" hidden"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Menu</button>`+
  (m?`<div class="card"><div class="ok" style="margin:0">${esc(m)}</div></div>`:"")+(M.on?`<div class="card"><div class="ok" style="margin:0;background:var(--warn-soft);border-color:var(--warn)">Mode pemeliharaan aktif. Anggota tidak bisa masuk.</div></div>`:"")+(skelAktif()?skelHal():(st.tab==="presensi"||st.tab==="scan"?sessCard():"")+({presensi,scan,rekap,kas,anggota:anggotaTab,reset:resetTab,pengurus:pengurusTab,lib:libTab,pdf:pdfTab,home:homeTab}[st.tab])())}
@@ -3853,6 +3856,7 @@ function puProfilData(inp){
   hadir:Math.max(0,+r.hadir||0),n:Math.max(0,+r.n||0),
   badge:(o.badge||[]).map(b=>String((b&&b.nama)||b||"")).filter(Boolean).slice(0,6),
   piagam:(o.piagam||[]).map(p=>({judul:String((p&&p.judul)||"Piagam"),tgl:String((p&&p.tgl)||"")})).slice(0,5),
+  kegiatan:Math.max(0,+o.kegiatan||0),piagamTotal:Math.max(0,+o.piagamTotal||(o.piagam||[]).length),
   riwayat:(r.rows||[]).slice(0,5).map(x=>({tgl:String(x.tgl||""),v:String(x.v||"")}))
  };
 }
@@ -3962,16 +3966,18 @@ function puMusimCard(){
  <button class="primary" data-a="pumusimsimpan">Simpan tema musiman</button></div>`;
 }
 function puProfilSaya(){
- const ang=st.role==="anggota";
- const b=ang?berandaHitung({kode:st.me,uid:st.uid,hariIni:today(),gabung:joinOf(st.me),sesi:D.sesi,absensi:D.absensi,agenda:[],izin:[]}):null;
+ const ang=st.role==="anggota",kode=st.me||"";
+ const b=kode?berandaHitung({kode,uid:st.uid,hariIni:today(),gabung:joinOf(kode),sesi:D.sesi,absensi:D.absensi,agenda:[],izin:[]}):null;
+ const pg=kode?piagamSaya(D.piagam,kode):[];
  return puProfilData({
   nama:myName()||"Pengguna",
   peran:ang?"Anggota PMR Delta · SMAN 8 Kabupaten Tangerang":myJab()+" · PMR Delta",
-  kode:ang?st.me:"",
+  kode,
   streak:b?b.streak:0,
-  ringkasan:ang?ringkas(st.me):{p:0,hadir:0,n:0,rows:[]},
-  badge:ang?kuisBadgeSaya():[],
-  piagam:ang?piagamSaya(D.piagam,st.me):[]
+  ringkasan:kode?ringkas(kode):{p:0,hadir:0,n:0,rows:[]},
+  badge:kode?kuisBadgeSaya():[],
+  piagam:pg,piagamTotal:pg.length,
+  kegiatan:(D.rsvp||[]).filter(x=>x&&x.uid===st.uid&&x.status==="ikut").length
  });
 }
 function puProfilCard(){
@@ -3981,7 +3987,7 @@ function puProfilCard(){
  <div class="pu-profil-stat">
   <div class="stat"><b>${d.persen}%</b><span class="muted">Kehadiran</span></div>
   <div class="stat"><b>${d.hadir}/${d.n}</b><span class="muted">Hadir</span></div>
-  <div class="stat"><b>${d.piagam.length}</b><span class="muted">Piagam</span></div></div>
+  <div class="stat"><b>${d.kegiatan}</b><span class="muted">Kegiatan diikuti</span></div><div class="stat"><b>${d.piagamTotal}</b><span class="muted">Piagam</span></div></div>
  ${d.badge.length?`<p style="margin:0 0 10px"><b>Badge:</b><br>${d.badge.map(x=>`<span class="rg-s rg-b">${esc(x)}</span>`).join("")}</p>`:`<p class="muted">Badge akan muncul setelah kuis dan kehadiran beruntun.</p>`}
  ${d.piagam.length?`<p style="margin:0 0 6px"><b>Piagam terakhir:</b></p><ul class="pu-riwayat">${d.piagam.map(p=>`<li><span>${esc(p.judul)}</span><span class="muted">${p.tgl?fmtD(p.tgl):""}</span></li>`).join("")}</ul>`:""}
  ${d.riwayat.length?`<p style="margin:12px 0 6px"><b>Riwayat terakhir:</b></p><ul class="pu-riwayat">${d.riwayat.map(x=>`<li><span>${x.tgl?fmtD(x.tgl):"-"}</span>${pill(x.v)}</li>`).join("")}</ul>`:""}
@@ -4838,17 +4844,6 @@ const A={
     try{const rf=await addDoc(collection(db,"aktivasi"),{jenis:"anggota",nama,telepon:tl,bulan:bl,kelas:b(g("akkelas")).slice(0,20),angkatan:(g("akangkatan").trim()||angkatanDariKelas(g("akkelas"))),status:"baru",waktu:serverTimestamp()});pushDaftar("aktivasi",rf.id);st.aok="anggota";st.av={}}
     catch(e){er=e.code==="permission-denied"?"Aktivasi sedang ditutup atau belum aktif. Hubungi kepengurusan.":"Gagal mengirim ("+em(e)+"). Coba lagi."}
     st.busy=false}}
-  else{const e=g("ake").trim().toLowerCase(),pw=g("akp"),jb=b(g("ajb")).slice(0,40);
-   if(!JAB.includes(jb))er="Pilih jabatan Anda saat ini.";
-   else if(waNorm(g("akt")).replace(/\D/g,"").length<9)er="Isi nomor WhatsApp yang benar (minimal 9 angka).";
-   else if(!/^\S+@\S+\.\S+$/.test(e))er="Isi email yang benar.";
-   else if(/^agt\d+(v\d+)?@anggota-pmr\.com$/.test(e))er="Email itu tidak boleh dipakai.";
-   else if(pw.length<6)er="Kata sandi minimal 6 karakter.";
-   if(!er){st.busy=true;st.aerr="";render(false);
-    try{let uid;try{uid=(await createUserWithEmailAndPassword(auth,e,pw)).user.uid}catch(x){if(x.code!=="auth/email-already-in-use")throw x;uid=(await signInWithEmailAndPassword(auth,e,pw)).user.uid}
-     await setDoc(doc(db,"aktivasi",uid),{jenis:"pengurus",nama,email:e,jabatan:jb,telepon:waNorm(g("akt")),status:"baru",waktu:serverTimestamp()});pushDaftar("aktivasi",uid);st.aok="pengurus";st.av={}}
-    catch(x){er=(x.code==="auth/invalid-credential"||x.code==="auth/wrong-password")?"Email itu sudah terdaftar dengan kata sandi lain. Coba login, atau minta reset kata sandi.":x.code==="permission-denied"?"Aktivasi sedang ditutup atau belum aktif. Hubungi pengembang.":"Gagal mengirim ("+em(x)+"). Coba lagi.";try{await signOut(auth)}catch(_){}}
-    st.busy=false}}
   st.aerr=er;render(false)},
  async cekpend(){try{const x=await getDoc(doc(db,"pengurus",st.uid));if(x.exists())return location.reload();st.pend="Belum disetujui. Coba lagi nanti atau hubungi pengembang."}catch(e){st.pend="Gagal memeriksa ("+em(e)+")."}await pendMuat();render(false)},
  async kirimpend(){if(st.pbusy)return;const g=id=>(($(id)||{}).value||""),b=x=>x.replace(/[<>"&']/g,"").replace(/\s+/g," ").trim(),nama=b(g("pnm")).slice(0,60),jb=b(g("pjb")).slice(0,40);
@@ -4861,7 +4856,7 @@ const A={
   st.pbusy=false;render(false)},
  async aktbuka(){try{await setDoc(doc(db,"pengaturan","aktivasi"),{buka:!AK.buka})}catch(e){fail(e)}},
  async aktsetuju(d){const r=D.akt.find(x=>x.id===d.v);if(!r||st.busy||r.status!=="baru")return;
-  if(r.jenis==="pengurus"){if(!isOwner()){st.msg="Hanya pengembang yang bisa menyetujui pengurus.";return render(false)}
+  if(r.jenis==="pengurus"){st.msg="Pengajuan pengurus email lama tidak dibuatkan akun email baru. Satukan orangnya ke akun PIN dari menu Pengurus, lalu pasang jabatannya.";return render(false);if(!isOwner()){st.msg="Hanya pengembang yang bisa menyetujui pengurus.";return render(false)}
    st.busy=true;render(false);
     const jb=String(r.jabatan||"").trim().slice(0,60)||"Pengurus",terpakai=jabatanTerpakai(jb,D.peng,r.id);if(terpakai){st.msg="Jabatan "+jb+" sudah diisi "+terpakai.nama+". Periksa struktur dulu.";return render(false)}
     try{const ada=D.str.some(x=>String(x.nama||"").trim().toLowerCase()===String(r.nama||"").trim().toLowerCase()),b=writeBatch(db);
@@ -4871,7 +4866,7 @@ const A={
     await b.commit();
     st.msg=`${r.nama} disetujui sebagai ${roleLabel(ro)}`+(isBph(ro)?" dengan akses penuh (BPH)":" dengan akses terbatas (akses penuh perlu izin ketua)")+(ada?"; namanya sudah ada di struktur, tidak ditambah lagi.":"; masuk ke struktur sebagai "+jb+".")+" Minta ia mengetuk Periksa status atau login ulang."}catch(e){st.msg="Gagal: "+em(e)}
    st.busy=false;return render(false)}
-  if(D.anggota.some(a=>a.nama.toLowerCase()===r.nama.toLowerCase())){st.msg="Nama "+r.nama+" sudah ada di daftar anggota.";return render(false)}
+  if(D.anggota.some(a=>normN(a.nama)===normN(r.nama))){st.msg="Nama "+r.nama+" sudah ada di daftar anggota, akun tidak dibuat dobel.";return render(false)}
   const kode=kodeBaru(r.bulan),pin=pin6();st.busy=true;render(false);
   try{const ak=await buatAkun(noDari(kode),pin);await setDoc(doc(db,"anggota",kode),{kode,nama:r.nama,uid:ak.uid,email:ak.email,j:today(),kelas:String(r.kelas||"").slice(0,20),angkatan:String(r.angkatan||angkatanDariKelas(r.kelas)||"").slice(0,4),statusAnggota:"aktif",jabatanAktif:""});await setDoc(doc(db,"kontak",kode),{wa:waNorm(r.telepon)});await updateDoc(doc(db,"aktivasi",r.id),{status:"diterima",kode});st.msg=`${r.nama} diaktifkan (${kode}). PIN login: ${pin}. Catat sekarang dan kirim ke ${r.telepon}.`}catch(e){st.msg="Gagal: "+em(e)}
   st.busy=false;render(false)},
@@ -4897,7 +4892,7 @@ const A={
   const kelas=String((($("pd-kelas-"+p.id)||{}).value??p.kelas)||"").trim().slice(0,20),angkatan=String((($("pd-angkatan-"+p.id)||{}).value??p.angkatan)||angkatanDariKelas(kelas)).trim().slice(0,4);
   if(!kelas){st.msg="Isi kelas pendaftar dulu lewat tombol Detail.";return render(false)}
   if(!angkatanOk(angkatan)){st.msg="Angkatan pendaftar isi tahun masuk 4 angka yang benar lewat tombol Detail.";return render(false)}
-  if(D.anggota.some(a=>a.nama.toLowerCase()===p.nama.toLowerCase())){st.msg="Nama "+p.nama+" sudah ada di daftar anggota.";return render(false)}
+  if(D.anggota.some(a=>normN(a.nama)===normN(p.nama))){st.msg="Nama "+p.nama+" sudah ada di daftar anggota, akun tidak dibuat dobel.";return render(false)}
   const kode=kodeBaru(),pin=pin6();
   st.busy=true;render(false);
   try{const ak=await buatAkun(noDari(kode),pin);await setDoc(doc(db,"anggota",kode),{kode,nama:p.nama,uid:ak.uid,email:ak.email,j:today(),kelas,angkatan,statusAnggota:"aktif",jabatanAktif:""});await setDoc(doc(db,"kontak",kode),{wa:waNorm(p.telepon||p.teleponOrtu)});await updateDoc(doc(db,"pendaftar",p.id),{status:"diterima",kode,kelas,angkatan});st.msg=`${p.nama} dijadikan anggota (${kode}). PIN login: ${pin}. Catat sekarang dan sampaikan ke yang bersangkutan (${p.telepon}).`}catch(e){st.msg="Gagal: "+em(e)}
@@ -5186,14 +5181,6 @@ menu:()=>menuBuka(),
    st.msg=idn.nama+(idn.kode?" ("+idn.kode+")":"")+" sudah dihapus permanen beserta seluruh riwayatnya ("+hasil.total+" data). Ia tidak akan dibuat ulang otomatis.";
   }catch(e){st.msg="Hapus permanen "+idn.nama+" belum selesai: "+em(e)+". Sebagian riwayat mungkin sudah terhapus; periksa rules terbaru sudah diterbitkan, lalu ulangi dari nama yang sama."}
   st.busy=false;render(false)},
- async addp(){const n=$("pn").value.replace(/[<>"&']/g,"").trim(),e=$("pe").value.trim().toLowerCase(),pw=$("pp").value,ro=$("pr").value;if(ro!=="biasa"&&!(isKetua()&&isBph(ro))){st.msg="Hanya ketua yang bisa memberi peran BPH.";return render(false)}
-  if(!n||!/^\S+@\S+\.\S+$/.test(e)||pw.length<6){st.msg="Isi nama, email yang benar, dan kata sandi minimal 6 karakter.";return render(false)}
-  if(/^agt\d+(v\d+)?@anggota-pmr\.com$/.test(e)){st.msg="Email itu tidak boleh dipakai.";return render(false)}
-  st.busy=true;render(false);let uid;
-  try{try{uid=(await createUserWithEmailAndPassword(auth2,e,pw)).user.uid}catch(er){if(er.code!=="auth/email-already-in-use")throw er;uid=(await signInWithEmailAndPassword(auth2,e,pw)).user.uid}
-   await signOut(auth2);await setDoc(doc(db,"pengurus",uid),{nama:n,email:e,role:ro});st.msg=n+" ditambahkan sebagai pengurus. Berikan email dan kata sandinya ke yang bersangkutan."}
-  catch(er){st.msg=er.code==="auth/invalid-credential"?"Email itu sudah terdaftar dengan kata sandi lain.":"Gagal menambah pengurus: "+em(er)}
-  st.busy=false;render(false)},
  pasangx:()=>{st.cf="pasang";render(false)},
  async angkat(){st.cf=null;const k=($("agk")||{}).value,jb=($("agr")||{}).value||"Pengurus",ro=roleDariJabatan(jb),a=D.anggota.find(x=>x.kode===k);
   if(!JABATAN.includes(jb)){st.msg="Pilih jabatan yang benar.";return render(false)}
@@ -5270,7 +5257,7 @@ menu:()=>menuBuka(),
  async delp(d){st.cf=null;const pp=D.peng.find(x=>x.id===d.v)||daftarPengurusGabung(D.anggota,D.peng).find(x=>x.id===d.v),b=copotBoleh(pp,st.uid,daftarPengurusGabung(D.anggota,D.peng));
   if(!b.ok){st.msg=b.alasan;return render(false)}
   try{const b=writeBatch(db);b.delete(doc(db,"pengurus",d.v));const aa=D.anggota.find(x=>x.uid===d.v||x.kode===pp.kodeAnggota);if(aa)b.update(doc(db,"anggota",aa.kode),{jabatanAktif:"",periodeJabatanSelesai:today()});await b.commit();jejak("copot_jabatan",(pp.nama||"Pengurus")+" dicopot dari jabatan "+jabatanLabel(pp));st.msg=akunAng(pp)||pp.dariAnggota?(pp.nama||"Orang itu")+" dicopot jabatannya dan kembali menjadi anggota biasa. Akun, PIN, riwayat absensi, dan kasnya tetap.":"Pengurus dihapus. Aksesnya langsung dicabut."}catch(e){st.msg="Gagal mencopot jabatan: "+em(e)}render(false)},
- async gantipw(){const a=st.role==="anggota",kt=a?"PIN":"kata sandi",e=$("amerr"),g=id=>(($(id)||{}).value||""),lama=g("pwl"),b1=g("pwb"),b2=g("pwc"),er=m=>{e.hidden=false;e.textContent=m};
+ async gantipw(){const a=akunPinSaya(),kt=a?"PIN":"kata sandi",e=$("amerr"),g=id=>(($(id)||{}).value||""),lama=g("pwl"),b1=g("pwb"),b2=g("pwc"),er=m=>{e.hidden=false;e.textContent=m};
   if(st.busy)return;if(!lama)return er("Isi "+kt+" yang sekarang.");
   if(a?!/^\d{6}$/.test(b1):b1.length<6)return er(a?"PIN baru harus 6 angka.":"Kata sandi baru minimal 6 karakter.");
   if(b1!==b2)return er("Pengulangan "+kt+" baru tidak sama.");
@@ -5279,8 +5266,8 @@ menu:()=>menuBuka(),
   try{const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,lama));await updatePassword(u,b1);st.busy=false;st.msg=kt[0].toUpperCase()+kt.slice(1)+" sudah diganti.";render(false)}
   catch(x){st.busy=false;const c=x.code||"";er(c==="auth/invalid-credential"||c==="auth/wrong-password"?kt[0].toUpperCase()+kt.slice(1)+" yang sekarang salah.":c==="auth/too-many-requests"?"Terlalu banyak percobaan. Tunggu sebentar.":c==="auth/requires-recent-login"?"Masuk ulang dulu, lalu coba lagi.":"Gagal mengganti ("+em(x)+").")}},
  hapusmulai:()=>{st.hapus=true;render(false)},hapusbatal:()=>{st.hapus=false;render(false)},
- async hapusakun(){const a=st.role==="anggota",kt=a?"PIN":"kata sandi",e=$("hperr"),pw=(($("hpw")||{}).value||""),er=m=>{e.hidden=false;e.textContent=m};
-  if(st.busy)return;if(st.role==="pengurus"&&(isOwner()||isBph(myRole())))return er("Akun ini tidak bisa dihapus dari sini.");
+ async hapusakun(){const a=akunPinSaya(),kt=a?"PIN":"kata sandi",e=$("hperr"),pw=(($("hpw")||{}).value||""),er=m=>{e.hidden=false;e.textContent=m};
+  if(st.busy)return;if(isOwner()||(st.me&&((D.anggota.find(x=>x.kode===st.me)||{}).jabatanAktif))||(!a&&isBph(myRole())))return er("Serahkan jabatan Anda ke pengganti dulu, baru akun bisa dihapus.");
   if(!pw)return er("Isi "+kt+" Anda.");
   st.busy=true;e.hidden=true;const u=auth.currentUser;
   try{await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw))}
@@ -5317,14 +5304,14 @@ menu:()=>menuBuka(),
  pfotohapus:()=>setDoc(doc(db,"profil",pid()),{foto:""},{merge:true}).catch(fail),
  async simpanprof(){const n=$("pnama").value.replace(/[<>"&']/g,"").replace(/\s+/g," ").trim().slice(0,60),b=$("pbio").value.replace(/[<>]/g,"").trim().slice(0,120);
   if(!n){st.msg="Nama tidak boleh kosong.";return render(false)}
-  if(st.role==="anggota"&&D.anggota.some(a=>a.kode!==st.me&&a.nama.toLowerCase()===n.toLowerCase())){st.msg="Nama itu sudah dipakai anggota lain.";return render(false)}
+  if(st.me&&D.anggota.some(a=>a.kode!==st.me&&a.nama.toLowerCase()===n.toLowerCase())){st.msg="Nama itu sudah dipakai anggota lain.";return render(false)}
   try{await setDoc(doc(db,"profil",pid()),{bio:b},{merge:true});
-   if(st.role==="anggota")await updateDoc(doc(db,"anggota",st.me),{nama:n});
+   if(st.me)await updateDoc(doc(db,"anggota",st.me),{nama:n});
    else if(D.peng.some(p=>p.id===st.uid))await updateDoc(doc(db,"pengurus",st.uid),{nama:n});
    else await setDoc(doc(db,"pengurus",st.uid),{nama:n,email:st.email,role:"utama"});
    st.msg="Profil disimpan.";st.prof=false}catch(e){st.msg="Gagal menyimpan: "+em(e)}render(false)},
  rsx:d=>{st.cf="r:"+d.v;render(false)},
- async rsy(d){const k=d.v,t=today(),R=[];if((($("rcf")||{}).value||"").trim().toUpperCase()!=="HAPUS"){st.msg="Ketik HAPUS untuk melanjutkan.";return render(false)}st.cf=null;try{cadangan(k)}catch(e){st.msg="Cadangan gagal dibuat, data tidak dihapus.";return render(false)}
+ async rsy(d){if(!isOwner()){st.msg="Reset data hanya untuk pengembang.";return render(false)}const k=d.v,t=today(),R=[];if((($("rcf")||{}).value||"").trim().toUpperCase()!=="HAPUS"){st.msg="Ketik HAPUS untuk melanjutkan.";return render(false)}st.cf=null;try{cadangan(k)}catch(e){st.msg="Cadangan gagal dibuat, data tidak dihapus.";return render(false)}
   if(k==="hari"){D.absensi.filter(l=>l.tgl===t).forEach(l=>R.push(doc(db,"absensi",l.id)));R.push(doc(db,"sesi",t))}
   if(k==="absen"||k==="semua"){D.absensi.forEach(l=>R.push(doc(db,"absensi",l.id)));D.sesi.forEach(s=>R.push(doc(db,"sesi",s.id)));D.izin.forEach(x=>R.push(doc(db,"izin",x.id)))}
   if(k==="kas"||k==="semua")D.tx.forEach(x=>R.push(doc(db,"transaksi",x.id)));
