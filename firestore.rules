@@ -30,7 +30,7 @@ service cloud.firestore {
       return (!('kelas' in request.resource.data)
           || (request.resource.data.kelas is string && request.resource.data.kelas.size() <= 20))
         && (!('angkatan' in request.resource.data)
-          || (request.resource.data.angkatan is string && request.resource.data.angkatan.size() <= 4))
+          || (request.resource.data.angkatan is string && (request.resource.data.angkatan == '' || request.resource.data.angkatan.matches('^[0-9]{4}$'))))
         && (!('statusAnggota' in request.resource.data)
           || request.resource.data.statusAnggota in ['aktif','alumni','nonaktif'])
         && (!('jabatanAktif' in request.resource.data)
@@ -244,11 +244,13 @@ service cloud.firestore {
         && request.resource.data.nama.size() >= 3 && request.resource.data.nama.size() <= 60
         && (
           (request.resource.data.jenis == 'anggota'
-            && request.resource.data.keys().hasOnly(['jenis','nama','telepon','bulan','status','waktu'])
+            && request.resource.data.keys().hasOnly(['jenis','nama','telepon','bulan','kelas','angkatan','status','waktu'])
             && request.resource.data.keys().hasAll(['jenis','nama','telepon','bulan','status','waktu'])
             && request.resource.data.telepon is string
             && request.resource.data.telepon.size() >= 9 && request.resource.data.telepon.size() <= 16
-            && request.resource.data.bulan is string && request.resource.data.bulan.size() == 7)
+            && request.resource.data.bulan is string && request.resource.data.bulan.size() == 7
+            && (!('kelas' in request.resource.data) || (request.resource.data.kelas is string && request.resource.data.kelas.size() <= 20))
+            && (!('angkatan' in request.resource.data) || (request.resource.data.angkatan is string && (request.resource.data.angkatan == '' || request.resource.data.angkatan.matches('^[0-9]{4}$')))))
           ||
           (request.resource.data.jenis == 'pengurus' && login() && id == request.auth.uid
             && request.resource.data.keys().hasOnly(['jenis','nama','email','jabatan','telepon','status','waktu'])
@@ -265,7 +267,7 @@ service cloud.firestore {
       allow read, update, delete: if pengurus();
       allow create: if pendaftaranBuka()
         && request.resource.data.keys().hasOnly(['nama','jk','tempatLahir','tglLahir','umur','golDarah',
-             'telepon','email','alamat','daerah','smp','sekolah','kelas','ortu','teleponOrtu',
+             'telepon','email','alamat','daerah','smp','sekolah','kelas','angkatan','ortu','teleponOrtu',
              'kesehatan','pengalaman','motivasi','status','waktu'])
         && request.resource.data.keys().hasAll(['nama','telepon','daerah','smp','motivasi','status','waktu'])
         && request.resource.data.status == 'baru'
@@ -288,7 +290,8 @@ service cloud.firestore {
         && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 100))
         && (!('alamat' in request.resource.data) || (request.resource.data.alamat is string && request.resource.data.alamat.size() <= 200))
         && (!('sekolah' in request.resource.data) || (request.resource.data.sekolah is string && request.resource.data.sekolah.size() <= 80))
-        && (!('kelas' in request.resource.data) || (request.resource.data.kelas is string && request.resource.data.kelas.size() <= 20))
+        && request.resource.data.kelas is string && request.resource.data.kelas.size() >= 1 && request.resource.data.kelas.size() <= 20
+        && request.resource.data.angkatan is string && request.resource.data.angkatan.matches('^[0-9]{4}$')
         && (!('ortu' in request.resource.data) || (request.resource.data.ortu is string && request.resource.data.ortu.size() <= 60))
         && (!('teleponOrtu' in request.resource.data) || (request.resource.data.teleponOrtu is string && request.resource.data.teleponOrtu.size() <= 16))
         && (!('kesehatan' in request.resource.data) || (request.resource.data.kesehatan is string && request.resource.data.kesehatan.size() <= 200))

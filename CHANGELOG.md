@@ -12,6 +12,12 @@
   dengan email baru.
 - Data anggota: kelas, angkatan, status aktif/alumni/nonaktif, dan
   jabatan aktif; pengurus menyimpan periode mulai/selesai jabatan.
+- Pendaftaran anggota baru kini mewajibkan kelas dan angkatan/tahun
+  masuk. Angkatan terisi otomatis dari kelas dan tahun ajaran mulai
+  Juli, bisa dikoreksi pendaftar maupun kepengurusan sebelum diterima;
+  akun hasil penerimaan langsung menyimpan kelas, angkatan, status
+  aktif, kode, PIN, dan QR. Aktivasi dan tambah anggota manual
+  mengikuti pola yang sama.
 - Menu Sertijab / pergantian periode dengan ringkasan konfirmasi:
   pasang struktur baru, copot pengurus lama, jadikan kelas 12/alumni
   tidak bisa login lagi tanpa menghapus riwayat. Pengaman ketua
